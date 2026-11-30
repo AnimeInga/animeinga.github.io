@@ -7,6 +7,22 @@
   },
   "competitions": [
     {
+      "id": "animeinga-tech",
+      "title": "AnimeIngá Tech",
+      "icon": "💻",
+      "tagline": "Tecnologia criada por jovens",
+      "description": "Uma vitrine para sistemas e startups autorais de jovens de 14 a 21 anos. Cinco finalistas compartilharão o estande único do AnimeIngá Tech, apresentarão seus projetos ao público e participarão da votação popular.",
+      "status": "inscricoes",
+      "highlights": [
+        "Inscrições de 01/12 a 06/12/2026, às 23h59",
+        "Participação individual ou em equipes de até 3 integrantes",
+        "5 finalistas em um único estande do AnimeIngá Tech",
+        "Votação popular nos dias 12 e 13/12/2026"
+      ],
+      "regulationUrl": "animeinga-tech.html",
+      "registrationUrl": "https://forms.gle/6PWnNKMq8gzZ3Ytk7"
+    },
+    {
       "id": "artist-alley",
       "title": "Artists' Alley",
       "icon": "🎨",

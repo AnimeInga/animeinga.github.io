@@ -1,0 +1,438 @@
+{
+  "_leia-me": "Conteúdo oficial do AnimeIngá Tech. Edite os textos e rode o build. Preencha formUrl com a URL pública gerada pelo Google Forms para habilitar os botões de inscrição; deixe vazio para exibir 'Inscrições em breve'. team e assistants alimentam os cartões de pessoas; steps resume a jornada; timeline alimenta o cronograma em destaque; sections contém o regulamento e os termos. Em sections e subsections, use paragraphs, items, leads ou entries conforme o bloco desejado. O campo opcional documentUrl em uma seção exibe o botão de download do PDF preenchível. Itens aceitam texto simples ou objeto com text e subItems.",
+  "page": {
+    "title": "AnimeIngá Tech 2026",
+    "eyebrow": "LANÇAMENTO · 01/12/2026",
+    "subtitle": "Tecnologia criada por jovens, apresentada para a comunidade. Inscreva seu sistema ou startup e concorra a uma das cinco vagas de finalistas no estande único do AnimeIngá Tech durante o AnimeIngá 2026.",
+    "notice": "Este regulamento e os termos de participação constituem uma minuta institucional. Recomenda-se revisão jurídica antes da publicação oficial, especialmente quanto à participação de menores de idade, ao uso de imagem e ao tratamento de dados pessoais."
+  },
+  "formUrl": "https://forms.gle/6PWnNKMq8gzZ3Ytk7",
+  "launch": {
+    "date": "01/12/2026",
+    "title": "Um espaço para quem já está construindo o futuro",
+    "description": "O AnimeIngá Tech consolida a atuação dos voluntários de tecnologia da AnimeIngá e cria uma vitrine para jovens empreendedores apresentarem projetos digitais desenvolvidos por iniciativa própria. A iniciativa valoriza autoria, aprendizado, criatividade e contato direto com o público, sem transferir à AnimeIngá a propriedade de qualquer projeto."
+  },
+  "team": [
+    {
+      "name": "Enderson Menezes",
+      "role": "Voluntário de Tecnologia"
+    },
+    {
+      "name": "Ariel Toniatto",
+      "role": "Voluntário de Tecnologia"
+    },
+    {
+      "name": "Evaldo",
+      "role": "Voluntário de Tecnologia"
+    }
+  ],
+  "assistants": [
+    {
+      "name": "Gustavo Henrique",
+      "role": "Assistência · Desenvolvedor"
+    },
+    {
+      "name": "Gabriela Baroni",
+      "role": "Assistência · Psicóloga"
+    }
+  ],
+  "steps": [
+    {
+      "num": "01",
+      "title": "Inscreva o projeto",
+      "text": "Envie as informações da equipe e os links do site ou demonstração, código e apresentação que ajudem a comissão a conhecer o que vocês desenvolveram."
+    },
+    {
+      "num": "02",
+      "title": "Passa pela avaliação",
+      "text": "A comissão avaliará os projetos elegíveis e selecionará 5 (cinco) finalistas com base nos critérios e pesos publicados neste regulamento."
+    },
+    {
+      "num": "03",
+      "title": "Prepare a exposição",
+      "text": "Os finalistas participarão presencialmente e produzirão seus materiais de divulgação. Flyers e banners simples são permitidos, mediante aprovação prévia da organização."
+    },
+    {
+      "num": "04",
+      "title": "Apresente ao público",
+      "text": "Durante o AnimeIngá, os cinco finalistas compartilharão o estande único do AnimeIngá Tech, onde poderão abordar visitantes, apresentar seus projetos e divulgar sua participação na enquete oficial. O resultado será divulgado ao final do evento."
+    }
+  ],
+  "timeline": [
+    {
+      "data": "01/12/2026",
+      "evento": "Lançamento do AnimeIngá Tech e abertura das inscrições."
+    },
+    {
+      "data": "06/12/2026 · 23h59",
+      "evento": "Encerramento das inscrições, no horário de Brasília."
+    },
+    {
+      "data": "08/12/2026",
+      "evento": "Divulgação dos 5 (cinco) projetos finalistas nos canais oficiais."
+    },
+    {
+      "data": "12 e 13/12/2026",
+      "evento": "Exposição dos cinco finalistas no estande único do AnimeIngá Tech, enquete com o público e divulgação do resultado ao final do evento."
+    }
+  ],
+  "contact": {
+    "email": "contato@animeinga.com.br",
+    "text": "Dúvidas sobre inscrições, regulamento, dados pessoais ou autorizações podem ser enviadas para o e-mail oficial da AnimeIngá."
+  },
+  "sections": [
+    {
+      "id": "disposicoes-gerais",
+      "num": "1",
+      "title": "DISPOSIÇÕES GERAIS",
+      "subsections": [
+        {
+          "num": "1.1",
+          "title": "OBJETIVO",
+          "items": [
+            "O AnimeIngá Tech tem como objetivo consolidar a equipe de voluntários da AnimeIngá no setor tecnológico e dar visibilidade a jovens empreendedores que tenham desenvolvido sistemas, plataformas, aplicativos, jogos, ferramentas digitais ou startups por iniciativa própria.",
+            "A iniciativa busca incentivar a autoria, a criatividade, o aprendizado e a aproximação entre jovens desenvolvedores e o público do AnimeIngá 2026.",
+            "O AnimeIngá Tech possui caráter educacional, cultural e de divulgação. A participação não representa investimento, sociedade, vínculo empregatício, incubamento, aceleração ou promessa de contratação pela AnimeIngá."
+          ]
+        },
+        {
+          "num": "1.2",
+          "title": "ELEGIBILIDADE",
+          "items": [
+            "Podem participar jovens com 14 (quatorze) a 21 (vinte e um) anos, inclusive, na data de envio da inscrição.",
+            "A inscrição poderá ser individual ou realizada em equipe de até 3 (três) integrantes. Todos os integrantes devem atender à faixa etária e às demais condições deste regulamento.",
+            "Cada pessoa poderá integrar apenas uma inscrição. Cada projeto poderá ser inscrito uma única vez; em caso de envios duplicados, a organização poderá considerar apenas a versão mais recente recebida dentro do prazo.",
+            "O participante menor de 18 (dezoito) anos somente poderá participar com a ciência e a autorização de pelo menos um responsável legal maior de idade. Para isso, deverá ser enviado no formulário um único PDF contendo a Declaração de Autorização do Responsável Legal disponibilizada no item 8 deste regulamento, preenchida e assinada eletronicamente pelo responsável legal por meio do gov.br. A organização poderá verificar os dados, a autenticidade da assinatura e entrar em contato para confirmação antes da participação presencial.",
+            "Ao inscrever uma equipe, o responsável pelo envio declara que todos os integrantes e, quando aplicável, seus responsáveis legais leram e concordaram com este regulamento e com os termos apresentados nesta página."
+          ]
+        },
+        {
+          "num": "1.3",
+          "title": "PROJETOS ADMITIDOS",
+          "items": [
+            "Poderão ser inscritos projetos digitais em diferentes estágios, incluindo protótipos funcionais, produtos em validação e startups em operação, desde que exista material suficiente para avaliação e demonstração.",
+            "O projeto deverá apresentar uma proposta própria e permitir a identificação da contribuição efetiva de cada integrante.",
+            "Não serão aceitos projetos com conteúdo ilegal, discriminatório, sexualmente explícito envolvendo menores, ofensivo, fraudulento ou incompatível com um evento aberto ao público, nem projetos que violem direitos de terceiros."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cronograma",
+      "num": "2",
+      "title": "CRONOGRAMA",
+      "entries": [
+        {
+          "data": "01/12/2026",
+          "evento": "Lançamento e abertura das inscrições."
+        },
+        {
+          "data": "06/12/2026 · 23h59",
+          "evento": "Encerramento das inscrições, no horário de Brasília."
+        },
+        {
+          "data": "07 e 08/12/2026",
+          "evento": "Análise de elegibilidade e avaliação técnica dos projetos."
+        },
+        {
+          "data": "08/12/2026",
+          "evento": "Divulgação dos 5 (cinco) finalistas."
+        },
+        {
+          "data": "08 a 12/12/2026",
+          "evento": "Orientações aos finalistas, preparação e aprovação dos materiais de exposição."
+        },
+        {
+          "data": "12 e 13/12/2026",
+          "evento": "Exposição dos cinco finalistas no estande único do AnimeIngá Tech, votação popular e divulgação do resultado ao final do evento."
+        }
+      ],
+      "items": [
+        "O envio fora do prazo não será aceito. O horário registrado pelo formulário oficial será considerado para fins de conferência.",
+        "Horários de exposição, credenciamento, montagem, apresentações e encerramento da votação serão informados diretamente aos finalistas e pelos canais oficiais.",
+        "A organização poderá ajustar horários e procedimentos operacionais quando necessário à segurança e ao bom andamento do evento, comunicando os participantes sempre que possível."
+      ]
+    },
+    {
+      "id": "inscricao",
+      "num": "3",
+      "title": "INSCRIÇÃO E MATERIAIS DE AVALIAÇÃO",
+      "subsections": [
+        {
+          "num": "3.1",
+          "title": "COMO SE INSCREVER",
+          "items": [
+            "As inscrições serão realizadas exclusivamente pelo formulário oficial disponibilizado nesta página entre 01/12/2026 e 06/12/2026, às 23h59.",
+            "O responsável pela inscrição deverá preencher todos os campos obrigatórios, informar corretamente os integrantes e fornecer dados válidos para contato.",
+            "Deverá ser enviado ao menos um link que permita conhecer o projeto: site ou demonstração, repositório ou amostra de código, ou apresentação. Sempre que aplicável, recomenda-se o envio dos três materiais para uma avaliação mais completa.",
+            "Os links deverão estar acessíveis à comissão até a divulgação dos finalistas. O participante deverá configurar as permissões necessárias sem exigir que avaliadores solicitem acesso individualmente. Links quebrados, privados ou insuficientes poderão impedir a avaliação.",
+            "Não será obrigatório anexar arquivos do projeto nem disponibilizar publicamente o código-fonte. Caso o repositório seja privado, o participante poderá fornecer acesso somente de leitura à comissão ou enviar uma amostra suficiente para comprovação da autoria e avaliação técnica. Quando houver participante menor, será obrigatório apenas o envio da Declaração de Autorização do Responsável Legal em PDF assinado pelo gov.br, conforme o item 8.",
+            "A inscrição somente será válida com os aceites exigidos no formulário. O envio implica ciência e concordância com este regulamento, sem transferir qualquer titularidade do projeto à AnimeIngá."
+          ]
+        },
+        {
+          "num": "3.2",
+          "title": "AUTORIA E DESENVOLVIMENTO",
+          "items": [
+            "O sistema ou startup deverá ter sido concebido e desenvolvido pelos próprios inscritos, sem contratação de empresas ou profissionais terceirizados para executar o desenvolvimento do projeto.",
+            "Não será permitido apresentar como próprio um projeto desenvolvido integral ou substancialmente por terceiros, adquirido pronto ou no qual os inscritos não consigam demonstrar contribuição efetiva.",
+            "São permitidos o uso de linguagens, bibliotecas, frameworks, plataformas, serviços de hospedagem, APIs, ferramentas e outros recursos de terceiros, desde que utilizados conforme suas respectivas licenças e que o núcleo da solução e sua implementação sejam de autoria dos inscritos.",
+            "Orientações educacionais, mentorias e revisões pontuais são permitidas, desde que não substituam a atuação dos inscritos na concepção e no desenvolvimento.",
+            "A comissão poderá solicitar explicações, histórico de versões, demonstrações ou outros elementos razoáveis para verificar autoria e contribuição, respeitando a confidencialidade dos materiais recebidos para avaliação."
+          ]
+        },
+        {
+          "num": "3.3",
+          "title": "USO DE INTELIGÊNCIA ARTIFICIAL",
+          "items": [
+            "É permitido o uso de provedores e ferramentas de inteligência artificial, inclusive para apoio à programação, geração de conteúdo, testes, documentação ou prototipação.",
+            "O uso de inteligência artificial deverá ser declarado no formulário, com indicação das ferramentas ou provedores utilizados e de sua finalidade no projeto.",
+            "O uso de IA não autoriza violação de direitos autorais, licenças, dados pessoais, segredos comerciais ou regras de segurança. Os participantes permanecem responsáveis por revisar, validar e responder pelo material incorporado ao projeto.",
+            "A declaração de uso de IA não eliminará pontos por si só. A avaliação considerará a compreensão da solução, a qualidade das decisões e a capacidade dos integrantes de explicar e demonstrar o projeto."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selecao",
+      "num": "4",
+      "title": "AVALIAÇÃO E SELEÇÃO DOS FINALISTAS",
+      "subsections": [
+        {
+          "num": "4.1",
+          "title": "PROCESSO DE SELEÇÃO",
+          "items": [
+            "A organização verificará inicialmente o cumprimento dos requisitos de elegibilidade, autoria, prazo, acesso aos materiais e aceites obrigatórios. Inscrições que não atendam a esses requisitos poderão ser desclassificadas sem pontuação.",
+            "Os projetos elegíveis serão avaliados pela comissão do AnimeIngá Tech, que poderá contar com os voluntários e assistentes apresentados nesta página e com outros avaliadores convidados pela organização.",
+            "Serão selecionados 5 (cinco) finalistas, considerando as maiores notas técnicas finais. A organização poderá deixar vagas desocupadas se não houver projetos com condições adequadas de participação ou exposição segura.",
+            "A divulgação ocorrerá em 08/12/2026 pelos canais oficiais. A organização também poderá contatar os selecionados pelos dados informados na inscrição para confirmar a participação.",
+            "Caso um selecionado não confirme participação no prazo informado, desista ou deixe de cumprir o regulamento, a organização poderá convocar o próximo projeto melhor classificado."
+          ]
+        },
+        {
+          "num": "4.2",
+          "title": "CRITÉRIOS E PESOS",
+          "paragraphs": [
+            "Cada critério receberá uma nota de 0 (zero) a 10 (dez). A nota técnica final terá de 0 a 100 pontos, calculada pela soma da nota de cada critério dividida por 10 e multiplicada pelo respectivo peso."
+          ],
+          "leads": [
+            {
+              "term": "INOVAÇÃO E CRIATIVIDADE · 20 PONTOS",
+              "text": "Originalidade da proposta, capacidade de resolver um problema de forma diferenciada e qualidade das escolhas conceituais."
+            },
+            {
+              "term": "EXECUÇÃO E QUALIDADE TÉCNICA · 25 PONTOS",
+              "text": "Funcionamento, organização, estabilidade, segurança, usabilidade e domínio técnico demonstrado pelos integrantes."
+            },
+            {
+              "term": "IMPACTO E UTILIDADE · 20 PONTOS",
+              "text": "Relevância do problema, benefício potencial para usuários ou comunidade e clareza do público que o projeto pretende atender."
+            },
+            {
+              "term": "APRESENTAÇÃO · 15 PONTOS",
+              "text": "Clareza, organização e qualidade dos materiais enviados, incluindo a capacidade de explicar a proposta e demonstrar seu funcionamento."
+            },
+            {
+              "term": "VIABILIDADE · 10 PONTOS",
+              "text": "Coerência entre proposta e recursos, estágio de desenvolvimento, possibilidades de evolução e compreensão das limitações do projeto."
+            },
+            {
+              "term": "CLAREZA DA DEMONSTRAÇÃO · 10 PONTOS",
+              "text": "Facilidade de compreender a jornada de uso, identificar as contribuições da equipe e verificar as funcionalidades apresentadas."
+            }
+          ]
+        },
+        {
+          "num": "4.3",
+          "title": "DESEMPATE NA SELEÇÃO",
+          "items": [
+            "Em caso de empate na nota técnica final, será considerada a maior pontuação ponderada em Execução e Qualidade Técnica.",
+            "Persistindo o empate, será considerada a maior pontuação ponderada em Impacto e Utilidade.",
+            "Caso o empate permaneça, a comissão deliberará de forma fundamentada, registrando a decisão."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finalistas",
+      "num": "5",
+      "title": "FINALISTAS E PARTICIPAÇÃO NO EVENTO",
+      "subsections": [
+        {
+          "num": "5.1",
+          "title": "CONFIRMAÇÃO E PRESENÇA",
+          "items": [
+            "Os finalistas deverão confirmar a participação, cumprir as orientações de credenciamento e comparecer aos horários informados pela organização para montagem, exposição e retirada dos materiais.",
+            "O AnimeIngá Tech terá um único estande, compartilhado pelos 5 (cinco) finalistas. Dentro desse espaço comum, cada finalista terá espaço para abordar as pessoas, apresentar e divulgar seu projeto e orientar os visitantes sobre a votação popular.",
+            "Ao menos um integrante deverá estar presente no estande do AnimeIngá Tech durante os períodos definidos pela organização. Recomenda-se a participação de todos os integrantes, respeitando o limite de credenciais e as orientações operacionais que forem comunicadas.",
+            "A seleção não representa promessa de premiação financeira, custeio, transporte, alimentação, hospedagem ou fornecimento de equipamentos. Eventuais condições de acesso e estrutura serão informadas aos finalistas antes do evento.",
+            "Cada equipe será responsável por levar e manter seus dispositivos, adaptadores, cópias de segurança e demais recursos necessários à demonstração, salvo estrutura expressamente confirmada pela organização."
+          ]
+        },
+        {
+          "num": "5.2",
+          "title": "MATERIAIS DE DIVULGAÇÃO",
+          "items": [
+            "Os finalistas deverão confeccionar os materiais necessários à apresentação de seus projetos.",
+            "São permitidos flyers e banners simples, desde que previamente submetidos à aprovação da organização quanto a conteúdo, dimensões, formato, segurança e local de instalação.",
+            "Não serão permitidos materiais que danifiquem o local, obstaculizem circulação, contenham publicidade enganosa, discurso de ódio, conteúdo discriminatório ou informações incompatíveis com o evento.",
+            "A aprovação dos materiais não transfere à AnimeIngá responsabilidade por seu conteúdo, produção, instalação ou retirada. Nenhum custo de produção será reembolsado sem autorização expressa e prévia da organização."
+          ]
+        },
+        {
+          "num": "5.3",
+          "title": "DEMONSTRAÇÕES E SEGURANÇA",
+          "items": [
+            "As demonstrações deverão respeitar o público, os demais expositores, a programação e as orientações da equipe do evento.",
+            "Não serão permitidas demonstrações que exponham dados pessoais reais sem autorização, contenham credenciais ou segredos, apresentem risco cibernético a terceiros ou dependam de práticas ilegais ou inseguras.",
+            "A organização poderá interromper uma demonstração, limitar o uso de um recurso ou retirar materiais quando identificar risco às pessoas, à rede, aos equipamentos ou ao bom andamento do evento."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "votacao",
+      "num": "6",
+      "title": "VOTAÇÃO POPULAR E RESULTADO",
+      "items": [
+        "Durante o AnimeIngá 2026, os visitantes poderão conhecer os 5 (cinco) finalistas e participar da enquete oficial indicada pela organização.",
+        "Cada pessoa poderá votar uma única vez e em apenas um projeto. O canal, os horários de abertura e encerramento e as instruções da votação serão divulgados no evento.",
+        "A organização poderá adotar medidas razoáveis de conferência e auditoria, desconsiderar votos identificados como automatizados, duplicados, comprados, obtidos por fraude ou incompatíveis com as regras da enquete.",
+        "É proibido manipular a votação, criar contas falsas, utilizar automação, oferecer vantagem indevida em troca de votos ou prejudicar a participação de outros finalistas. A conduta poderá resultar em desclassificação.",
+        "O projeto com o maior número de votos válidos receberá o título de Destaque do Público AnimeIngá Tech 2026. Esse reconhecimento não altera a titularidade do projeto nem representa premiação financeira.",
+        "Em caso de empate na votação popular, será considerada a maior nota técnica final obtida na seleção. Persistindo o empate, a comissão deliberará de forma fundamentada.",
+        "O resultado será apurado e divulgado ao final do evento, podendo também ser publicado nos canais oficiais da AnimeIngá. Decisões sobre fraude, validade dos votos e desempate caberão à organização."
+      ]
+    },
+    {
+      "id": "propriedade-intelectual",
+      "num": "7",
+      "title": "PROPRIEDADE INTELECTUAL E LICENÇA DE USO",
+      "subsections": [
+        {
+          "num": "7.1",
+          "title": "TITULARIDADE DOS PROJETOS",
+          "items": [
+            "Os participantes manterão integralmente a autoria, a propriedade intelectual e a titularidade de seus projetos, códigos, marcas, interfaces, textos, apresentações e demais materiais, respeitados os direitos de terceiros e as licenças dos recursos utilizados.",
+            "A AnimeIngá não adquire, não recebe em propriedade e não se torna coproprietária de nenhum projeto, código-fonte, startup, marca ou produto em razão da inscrição, seleção, exposição, votação ou divulgação.",
+            "Nenhuma cláusula deste regulamento deverá ser interpretada como transferência de titularidade, exclusividade, garantia de investimento ou autorização para a exploração comercial independente de um projeto pela AnimeIngá."
+          ]
+        },
+        {
+          "num": "7.2",
+          "title": "AUTORIZAÇÃO PARA AVALIAÇÃO E EXIBIÇÃO",
+          "items": [
+            "O participante concede à AnimeIngá uma autorização não exclusiva, gratuita e limitada à finalidade do AnimeIngá Tech 2026 para acessar, reproduzir internamente e avaliar os materiais enviados durante o processo de seleção.",
+            "Caso selecionado, o participante autoriza a exibição e a comunicação ao público do nome do projeto, de sua descrição, das imagens, dos vídeos, das telas e da apresentação fornecidos, durante o evento e nas ações de divulgação relacionadas ao AnimeIngá Tech 2026.",
+            "A autorização abrange somente o necessário para seleção, montagem, exposição, votação, cobertura e divulgação da iniciativa, pelo período necessário a essas atividades. Registros e publicações já realizados poderão permanecer nos canais oficiais como memória do evento, sem que isso amplie os direitos sobre o projeto.",
+            "O participante deverá indicar previamente qualquer material confidencial. O envio de código para avaliação não autoriza sua publicação, distribuição ou disponibilização ao público."
+          ]
+        },
+        {
+          "num": "7.3",
+          "title": "LIMITES DA AUTORIZAÇÃO",
+          "items": [
+            "A autorização não inclui o direito de vender, licenciar a terceiros, comercializar, modificar para criar produto próprio, registrar marca ou software em nome da AnimeIngá, nem explorar comercialmente o projeto de maneira independente.",
+            "A AnimeIngá não poderá exigir a entrega definitiva do código-fonte, credenciais, dados de usuários, chaves de acesso ou segredos comerciais.",
+            "Qualquer uso futuro não previsto neste regulamento dependerá de nova autorização expressa dos titulares e, quando aplicável, dos responsáveis legais."
+          ]
+        },
+        {
+          "num": "7.4",
+          "title": "DIREITOS DE TERCEIROS",
+          "items": [
+            "Os participantes declaram ser titulares dos materiais enviados ou possuir autorizações e licenças suficientes para seu uso e exibição no contexto do evento.",
+            "A utilização de bibliotecas, APIs, fontes, imagens, músicas, marcas, dados e demais recursos de terceiros deverá respeitar as licenças e os direitos aplicáveis.",
+            "A organização poderá recusar, limitar ou retirar materiais que apresentem risco de violação de direitos ou que não possam ser exibidos com segurança jurídica."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "declaracao-responsavel",
+      "num": "8",
+      "title": "MODELO DE DECLARAÇÃO DE AUTORIZAÇÃO DO RESPONSÁVEL LEGAL",
+      "documentUrl": "/docs/declaracao-autorizacao-responsavel-legal-animeinga-tech-2026.pdf",
+      "paragraphs": [
+        "A declaração é obrigatória quando houver participante menor de 18 (dezoito) anos. Se todos forem maiores de idade, não é necessário preencher nem enviar o documento.",
+        "O PDF completo contém os campos de identificação, o texto da declaração, as autorizações e o local para data e assinatura. A equipe pode reunir participantes maiores e menores de idade, marcando individualmente quais são menores.",
+        "Baixe o PDF preenchível e informe o nome, a data de nascimento do responsável legal maior de idade e seus dados de contato, além dos nomes e da data de nascimento de cada participante. Preencha os campos em um leitor de PDF compatível e salve o documento.",
+        "O responsável legal deve assinar eletronicamente pelo gov.br usando o Assinador ITI (https://assinador.iti.br). Depois, envie um único PDF assinado, de até 10 MB, na seção 3 do formulário oficial. Quando houver responsáveis legais diferentes, reúna as vias assinadas no mesmo arquivo."
+      ]
+    },
+    {
+      "id": "imagem",
+      "num": "9",
+      "title": "TERMO DE DIREITO DE IMAGEM, VOZ E REGISTROS DO EVENTO",
+      "items": [
+        "O participante declara estar ciente de que sua participação poderá ser fotografada, filmada ou gravada, incluindo imagem, voz, nome e registros da apresentação do projeto.",
+        "Mediante o aceite específico no formulário, o participante autoriza gratuitamente a AnimeIngá a utilizar esses registros para documentação e divulgação do AnimeIngá Tech, do AnimeIngá e de suas edições, em redes sociais, site, materiais institucionais e coberturas relacionadas ao evento.",
+        "A autorização de imagem é distinta da licença sobre o projeto e não transfere à AnimeIngá a titularidade de sistemas, códigos, marcas ou produtos.",
+        "Para participantes menores de 18 (dezoito) anos, a autorização do responsável legal deverá constar da Declaração de Autorização do Responsável Legal, preenchida e assinada pelo gov.br conforme o item 8. A ausência dessa autorização poderá impedir a participação presencial quando não for possível separar o participante da cobertura do espaço coletivo.",
+        "Solicitações relacionadas ao uso futuro de imagem poderão ser encaminhadas ao e-mail oficial. A organização analisará o pedido conforme a legislação aplicável, sem obrigação de apagar registros cuja conservação seja legalmente necessária ou de desfazer materiais já distribuídos fora de seu controle."
+      ]
+    },
+    {
+      "id": "privacidade",
+      "num": "10",
+      "title": "PRIVACIDADE E PROTEÇÃO DE DADOS PESSOAIS",
+      "subsections": [
+        {
+          "num": "10.1",
+          "title": "DADOS E FINALIDADES",
+          "items": [
+            "A AnimeIngá, CNPJ 19.076.380/0001-76, tratará os dados informados no formulário como controladora no contexto do AnimeIngá Tech, em conformidade com a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018).",
+            "Poderão ser tratados nome, data de nascimento, idade, contato, cidade, vínculo com a equipe, informações do projeto, registros de participação e, quando houver menor, os dados constantes na declaração do responsável legal, incluindo nome, data de nascimento, vínculo, contato e assinatura eletrônica, limitados ao necessário para validação da autorização, seleção e evento.",
+            "Os dados serão utilizados para verificar elegibilidade, autoria e autorizações; avaliar inscrições; comunicar resultados; organizar credenciamento e exposição; garantir segurança; atender obrigações legais; e exercer direitos relacionados à participação.",
+            "O tratamento ocorrerá, conforme o caso, com base no consentimento, na execução de procedimentos solicitados pelo participante, no cumprimento de obrigações legais e no legítimo interesse, sempre observados os direitos dos titulares e o melhor interesse de crianças e adolescentes."
+          ]
+        },
+        {
+          "num": "10.2",
+          "title": "COMPARTILHAMENTO E CONSERVAÇÃO",
+          "items": [
+            "O acesso será limitado às pessoas envolvidas na organização, avaliação e operação do AnimeIngá Tech. Poderão ser utilizados fornecedores necessários ao serviço, como a plataforma Google Forms, sujeitos também aos próprios termos e políticas.",
+            "A AnimeIngá não comercializará os dados pessoais dos participantes. Dados não deverão ser incluídos publicamente em código, apresentações ou demonstrações sem a devida autorização.",
+            "Os dados serão conservados somente pelo tempo necessário às finalidades informadas, ao histórico institucional pertinente e ao cumprimento de obrigações legais ou ao exercício regular de direitos, findos os quais serão eliminados ou anonimizados quando aplicável.",
+            "Serão adotadas medidas razoáveis de segurança e controle de acesso, considerando o contexto e a natureza dos dados. O acesso às declarações assinadas será restrito às pessoas responsáveis pela validação e organização. Nenhum participante deverá enviar senhas, chaves privadas ou documentos não solicitados pelo formulário."
+          ]
+        },
+        {
+          "num": "10.3",
+          "title": "DIREITOS DOS TITULARES",
+          "items": [
+            "O titular ou seu responsável legal poderá solicitar confirmação de tratamento, acesso, correção, informação sobre compartilhamento, eliminação quando cabível e revisão de consentimentos pelos canais oficiais.",
+            "Solicitações sobre dados pessoais deverão ser enviadas para contato@animeinga.com.br. A organização poderá adotar medidas proporcionais para confirmar a identidade e a legitimidade do solicitante antes de atender ao pedido.",
+            "A revogação de consentimento não altera a licitude dos tratamentos realizados anteriormente nem elimina tratamentos que possuam outra base legal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conduta",
+      "num": "11",
+      "title": "RESPONSABILIDADES, CONDUTA E DESCLASSIFICAÇÃO",
+      "items": [
+        "Os participantes responderão pela veracidade das informações, pela autoria declarada, pela segurança de seus dispositivos e materiais e pelos conteúdos apresentados.",
+        "Todos deverão tratar com respeito o público, os demais participantes, avaliadores, voluntários, prestadores e a equipe do evento, não sendo admitidas discriminação, intimidação, assédio, violência ou conduta que prejudique outro projeto.",
+        "A organização não se responsabiliza por perda ou dano de equipamentos e materiais pessoais deixados sem supervisão, nem por indisponibilidade de internet, energia, plataformas ou serviços de terceiros, sem prejuízo das responsabilidades legalmente aplicáveis.",
+        "O descumprimento deste regulamento, a apresentação de informações falsas, a violação de direitos, a fraude na votação, a ausência de autorização de responsável legal ou a conduta incompatível com a segurança poderão resultar em advertência, retirada de material, interrupção da demonstração, desclassificação ou retirada do evento, conforme a gravidade.",
+        "Eventuais danos causados por ação intencional ou descumprimento das regras poderão gerar responsabilização nos termos da legislação aplicável."
+      ]
+    },
+    {
+      "id": "disposicoes-finais",
+      "num": "12",
+      "title": "DISPOSIÇÕES FINAIS",
+      "items": [
+        "A inscrição e a participação implicam aceitação integral deste regulamento e dos aceites apresentados no formulário oficial.",
+        "A organização poderá corrigir erros materiais e alterar este regulamento antes do evento quando necessário, comunicando as mudanças pelos canais oficiais e, quando relevante, diretamente aos inscritos.",
+        "Situações não previstas serão analisadas pela organização do AnimeIngá Tech, com observância deste regulamento, da legislação aplicável e da finalidade educacional e cultural da iniciativa.",
+        "As avaliações técnicas e as decisões sobre elegibilidade, segurança, fraude e desempate são soberanas no âmbito da iniciativa, sem prejuízo dos direitos legalmente assegurados aos participantes.",
+        "A participação não gera sociedade, associação, vínculo empregatício, mandato, parceria comercial ou obrigação de investimento entre participantes e AnimeIngá.",
+        "Dúvidas e solicitações poderão ser encaminhadas para contato@animeinga.com.br.",
+        "Este regulamento entra em vigor na data de sua publicação oficial e permanece válido para o AnimeIngá Tech 2026."
+      ]
+    }
+  ]
+}

@@ -18,12 +18,12 @@ O site do AnimeIngá é a página oficial do maior evento de cultura pop e japon
 ├── website/               # Código-fonte do site atual (Astro)
 │   ├── src/
 │   │   ├── data/          # TODO o conteúdo editável (JSONs com campo _leia-me)
-│   │   ├── pages/         # Páginas (.astro) — index, sobre, equipe, regulamentos, regulamento-artists-alley, regulamento-concurso-cosplay, regulamento-concurso-kpop, comercial
+│   │   ├── pages/         # Páginas (.astro) — index, sobre, equipe, animeinga-tech, regulamentos, regulamento-artists-alley, regulamento-concurso-cosplay, regulamento-concurso-kpop, comercial
 │   │   ├── components/    # Countdown, Marquee, SakuraFall
 │   │   ├── layouts/       # Layout.astro (head com SEO completo)
 │   │   └── styles/        # global.css (design system: variáveis CSS)
 │   ├── public/            # Assets estáticos (logo, ícones, og-image, CNAME, robots.txt)
-│   ├── scripts/           # relative-paths.mjs (pós-build: caminhos relativos + sitemap)
+│   ├── scripts/           # relative-paths.mjs (pós-build) e appscript.gs (gerador manual do Google Forms do AnimeIngá Tech)
 │   ├── astro.config.mjs
 │   └── package.json
 ├── .github/workflows/     # Workflows de CI/CD
@@ -50,6 +50,7 @@ O site do AnimeIngá é a página oficial do maior evento de cultura pop e japon
 - URLs vazias em `competitions.json` mantêm os botões desabilitados com a faixa "EM BREVE"; ao preencher a URL, o botão é ativado automaticamente.
 - `regulamento-artists-alley.json` é a fonte da página `regulamento-artists-alley.html`; os itens de cada seção são uma lista ordenada e se renumeram sozinhos.
 - `regulamento-concurso-cosplay.json` e `regulamento-concurso-kpop.json` seguem o mesmo modelo da página de regulamento com numeração oficial, subseções, cronograma e botões de inscrição.
+- `animeinga-tech.json` é a fonte da página `animeinga-tech.html` e reúne apresentação, equipe, cronograma, regulamento e termos do projeto. O campo `formUrl` recebe a URL pública gerada por `scripts/appscript.gs`; enquanto estiver vazio, o botão de inscrição permanece desabilitado. O modelo preenchível da declaração de responsável legal está em `public/docs/declaracao-autorizacao-responsavel-legal-animeinga-tech-2026.pdf` e é vinculado pelo campo `documentUrl`.
 
 ## Como rodar localmente
 
