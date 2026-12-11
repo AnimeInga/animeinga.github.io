@@ -12,7 +12,7 @@
       "icon": "💻",
       "tagline": "Tecnologia criada por jovens",
       "description": "Uma vitrine para sistemas e startups autorais de jovens de 14 a 21 anos. Cinco finalistas compartilharão o estande único do AnimeIngá Tech, apresentarão seus projetos ao público e participarão da votação popular.",
-      "status": "inscricoes",
+      "status": "encerrado",
       "highlights": [
         "Inscrições de 01/12 a 06/12/2026, às 23h59",
         "Participação individual ou em equipes de até 3 integrantes",
@@ -20,7 +20,7 @@
         "Votação popular nos dias 12 e 13/12/2026"
       ],
       "regulationUrl": "animeinga-tech.html",
-      "registrationUrl": "https://forms.gle/6PWnNKMq8gzZ3Ytk7"
+      "registrationUrl": ""
     },
     {
       "id": "artist-alley",
@@ -28,7 +28,7 @@
       "icon": "🎨",
       "tagline": "O espaço oficial dos artistas",
       "description": "O espaço dedicado à produção artística autoral: quadrinhos, ilustrações, prints, sketchbooks e muito mais. As inscrições vão de 15/09 a 31/10/2026 e a participação passa por processo de seleção por portfólio. Leia o regulamento e inscreva-se!",
-      "status": "inscricoes",
+      "status": "encerrado",
       "highlights": [
         "Inscrições de 15/09 a 31/10/2026",
         "Mesa de 1,80 m com 2 cadeiras e tomada",
@@ -36,7 +36,7 @@
         "Seleção por portfólio dos(as) artistas"
       ],
       "regulationUrl": "regulamento-artists-alley.html",
-      "registrationUrl": "https://forms.gle/MiN81Li7BXsferfN7"
+      "registrationUrl": ""
     },
     {
       "id": "esports",
@@ -44,7 +44,7 @@
       "icon": "🎮",
       "tagline": "Sua estratégia, seu jogo e sua chance de conquistar o topo!",
       "description": "CS2, VALORANT, LoL, EA FC 25, Street Fighter 6 e Mortal Kombat 1 — as seis modalidades serão disputadas em computadores na arena de eSports do AnimeIngá 2026. Consulte os regulamentos oficiais e garanta sua participação!",
-      "status": "inscricoes",
+      "status": "encerrado",
       "highlights": [
         "Inscrições CS2, VALORANT e LoL: 29/10/2026 às 10h00 até 08/11/2026 às 23h00, ou até o esgotamento das vagas — via Sympla",
         "Inscrições EA FC 25, SF6 e MK1: 03/11/2026 às 10h00 até 06/12/2026 às 23h59 — via ZaiPass",
@@ -78,18 +78,7 @@
           "url": "regulamento-esports-mortal-kombat-1.html"
         }
       ],
-      "registrations": [
-        {
-          "label": "CS2 / VALORANT / LoL",
-          "platform": "Sympla",
-          "url": "https://www.sympla.com.br/evento/animeinga-2026-inscricoes-dos-campeonatos-de-e-sports/3630410"
-        },
-        {
-          "label": "EA FC 25 / SF6 / MK1",
-          "platform": "ZaiPass",
-          "url": "https://www.zaipass.com.br/e/animeinga/animeinga-esports-2026"
-        }
-      ]
+      "registrations": []
     },
     {
       "id": "cosplay",
@@ -97,7 +86,7 @@
       "icon": "🎭",
       "tagline": "Dê vida ao seu personagem",
       "description": "A passarela mais esperada do evento! Quatro modalidades — Desfile Competição, Desfile For Fun (sem inscrição), Apresentação Individual e Apresentação em Dupla — avaliadas por jurados convidados. Inscrições de 25/09 a 31/10/2026. Leia o regulamento e suba ao palco!",
-      "status": "inscricoes",
+      "status": "encerrado",
       "highlights": [
         "Inscrições de 25/09 a 31/10/2026",
         "Desfile For Fun sem inscrição",
@@ -105,7 +94,7 @@
         "Apresentações de 2:00 a 2:30 min"
       ],
       "regulationUrl": "regulamento-concurso-cosplay.html",
-      "registrationUrl": "https://forms.gle/8cGecuwsJMrJwsPj9"
+      "registrationUrl": ""
     },
     {
       "id": "kpop",
@@ -113,7 +102,7 @@
       "icon": "🎤",
       "tagline": "O palco é seu",
       "description": "O palco do AnimeIngá 2026 vai aquecer com a Competição K-Pop! Participe como Solo ou Grupo, apresentando coreografias de K-POP em duas fases: preliminar online e final presencial no domingo. Inscrições de 02/10 a 15/11/2026 (taxa de R$ 20,00 por participante). Leia o regulamento e prepare sua performance!",
-      "status": "inscricoes",
+      "status": "encerrado",
       "highlights": [
         "Inscrições de 02/10 a 15/11/2026",
         "Solo e Grupo na mesma classificação",
@@ -121,7 +110,7 @@
         "Premiação de R$ 300 a R$ 1.000"
       ],
       "regulationUrl": "regulamento-concurso-kpop.html",
-      "registrationUrl": "https://forms.gle/vUXimHvZVzeowBQt5"
+      "registrationUrl": ""
     }
   ]
 }

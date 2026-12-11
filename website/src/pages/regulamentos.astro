@@ -63,7 +63,7 @@ import {STATUS_LABEL} from '../lib/competitions';
                   <section class="esports-registration" aria-labelledby="esports-registration-title">
                     <h3 id="esports-registration-title">Garanta sua participação</h3>
                     <div class="esports-registration__actions">
-                      {comp.registrations.map((registration) => (
+                      {comp.registrations.length > 0 ? comp.registrations.map((registration) => (
                         <a
                           class="btn btn--primary"
                           href={registration.url}
@@ -72,7 +72,9 @@ import {STATUS_LABEL} from '../lib/competitions';
                           aria-label={`Inscrições ${registration.label} — via ${registration.platform} (abre em nova aba)`}>
                           {registration.label}
                         </a>
-                      ))}
+                      )) : (
+                        <span class="btn btn--disabled">Inscrições encerradas</span>
+                      )}
                     </div>
                   </section>
                 </div>
@@ -100,8 +102,8 @@ import {STATUS_LABEL} from '../lib/competitions';
                       Inscrever-se
                     </a>
                   ) : (
-                    <span class="btn btn--disabled" title="As inscrições abrirão em breve">
-                      Inscrições em breve
+                    <span class="btn btn--disabled" title="As inscrições foram encerradas">
+                      Inscrições encerradas
                     </span>
                   )
                 )}

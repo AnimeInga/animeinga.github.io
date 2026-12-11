@@ -78,17 +78,17 @@ test('AnimeIngá Tech: autoria, direitos e revisão jurídica estão claros', ()
   assert.match(content, /direito de imagem/);
   assert.match(content, /lgpd/);
   assert.match(content, /revisão jurídica/);
-  assert.equal(data.formUrl, 'https://forms.gle/6PWnNKMq8gzZ3Ytk7');
+  assert.equal(data.formUrl, '');
 });
 
-test('AnimeIngá Tech: botão só vira link quando formUrl estiver preenchido', () => {
+test('AnimeIngá Tech: botão fica desabilitado quando formUrl está vazio', () => {
   const page = readFileSync(pageUrl, 'utf8');
 
   assert.match(page, /data\.formUrl\s*\?/);
   assert.match(page, /target="_blank"/);
   assert.match(page, /rel="noopener noreferrer"/);
   assert.match(page, /btn--disabled/);
-  assert.match(page, /Inscrições em breve/);
+  assert.match(page, /Inscrições encerradas/);
 });
 
 test('AnimeIngá Tech: aparece como atração sem item próprio no menu principal', () => {
@@ -99,8 +99,8 @@ test('AnimeIngá Tech: aparece como atração sem item próprio no menu principa
   assert.doesNotMatch(layout, /\{href: 'animeinga-tech\.html', label: 'AnimeIngá Tech'\}/);
   assert.ok(tech, 'AnimeIngá Tech não está em competitions.json');
   assert.equal(tech.regulationUrl, 'animeinga-tech.html');
-  assert.equal(tech.registrationUrl, 'https://forms.gle/6PWnNKMq8gzZ3Ytk7');
-  assert.equal(tech.status, 'inscricoes');
+  assert.equal(tech.registrationUrl, '');
+  assert.equal(tech.status, 'encerrado');
 });
 
 test('Apps Script: gerador existe e configura o formulário oficial', () => {

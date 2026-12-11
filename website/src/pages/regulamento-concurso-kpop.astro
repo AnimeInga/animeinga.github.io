@@ -13,9 +13,13 @@ import site from '../data/site.json';
       <h1 class="page-hero__title" style="margin-top: 1rem;">{data.page.title}</h1>
       <p class="page-hero__subtitle">{data.page.subtitle}</p>
       <div class="hero-actions">
-        <a class="btn btn--primary" href={data.formUrl} target="_blank" rel="noopener noreferrer">
-          Inscrever-se
-        </a>
+        {data.formUrl ? (
+          <a class="btn btn--primary" href={data.formUrl} target="_blank" rel="noopener noreferrer">
+            Inscrever-se
+          </a>
+        ) : (
+          <span class="btn btn--disabled">Inscrições encerradas</span>
+        )}
         <span class="price-tag">Inscrição: {data.price}</span>
       </div>
     </div>
@@ -117,10 +121,13 @@ import site from '../data/site.json';
             )}
             {(sub.formButton || sub.authButton) && (
               <div class="reg-sub__actions">
-                {sub.formButton && (
+                {sub.formButton && data.formUrl && (
                   <a class="btn btn--primary" href={data.formUrl} target="_blank" rel="noopener noreferrer">
                     Preencher a ficha de inscrição
                   </a>
+                )}
+                {sub.formButton && !data.formUrl && (
+                  <span class="btn btn--disabled">Inscrições encerradas</span>
                 )}
                 {sub.authButton && (
                   <a class="btn btn--ghost" href={data.authUrl} target="_blank" rel="noopener noreferrer">

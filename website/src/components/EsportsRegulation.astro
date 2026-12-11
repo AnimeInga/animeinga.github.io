@@ -49,9 +49,13 @@ const {regulation} = Astro.props;
       <p class="page-hero__subtitle">{regulation.page.subtitle}</p>
       {regulation.documentNotice && <p class="document-notice" role="note">{regulation.documentNotice}</p>}
       <div class="hero-actions">
-        <a class="btn btn--primary" href={regulation.registrationUrl} target="_blank" rel="noopener noreferrer">
-          {regulation.registrationButtonLabel ?? 'Inscreva sua equipe na Sympla'}
-        </a>
+        {regulation.registrationUrl ? (
+          <a class="btn btn--primary" href={regulation.registrationUrl} target="_blank" rel="noopener noreferrer">
+            {regulation.registrationButtonLabel ?? 'Inscreva sua equipe na Sympla'}
+          </a>
+        ) : (
+          <span class="btn btn--disabled">Inscrições encerradas</span>
+        )}
         <span class="price-tag">{regulation.price}</span>
       </div>
     </div>

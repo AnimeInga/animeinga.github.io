@@ -55,10 +55,12 @@ const partnershipCta =
                 </ul>
                 {comp && (comp.regulationUrl || comp.registrationUrl) && (
                   <div class="tier-card__actions">
-                    {comp.registrationUrl && (
+                    {comp.registrationUrl ? (
                       <a class="btn btn--primary" href={comp.registrationUrl} target="_blank" rel="noopener noreferrer">
                         Inscrever-se
                       </a>
+                    ) : (
+                      <span class="btn btn--disabled">Inscrições encerradas</span>
                     )}
                     {comp.regulationUrl && (
                       <a class="btn btn--ghost" href={competitionHref(comp)}>Ver regulamento</a>
@@ -78,9 +80,13 @@ const partnershipCta =
             <article class="cta-panel cta-panel--stand">
               <h2 class="cta-panel__title">{commercial.stand.title}</h2>
               <p class="cta-panel__text">{commercial.stand.text}</p>
-              <a class="btn btn--primary" href={commercial.stand.ctaUrl} target="_blank" rel="noopener noreferrer">
-                {commercial.stand.ctaLabel}
-              </a>
+              {commercial.stand.ctaUrl ? (
+                <a class="btn btn--primary" href={commercial.stand.ctaUrl} target="_blank" rel="noopener noreferrer">
+                  {commercial.stand.ctaLabel}
+                </a>
+              ) : (
+                <span class="btn btn--disabled">Inscrições encerradas</span>
+              )}
             </article>
           </div>
         </div>

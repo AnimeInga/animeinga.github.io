@@ -1,12 +1,12 @@
 {
-  "_leia-me": "Conteúdo oficial do AnimeIngá Tech. Edite os textos e rode o build. Preencha formUrl com a URL pública gerada pelo Google Forms para habilitar os botões de inscrição; deixe vazio para exibir 'Inscrições em breve'. team e assistants alimentam os cartões de pessoas; steps resume a jornada; timeline alimenta o cronograma em destaque; sections contém o regulamento e os termos. Em sections e subsections, use paragraphs, items, leads ou entries conforme o bloco desejado. O campo opcional documentUrl em uma seção exibe o botão de download do PDF preenchível. Itens aceitam texto simples ou objeto com text e subItems.",
+  "_leia-me": "Conteúdo oficial do AnimeIngá Tech. Edite os textos e rode o build. Preencha formUrl com a URL pública gerada pelo Google Forms para habilitar os botões de inscrição; deixe vazio para exibir 'Inscrições encerradas'. team e assistants alimentam os cartões de pessoas; steps resume a jornada; timeline alimenta o cronograma em destaque; sections contém o regulamento e os termos. Em sections e subsections, use paragraphs, items, leads ou entries conforme o bloco desejado. O campo opcional documentUrl em uma seção exibe o botão de download do PDF preenchível. Itens aceitam texto simples ou objeto com text e subItems.",
   "page": {
     "title": "AnimeIngá Tech 2026",
     "eyebrow": "LANÇAMENTO · 01/12/2026",
     "subtitle": "Tecnologia criada por jovens, apresentada para a comunidade. Inscreva seu sistema ou startup e concorra a uma das cinco vagas de finalistas no estande único do AnimeIngá Tech durante o AnimeIngá 2026.",
     "notice": "Este regulamento e os termos de participação constituem uma minuta institucional. Recomenda-se revisão jurídica antes da publicação oficial, especialmente quanto à participação de menores de idade, ao uso de imagem e ao tratamento de dados pessoais."
   },
-  "formUrl": "https://forms.gle/6PWnNKMq8gzZ3Ytk7",
+  "formUrl": "",
   "launch": {
     "date": "01/12/2026",
     "title": "Um espaço para quem já está construindo o futuro",
