@@ -171,6 +171,7 @@ test('home reutiliza o cronograma e prioriza aplicativo e programação', () => 
   assert.match(html, /Abrir aplicativo/);
   assert.match(html, /Ver cronograma/);
   assert.match(html, /href="cronograma\.html"/);
+  assert.match(html, /<a class="btn btn--ghost" href="guia-participante\.html"[^>]*>Guia do Participante<\/a>/);
   assert.match(html, /Banda Kuroshin/);
   assert.match(html, /Banda Deságua/);
   assert.match(html, /17h00–20h00/);
