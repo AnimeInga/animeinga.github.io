@@ -50,7 +50,7 @@ test('sábado tem a grade oficial do Palco Principal', () => {
     ['12h00–14h00', 'Banda Deságua'],
     ['14h00–15h00', 'Jojo'],
     ['15h00–16h00', 'Figuritalo'],
-    ['16h00–17h00', 'Briggs'],
+    ['16h00–17h00', 'Guilherme Briggs'],
     ['17h00–20h00', 'Concurso Cosplay'],
   ]);
 });
@@ -72,16 +72,16 @@ test('meets começam uma hora antes de cada artista e não incluem concursos', (
     sabado: [
       ['09h30', 'Meet com Banda Kuroshin'],
       ['11h00', 'Meet com Banda Deságua'],
-      ['13h00', 'Meet com Jojo'],
+      ['13h00–13h50', 'Meet com Jojo'],
       ['14h00', 'Meet com Figuritalo'],
-      ['15h00', 'Meet com Briggs'],
+      ['15h00–15h50', 'Meet com Guilherme Briggs'],
     ],
     domingo: [
       ['09h30', 'Meet com Banda Kuroshin'],
       ['11h00', 'Meet com Banda Deságua'],
-      ['13h00', 'Meet com Jojo'],
-      ['14h00', 'Meet com Naruto'],
-      ['15h00', 'Meet com Muca'],
+      ['13h00–13h50', 'Meet com Jojo'],
+      ['14h00–14h50', 'Meet com Naruto'],
+      ['15h00–15h50', 'Meet com Muca'],
     ],
   };
 
@@ -94,6 +94,20 @@ test('meets começam uma hora antes de cada artista e não incluem concursos', (
       assert.equal(meet.location, 'Meet & Greet · local a confirmar');
     }
     assert.doesNotMatch(JSON.stringify(meets), /Cosplay|Cospet/i);
+  }
+});
+
+test('retirada de pulseiras aparece nos dois dias após a abertura', () => {
+  for (const day of readSchedule().days) {
+    const wristbands = day.events.find((event) => event.title === 'Retirada de pulseiras');
+    assert.ok(wristbands, `faltou retirada de pulseiras em ${day.id}`);
+    assert.equal(wristbands.time, 'Da abertura até 30 minutos antes da próxima sessão');
+    assert.equal(wristbands.location, 'Balcão de pulseiras');
+    assert.equal(wristbands.description, 'Balcão de pulseiras aberto da abertura até 30 minutos antes da próxima sessão.');
+    assert.equal(wristbands.area, 'atividade');
+    assert.equal(wristbands.confirmed, true);
+    assert.ok(day.events.indexOf(wristbands) > day.events.findIndex((event) => event.title === 'Abertura do evento'));
+    assert.ok(day.events.indexOf(wristbands) < day.events.findIndex((event) => event.title === 'Banda Kuroshin' && event.area === 'palco'));
   }
 });
 

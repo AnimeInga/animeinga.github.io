@@ -34,6 +34,14 @@
           "area": "atividade"
         },
         {
+          "time": "Da abertura até 30 minutos antes da próxima sessão",
+          "title": "Retirada de pulseiras",
+          "location": "Balcão de pulseiras",
+          "description": "Balcão de pulseiras aberto da abertura até 30 minutos antes da próxima sessão.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
           "time": "10h30–12h00",
           "title": "Banda Kuroshin",
           "location": "Palco Principal",
@@ -58,7 +66,7 @@
           "area": "palco"
         },
         {
-          "time": "13h00",
+          "time": "13h00–13h50",
           "title": "Meet com Jojo",
           "location": "Meet & Greet · local a confirmar",
           "description": "Encontro com Jojo uma hora antes da apresentação no Palco Principal.",
@@ -90,10 +98,10 @@
           "area": "atividade"
         },
         {
-          "time": "15h00",
-          "title": "Meet com Briggs",
+          "time": "15h00–15h50",
+          "title": "Meet com Guilherme Briggs",
           "location": "Meet & Greet · local a confirmar",
-          "description": "Encontro com Briggs uma hora antes da apresentação no Palco Principal.",
+          "description": "Encontro com Guilherme Briggs uma hora antes da apresentação no Palco Principal.",
           "confirmed": true,
           "area": "atividade"
         },
@@ -107,9 +115,9 @@
         },
         {
           "time": "16h00–17h00",
-          "title": "Briggs",
+          "title": "Guilherme Briggs",
           "location": "Palco Principal",
-          "description": "Apresentação de Briggs no Palco Principal.",
+          "description": "Apresentação de Guilherme Briggs no Palco Principal.",
           "confirmed": true,
           "area": "palco"
         },
@@ -186,6 +194,14 @@
           "area": "atividade"
         },
         {
+          "time": "Da abertura até 30 minutos antes da próxima sessão",
+          "title": "Retirada de pulseiras",
+          "location": "Balcão de pulseiras",
+          "description": "Balcão de pulseiras aberto da abertura até 30 minutos antes da próxima sessão.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
           "time": "10h30–12h00",
           "title": "Banda Kuroshin",
           "location": "Palco Principal",
@@ -218,7 +234,7 @@
           "area": "atividade"
         },
         {
-          "time": "13h00",
+          "time": "13h00–13h50",
           "title": "Meet com Jojo",
           "location": "Meet & Greet · local a confirmar",
           "description": "Encontro com Jojo uma hora antes da apresentação no Palco Principal.",
@@ -234,7 +250,7 @@
           "area": "palco"
         },
         {
-          "time": "14h00",
+          "time": "14h00–14h50",
           "title": "Meet com Naruto",
           "location": "Meet & Greet · local a confirmar",
           "description": "Encontro com Naruto uma hora antes da apresentação no Palco Principal.",
@@ -250,7 +266,7 @@
           "area": "atividade"
         },
         {
-          "time": "15h00",
+          "time": "15h00–15h50",
           "title": "Meet com Muca",
           "location": "Meet & Greet · local a confirmar",
           "description": "Encontro com Muca uma hora antes da apresentação no Palco Principal.",
