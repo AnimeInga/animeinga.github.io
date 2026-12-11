@@ -66,9 +66,11 @@
       "name": "Thamiris Guerra",
       "role": "",
       "department": "Equipe 2026",
-      "photo": "",
+      "photo": "/img/equipe/thamiris.jpg",
       "bio": "",
-      "links": []
+      "links": [
+        {"label": "LinkedIn", "url": "https://www.linkedin.com/in/tham%C3%ADris-guerra-810292203/"}
+      ]
     },
     {
       "name": "Tiago Trento",
