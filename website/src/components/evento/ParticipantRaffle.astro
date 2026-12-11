@@ -1,0 +1,72 @@
+<div class="participant-raffle" data-participant-raffle hidden>
+  <h3>Seus tickets</h3>
+  <p data-participant-raffle-loading role="status" hidden>Carregando seus tickets…</p>
+  <div class="notice notice--error" data-participant-raffle-error role="alert" hidden>
+    <p data-participant-raffle-error-message></p>
+    <button class="btn btn--ghost" type="button" data-participant-raffle-retry>Tentar novamente</button>
+  </div>
+  <div data-participant-raffle-body hidden>
+    <ul class="public-cards" data-my-tickets></ul>
+    <h3>Seus prêmios</h3>
+    <ul class="public-list" data-my-wins></ul>
+  </div>
+</div>
+
+<script>
+  import config from '../../data/aventureiro.json';
+  import {createAdventureApi} from '../../lib/aventureiro-api.ts';
+  import {createProfileController, type ProfileState} from '../../lib/evento-perfil.ts';
+  import {featuresFromConfig, type EventFeatures} from '../../lib/evento-features.ts';
+  import {loadAccessToken} from '../../lib/aventureiro-session.ts';
+  import type {EventArea} from '../../lib/evento-controller.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-participant-raffle]');
+
+  if (root) {
+    const appRoot = root.closest<HTMLElement>('[data-event-app]')!;
+    let currentFeatures = featuresFromConfig(null);
+    let authenticated = false;
+
+    function renderItems(selector: string, items: any[], empty: string, mapItem: (item: any) => string) {
+      root.querySelector(selector)!.replaceChildren(...(items.length ? items : [null]).map((item) => {
+        const li = document.createElement('li');
+        li.textContent = item ? mapItem(item) : empty;
+        return li;
+      }));
+    }
+
+    function render(state: ProfileState) {
+      root.hidden = !authenticated || !currentFeatures.RAFFLE;
+      root.querySelector('[data-participant-raffle-loading]')!.hidden = state.raffleStatus !== 'loading';
+      root.querySelector('[data-participant-raffle-error]')!.hidden = state.raffleStatus !== 'error';
+      root.querySelector('[data-participant-raffle-error-message]')!.textContent = state.notice?.message ?? '';
+      root.querySelector('[data-participant-raffle-body]')!.hidden = state.raffleStatus !== 'ready';
+      if (!state.raffle) return;
+      renderItems('[data-my-tickets]', state.raffle.myTickets, 'Você ainda não possui tickets.', (ticket) => `Ticket ${ticket.number} · ${ticket.source}`);
+      renderItems('[data-my-wins]', state.raffle.myWins, 'Você ainda não possui prêmios.', (win) => `${win.prizeTitle} · ticket ${win.ticketNumber}`);
+    }
+
+    const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
+    const controller = createProfileController({
+      api,
+      getToken: () => loadAccessToken(window.sessionStorage),
+      getContext: () => ({ageGroup: null, contactConsent: false, features: currentFeatures}),
+      onStateChange: render,
+      onForbidden: (feature) => appRoot.dispatchEvent(new CustomEvent('animeinga:recover', {bubbles: true, detail: {feature}})),
+      onUnauthorized: () => document.dispatchEvent(new CustomEvent('animeinga:expire')),
+      onConsent: () => {},
+    });
+
+    root.querySelector('[data-participant-raffle-retry]')!.addEventListener('click', () => void controller.loadParticipantRaffle());
+    appRoot.addEventListener('animeinga:area', (event) => {
+      const detail = (event as CustomEvent<{area: EventArea | null; features: EventFeatures; authenticated: boolean}>).detail;
+      authenticated = detail.authenticated;
+      currentFeatures = detail.features;
+      if (detail.authenticated === false) controller.reset();
+      if (detail.area === 'raffle' && authenticated && currentFeatures.RAFFLE && controller.getState().raffleStatus === 'idle') {
+        void controller.loadParticipantRaffle();
+      }
+      render(controller.getState());
+    });
+  }
+</script>

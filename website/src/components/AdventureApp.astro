@@ -1,0 +1,1172 @@
+---
+import config from '../data/aventureiro.json';
+---
+
+<div class="adventure-app container" data-adventure-app>
+  <noscript>
+    <p class="notice notice--error">
+      Ative o JavaScript para entrar e consultar as quests. Nenhuma credencial é processada sem ele.
+    </p>
+  </noscript>
+
+  <p id="aventureiro-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+
+  <div id="aventureiro-error" class="notice notice--error" role="alert" hidden>
+    <div>
+      <strong>Não foi possível continuar</strong>
+      <p data-error-message></p>
+    </div>
+    <button class="btn btn--ghost" type="button" data-retry>Tentar novamente</button>
+  </div>
+
+  <div class="notice notice--info" data-feedback hidden role="status" aria-live="polite" aria-atomic="true">
+    <p data-feedback-message></p>
+  </div>
+
+  <div class="adventure-intro-grid" data-login-panel>
+    <section class="login-panel" aria-labelledby="aventureiro-login-title">
+      <h2 id="aventureiro-login-title">Acesse seu passaporte</h2>
+      <p>Use o código e a senha entregues pela equipe da gincana.</p>
+
+      <form id="aventureiro-login" action="aventureiro.html" method="post" aria-labelledby="aventureiro-login-title">
+        <div class="field">
+          <label for="aventureiro-code">Código do aventureiro</label>
+          <span id="aventureiro-code-hint" class="field__hint">Formato: AV-00001.</span>
+          <input
+            id="aventureiro-code"
+            name="publicCode"
+            type="text"
+            placeholder="AV-00001"
+            autocomplete="username"
+            autocapitalize="characters"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            pattern="[Aa][Vv]-[0-9]{5}"
+            maxlength="8"
+            required
+            aria-invalid="false"
+            aria-describedby="aventureiro-code-hint"
+            data-error="aventureiro-code-error"
+          />
+          <p id="aventureiro-code-error" class="field__error" hidden>
+            Informe o código com AV, hífen e cinco números.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="aventureiro-password">Senha numérica</label>
+          <span id="aventureiro-password-hint" class="field__hint">Exatamente 8 números.</span>
+          <input
+            id="aventureiro-password"
+            name="password"
+            type="password"
+            inputmode="numeric"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            pattern="[0-9]{8}"
+            minlength="8"
+            maxlength="8"
+            required
+            aria-invalid="false"
+            aria-describedby="aventureiro-password-hint"
+            data-error="aventureiro-password-error"
+          />
+          <p id="aventureiro-password-error" class="field__error" hidden>
+            Informe uma senha com exatamente 8 números.
+          </p>
+          <button
+            class="password-toggle"
+            type="button"
+            data-password-toggle
+            aria-pressed="false"
+            aria-controls="aventureiro-password">
+            Mostrar senha
+          </button>
+        </div>
+
+        <button class="btn btn--primary login-panel__submit" type="submit" data-login-submit>
+          Entrar na Central
+        </button>
+      </form>
+    </section>
+
+    <aside class="adventure-guide" aria-labelledby="aventureiro-guide-title">
+      <h2 id="aventureiro-guide-title">Como participar</h2>
+      <ol>
+        <li>
+          <strong>Escolha uma quest</strong>
+          <span>Leia as instruções e descubra o estande correspondente.</span>
+        </li>
+        <li>
+          <strong>Viva o desafio</strong>
+          <span>Participe da atividade e reúna o registro indicado, quando houver.</span>
+        </li>
+        <li>
+          <strong>Procure a equipe</strong>
+          <span>A equipe confere a atividade e registra sua conclusão presencialmente.</span>
+        </li>
+      </ol>
+      <p class="adventure-guide__notice">
+        <strong>Validação de quests e retirada de brindes são feitas somente pela equipe</strong>
+        na Central do Aventureiro. Você não precisa validar sua própria quest pelo site.
+      </p>
+    </aside>
+  </div>
+
+  <section id="aventureiro-passaporte" class="passport" aria-labelledby="aventureiro-passport-title" hidden>
+    <div class="passport__heading">
+      <div>
+        <h2 id="aventureiro-passport-title" tabindex="-1">
+          Passaporte de <span data-passport-name></span>
+        </h2>
+        <p>Acompanhe sua jornada e apresente este passaporte à equipe quando solicitado.</p>
+      </div>
+      <div class="passport__actions">
+        <button class="btn btn--ghost" type="button" data-refresh>Atualizar dados</button>
+        <button class="btn btn--ghost" type="button" data-logout>Sair</button>
+      </div>
+    </div>
+
+    <dl class="passport__stats">
+      <div>
+        <dt>Nível atual</dt>
+        <dd data-passport-level></dd>
+      </div>
+      <div>
+        <dt>Experiência</dt>
+        <dd><span data-passport-xp></span> XP</dd>
+      </div>
+      <div>
+        <dt>Código</dt>
+        <dd data-passport-code></dd>
+      </div>
+      <div>
+        <dt>Quests</dt>
+        <dd data-passport-summary></dd>
+      </div>
+    </dl>
+
+    <div class="passport__progress">
+      <label for="aventureiro-progress" data-progress-label>Progresso de nível</label>
+      <progress id="aventureiro-progress" max="100" value="0" aria-describedby="aventureiro-progress-text"></progress>
+      <p id="aventureiro-progress-text" data-progress-text></p>
+    </div>
+
+    <section class="rewards" aria-labelledby="aventureiro-rewards-title">
+      <h3 id="aventureiro-rewards-title">Brindes e recompensas</h3>
+      <p>A retirada acontece presencialmente com a equipe, mediante disponibilidade diária.</p>
+      <p data-rewards-empty>Nenhum brinde disponível para o seu progresso atual.</p>
+      <ul class="rewards__list" role="list" data-rewards></ul>
+    </section>
+  </section>
+
+  <section class="quest-catalog" aria-labelledby="aventureiro-catalog-title" aria-busy="false" data-catalog hidden>
+    <div class="quest-catalog__heading">
+      <div>
+        <h2 id="aventureiro-catalog-title">Quests da gincana</h2>
+        <p>Consulte as instruções e acompanhe quais atividades você já concluiu.</p>
+      </div>
+      <p class="quest-catalog__count" data-results-count></p>
+    </div>
+
+    <search class="quest-filters">
+      <form action="aventureiro.html" method="get" aria-labelledby="aventureiro-filter-title" data-filter-form>
+        <h3 id="aventureiro-filter-title">Encontre sua próxima quest</h3>
+        <div class="quest-filters__controls">
+          <div class="field field--search">
+            <label for="aventureiro-search">Buscar por título, código ou instrução</label>
+            <input
+              id="aventureiro-search"
+              name="questQuery"
+              type="search"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              placeholder="Ex.: foto, Guilda ou APRENDIZ-01"
+              data-filter-search
+            />
+          </div>
+          <div class="field">
+            <label for="aventureiro-filter-status">Situação</label>
+            <select id="aventureiro-filter-status" name="questStatus" data-filter-status disabled>
+              <option value="all">Todas</option>
+              <option value="pending">Pendentes</option>
+              <option value="completed">Concluídas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="aventureiro-filter-level">Nível</label>
+            <select id="aventureiro-filter-level" name="questLevel" data-filter-level>
+              <option value="all">Todos</option>
+              <option value="1">Aprendiz</option>
+              <option value="2">Iniciante</option>
+              <option value="3">Veterano</option>
+              <option value="4">Herói</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="aventureiro-filter-stand">Estande</label>
+            <select id="aventureiro-filter-stand" name="questStand" data-filter-stand>
+              <option value="all">Todos</option>
+            </select>
+          </div>
+        </div>
+        <button class="quest-filters__clear" type="button" data-clear-filters>Limpar filtros</button>
+      </form>
+    </search>
+
+    <div class="catalog-state" data-catalog-loading>
+      <span class="loading-marker" aria-hidden="true"></span>
+      <p>Carregando quests da gincana…</p>
+    </div>
+
+    <div class="catalog-state" data-quest-empty hidden>
+      <h3 data-empty-title>Nenhuma quest encontrada</h3>
+      <p data-empty-message>Tente remover alguns filtros ou buscar outro termo.</p>
+    </div>
+
+    <ul id="aventureiro-quests" class="quest-list" role="list" data-quest-list></ul>
+  </section>
+
+  <template data-quest-template>
+    <li class="quest-list__item">
+      <article class="quest-card">
+        <header class="quest-card__header">
+          <span class="quest-card__code" data-quest-code></span>
+          <span class="quest-card__status" data-quest-status></span>
+        </header>
+        <h3 data-quest-title></h3>
+        <p class="quest-card__instructions" data-quest-instructions></p>
+        <dl class="quest-card__details">
+          <div>
+            <dt>Recompensa</dt>
+            <dd data-quest-xp></dd>
+          </div>
+          <div>
+            <dt>Estande</dt>
+            <dd data-quest-stand></dd>
+          </div>
+          <div>
+            <dt>Forma de validação</dt>
+            <dd data-quest-validation></dd>
+          </div>
+          <div>
+            <dt>Vagas</dt>
+            <dd data-quest-capacity></dd>
+          </div>
+          <div data-quest-period-row hidden>
+            <dt>Período</dt>
+            <dd data-quest-period></dd>
+          </div>
+          <div data-quest-completed-row hidden>
+            <dt>Concluída em</dt>
+            <dd data-quest-completed-at></dd>
+          </div>
+        </dl>
+        <p class="quest-card__note" data-quest-limit-note hidden></p>
+        <p class="quest-card__proof" data-quest-proof hidden>
+          Prova de foto enviada. Apresente-se à equipe para concluir a conferência.
+        </p>
+        <p class="quest-card__team">A conclusão é registrada presencialmente pela equipe.</p>
+      </article>
+    </li>
+  </template>
+
+  <template data-reward-template>
+    <li class="reward-item">
+      <div>
+        <strong data-reward-title></strong>
+        <p data-reward-level></p>
+      </div>
+      <span data-reward-status></span>
+    </li>
+  </template>
+</div>
+
+<script>
+  import config from '../data/aventureiro.json';
+  import {createAdventureApi} from '../lib/aventureiro-api.ts';
+  import {createAdventureController, type AdventureState} from '../lib/aventureiro-controller.ts';
+  import {
+    filterQuests,
+    formatCapacity,
+    formatQuestSummary,
+    formatValidation,
+    shouldShowQuestEmpty,
+    type AdventurerQuest,
+    type QuestFilters,
+    type Reward,
+  } from '../lib/aventureiro-model.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-adventure-app]');
+
+  if (root) {
+    const get = <T extends Element>(selector: string): T => {
+      const element = root.querySelector<T>(selector);
+      if (!element) throw new Error('Estrutura da Central do Aventureiro incompleta.');
+      return element;
+    };
+    const setText = (parent: ParentNode, selector: string, value: string) => {
+      const element = parent.querySelector(selector);
+      if (element) element.textContent = value;
+    };
+
+    const status = get<HTMLElement>('#aventureiro-status');
+    const errorBox = get<HTMLElement>('#aventureiro-error');
+    const feedback = get<HTMLElement>('[data-feedback]');
+    const loginPanel = get<HTMLElement>('[data-login-panel]');
+    const loginForm = get<HTMLFormElement>('#aventureiro-login');
+    const codeInput = get<HTMLInputElement>('#aventureiro-code');
+    const passwordInput = get<HTMLInputElement>('#aventureiro-password');
+    const passwordToggle = get<HTMLButtonElement>('[data-password-toggle]');
+    const loginSubmit = get<HTMLButtonElement>('[data-login-submit]');
+    const passport = get<HTMLElement>('#aventureiro-passaporte');
+    const passportTitle = get<HTMLElement>('#aventureiro-passport-title');
+    const refreshButton = get<HTMLButtonElement>('[data-refresh]');
+    const logoutButton = get<HTMLButtonElement>('[data-logout]');
+    const progress = get<HTMLProgressElement>('#aventureiro-progress');
+    const filterForm = get<HTMLFormElement>('[data-filter-form]');
+    const searchInput = get<HTMLInputElement>('[data-filter-search]');
+    const statusFilter = get<HTMLSelectElement>('[data-filter-status]');
+    const levelFilter = get<HTMLSelectElement>('[data-filter-level]');
+    const standFilter = get<HTMLSelectElement>('[data-filter-stand]');
+    const catalog = get<HTMLElement>('[data-catalog]');
+    const catalogLoading = get<HTMLElement>('[data-catalog-loading]');
+    const emptyState = get<HTMLElement>('[data-quest-empty]');
+    const questList = get<HTMLUListElement>('[data-quest-list]');
+    const questTemplate = get<HTMLTemplateElement>('[data-quest-template]');
+    const rewardList = get<HTMLUListElement>('[data-rewards]');
+    const rewardTemplate = get<HTMLTemplateElement>('[data-reward-template]');
+
+    const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
+    let standsSignature = '';
+    let filterTimer: ReturnType<typeof setTimeout>;
+
+    function currentFilters(): QuestFilters {
+      return {
+        query: searchInput.value,
+        status: statusFilter.value as QuestFilters['status'],
+        level: levelFilter.value === 'all' ? 'all' : Number(levelFilter.value),
+        stand: standFilter.value,
+      };
+    }
+
+    function formatDate(value: string): string {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return new Intl.DateTimeFormat('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(date);
+    }
+
+    function questPeriod(quest: AdventurerQuest): string {
+      const start = quest.startsAt ? formatDate(quest.startsAt) : '';
+      const end = quest.endsAt ? formatDate(quest.endsAt) : '';
+      if (start && end) return `${start} até ${end}`;
+      if (start) return `A partir de ${start}`;
+      return end ? `Até ${end}` : '';
+    }
+
+    function createQuestNode(quest: AdventurerQuest, authenticated: boolean): HTMLLIElement {
+      const fragment = questTemplate.content.cloneNode(true) as DocumentFragment;
+      const item = fragment.querySelector<HTMLLIElement>('li')!;
+      const statusText = !quest.available
+        ? 'Indisponível'
+        : quest.completed
+          ? 'Concluída'
+          : authenticated
+            ? 'Pendente'
+            : 'Disponível';
+      item.dataset.questId = String(quest.id);
+      item.classList.toggle('is-completed', quest.completed);
+      setText(item, '[data-quest-code]', quest.code);
+      setText(item, '[data-quest-status]', statusText);
+      setText(item, '[data-quest-title]', quest.title);
+      setText(item, '[data-quest-instructions]', quest.instructions);
+      setText(item, '[data-quest-xp]', `+${quest.xpReward} XP`);
+      setText(item, '[data-quest-stand]', quest.standName || 'A confirmar');
+      setText(
+        item,
+        '[data-quest-validation]',
+        formatValidation(quest),
+      );
+      setText(item, '[data-quest-capacity]', formatCapacity(quest));
+
+      const period = questPeriod(quest);
+      const periodRow = item.querySelector<HTMLElement>('[data-quest-period-row]')!;
+      periodRow.hidden = !period;
+      setText(item, '[data-quest-period]', period);
+
+      const completedRow = item.querySelector<HTMLElement>('[data-quest-completed-row]')!;
+      completedRow.hidden = !quest.completedAt;
+      setText(item, '[data-quest-completed-at]', quest.completedAt ? formatDate(quest.completedAt) : '');
+
+      const limitNote = item.querySelector<HTMLElement>('[data-quest-limit-note]')!;
+      limitNote.hidden = !quest.limitNotes;
+      limitNote.textContent = quest.limitNotes || '';
+      item.querySelector<HTMLElement>('[data-quest-proof]')!.hidden = !quest.proofSubmitted;
+      return item;
+    }
+
+    function renderRewards(rewards: Reward[]) {
+      setText(root, '[data-rewards-empty]', rewards.length ? '' : 'Nenhum brinde disponível para o seu progresso atual.');
+      get<HTMLElement>('[data-rewards-empty]').hidden = rewards.length > 0;
+      const items = rewards.map((reward) => {
+        const fragment = rewardTemplate.content.cloneNode(true) as DocumentFragment;
+        const item = fragment.querySelector<HTMLLIElement>('li')!;
+        let rewardStatus = 'Ainda não elegível';
+        if (reward.alreadyRedeemed) rewardStatus = 'Já retirado com a equipe';
+        else if (reward.eligible && reward.remainingToday === 0) rewardStatus = 'Esgotado hoje';
+        else if (reward.eligible) rewardStatus = 'Elegível — retire presencialmente';
+        setText(item, '[data-reward-title]', reward.title);
+        setText(
+          item,
+          '[data-reward-level]',
+          `${reward.levelName} · mínimo ${reward.minXp} XP${reward.remainingToday !== null ? ` · ${reward.remainingToday} no estoque hoje` : ''}`,
+        );
+        setText(item, '[data-reward-status]', rewardStatus);
+        return item;
+      });
+      rewardList.replaceChildren(...items);
+    }
+
+    function renderPassport(state: AdventureState) {
+      passport.hidden = !state.authenticated;
+      loginPanel.hidden = state.authenticated;
+      statusFilter.disabled = !state.authenticated;
+      if (!state.authenticated) statusFilter.value = 'all';
+      if (!state.passport) return;
+
+      const data = state.passport;
+      const completed = state.quests.filter((quest) => quest.completed).length;
+      setText(root, '[data-passport-name]', data.name);
+      setText(root, '[data-passport-level]', data.levelName);
+      setText(root, '[data-passport-xp]', String(data.totalXp));
+      setText(root, '[data-passport-code]', data.publicCode || 'Não informado');
+      setText(root, '[data-passport-summary]', formatQuestSummary(state.quests.length, completed));
+      progress.value = data.progressPercent;
+      setText(root, '[data-progress-label]', data.nextLevelName ? `Progresso para ${data.nextLevelName}` : 'Nível máximo alcançado');
+      setText(
+        root,
+        '[data-progress-text]',
+        data.nextLevelName && data.nextLevelMinXp !== null
+          ? `${Math.max(0, data.nextLevelMinXp - data.totalXp)} XP para ${data.nextLevelName} · ${data.progressPercent}% concluído`
+          : `Você alcançou o nível mais alto disponível · ${data.progressPercent}%`,
+      );
+      renderRewards(data.rewards);
+    }
+
+    function renderQuests(state: AdventureState) {
+      const stands = [...new Set(state.quests.map((quest) => quest.standName).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const nextSignature = stands.join('|');
+      if (nextSignature !== standsSignature) {
+        const selected = standFilter.value;
+        standFilter.replaceChildren(
+          new Option('Todos', 'all'),
+          ...stands.map((stand) => new Option(stand, stand)),
+        );
+        standFilter.value = stands.includes(selected) ? selected : 'all';
+        standsSignature = nextSignature;
+      }
+
+      const filtered = filterQuests(state.quests, currentFilters());
+      questList.replaceChildren(...filtered.map((quest) => createQuestNode(quest, state.authenticated)));
+      questList.hidden = filtered.length === 0;
+      emptyState.hidden = !shouldShowQuestEmpty(state.status, filtered.length);
+      setText(root, '[data-empty-title]', state.quests.length ? 'Nenhuma quest encontrada' : 'Nenhuma quest ativa no momento');
+      setText(
+        root,
+        '[data-empty-message]',
+        state.quests.length
+          ? 'Tente remover alguns filtros ou buscar outro termo.'
+          : 'Volte em breve ou procure a Central do Aventureiro no evento.',
+      );
+      setText(
+        root,
+        '[data-results-count]',
+        state.quests.length
+          ? `${filtered.length} de ${state.quests.length} ${state.quests.length === 1 ? 'quest' : 'quests'}`
+          : '',
+      );
+      catalogLoading.hidden = !(state.status === 'loading' && state.quests.length === 0);
+      catalog.setAttribute('aria-busy', String(state.status === 'loading'));
+    }
+
+    function render(state: AdventureState) {
+      const loadingMessages = {
+        catalog: 'Carregando quests.',
+        login: 'Entrando e carregando seu passaporte.',
+        restore: 'Restaurando sua sessão.',
+        refresh: 'Atualizando seus dados.',
+        logout: 'Encerrando sua sessão.',
+      };
+      status.textContent = state.pendingAction ? loadingMessages[state.pendingAction] : '';
+
+      const notice = state.notice;
+      errorBox.hidden = notice?.type !== 'error';
+      feedback.hidden = !notice || notice.type === 'error';
+      setText(errorBox, '[data-error-message]', notice?.type === 'error' ? notice.message : '');
+      setText(feedback, '[data-feedback-message]', notice && notice.type !== 'error' ? notice.message : '');
+      get<HTMLButtonElement>('[data-retry]').hidden = Boolean(
+        notice && ['invalid_credentials', 'invalid_input', 'invalid_token', 'origin_not_allowed', 'too_many_attempts'].includes(notice.code),
+      );
+
+      loginSubmit.disabled = state.pendingAction === 'login';
+      loginSubmit.textContent = state.pendingAction === 'login' ? 'Entrando…' : 'Entrar na Central';
+      refreshButton.disabled = state.pendingAction === 'refresh';
+      refreshButton.textContent = state.pendingAction === 'refresh' ? 'Atualizando…' : 'Atualizar dados';
+      logoutButton.disabled = state.pendingAction === 'logout';
+      logoutButton.textContent = state.pendingAction === 'logout' ? 'Saindo…' : 'Sair';
+      catalog.hidden = !state.authenticated;
+      renderPassport(state);
+      renderQuests(state);
+      root.dispatchEvent(new CustomEvent('animeinga:session', {
+        bubbles: true,
+        detail: {
+          authenticated: state.authenticated,
+          ageGroup: state.passport?.ageGroup ?? null,
+        },
+      }));
+    }
+
+    const controller = createAdventureController({api, storage: window.sessionStorage, onStateChange: render});
+    document.addEventListener('animeinga:expire', () => controller.expireSession());
+    document.addEventListener('animeinga:progress', () => void controller.refresh());
+    document.addEventListener('animeinga:consent', (event) => {
+      controller.setContactConsent((event as CustomEvent<{consent: boolean}>).detail.consent);
+    });
+
+    function linkFieldError(input: HTMLInputElement, shown: boolean) {
+      const errorId = input.dataset.error!;
+      const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      input.setAttribute('aria-describedby', ids.join(' '));
+      input.setAttribute('aria-invalid', String(shown));
+      const error = document.getElementById(errorId);
+      if (error) error.hidden = !shown;
+    }
+
+    for (const input of [codeInput, passwordInput]) {
+      input.addEventListener('invalid', () => linkFieldError(input, true));
+      input.addEventListener('blur', () => {
+        if (input.value) linkFieldError(input, !input.validity.valid);
+      });
+      input.addEventListener('input', () => {
+        input.setCustomValidity('');
+        if (input.getAttribute('aria-invalid') === 'true') linkFieldError(input, !input.validity.valid);
+      });
+    }
+
+    passwordToggle.addEventListener('click', () => {
+      const show = passwordInput.type === 'password';
+      passwordInput.type = show ? 'text' : 'password';
+      passwordToggle.setAttribute('aria-pressed', String(show));
+      passwordToggle.textContent = show ? 'Ocultar senha' : 'Mostrar senha';
+      passwordInput.focus();
+    });
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const result = await controller.login(codeInput.value, passwordInput.value);
+      if (result && !result.valid) {
+        const input = result.field === 'publicCode' ? codeInput : passwordInput;
+        input.setCustomValidity(result.message);
+        linkFieldError(input, true);
+        input.focus();
+        return;
+      }
+      if (controller.getState().authenticated) {
+        passwordInput.value = '';
+        passportTitle.focus();
+      }
+    });
+
+    passwordInput.addEventListener('input', () => {
+      if (passwordInput.value && !/^\d*$/.test(passwordInput.value)) {
+        passwordInput.setCustomValidity('Use somente números.');
+      }
+    });
+
+    refreshButton.addEventListener('click', () => void controller.refresh());
+    get<HTMLButtonElement>('[data-retry]').addEventListener('click', () => void controller.refresh());
+    logoutButton.addEventListener('click', async () => {
+      await controller.logout();
+      codeInput.focus();
+    });
+
+    filterForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      renderQuests(controller.getState());
+    });
+    searchInput.addEventListener('input', () => {
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(() => renderQuests(controller.getState()), 180);
+    });
+    for (const select of [statusFilter, levelFilter, standFilter]) {
+      select.addEventListener('change', () => renderQuests(controller.getState()));
+    }
+    get<HTMLButtonElement>('[data-clear-filters]').addEventListener('click', () => {
+      filterForm.reset();
+      renderQuests(controller.getState());
+      searchInput.focus();
+    });
+
+    void controller.restore();
+  }
+</script>
+
+<style>
+  .adventure-app {
+    padding-block-end: clamp(4rem, 9vw, 7rem);
+    caret-color: var(--color-sakura);
+    scrollbar-color: var(--color-primary) var(--color-bg-alt);
+  }
+
+  .adventure-app [hidden] {
+    display: none !important;
+  }
+
+  .adventure-app ::selection {
+    color: #fff;
+    background: var(--color-primary-dark);
+  }
+
+  .adventure-intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    margin-block-end: 2rem;
+  }
+
+  .login-panel {
+    padding: clamp(1.4rem, 3vw, 2rem);
+    border: 1px solid rgba(229, 9, 20, 0.38);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  }
+
+  .login-panel h2,
+  .adventure-guide h2,
+  .passport h2,
+  .quest-catalog h2 {
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    text-wrap: balance;
+  }
+
+  .login-panel > p,
+  .passport__heading p,
+  .quest-catalog__heading p,
+  .rewards > p {
+    color: var(--color-text-muted);
+    margin-block: 0.6rem 1.6rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    margin-block-end: 1.25rem;
+  }
+
+  .field label {
+    font-weight: 700;
+    margin-block-end: 0.3rem;
+  }
+
+  .field__hint {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    margin-block-end: 0.5rem;
+  }
+
+  .field input,
+  .field select {
+    inline-size: 100%;
+    min-block-size: 48px;
+    min-inline-size: 0;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    color: var(--color-text);
+    background: #0d0d0d;
+    font: inherit;
+    font-size: max(1rem, 1em);
+    accent-color: var(--color-primary);
+  }
+
+  .field input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  .field input:user-invalid,
+  .field input[aria-invalid='true'] {
+    border-color: var(--color-primary-light);
+    background: rgba(229, 9, 20, 0.08);
+  }
+
+  .field select:disabled {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    opacity: 1;
+  }
+
+  .field__error {
+    color: var(--color-sakura);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0.45rem 0 0;
+  }
+
+  .password-toggle,
+  .quest-filters__clear {
+    align-self: flex-start;
+    min-block-size: 44px;
+    padding: 0.35rem 0;
+    border: 0;
+    color: var(--color-sakura);
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+    cursor: pointer;
+  }
+
+  .login-panel__submit {
+    inline-size: 100%;
+    justify-content: center;
+    min-block-size: 52px;
+  }
+
+  .btn:disabled {
+    cursor: wait;
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .adventure-guide {
+    padding-block: 0.5rem;
+  }
+
+  .adventure-guide ol {
+    display: grid;
+    gap: 1.4rem;
+    margin: 1.8rem 0;
+    padding-inline-start: 1.5rem;
+  }
+
+  .adventure-guide li {
+    padding-inline-start: 0.35rem;
+  }
+
+  .adventure-guide li::marker {
+    color: var(--color-primary-light);
+    font-weight: 900;
+  }
+
+  .adventure-guide li strong,
+  .adventure-guide li span {
+    display: block;
+  }
+
+  .adventure-guide li span {
+    color: var(--color-text-muted);
+    margin-block-start: 0.25rem;
+  }
+
+  .adventure-guide__notice {
+    padding: 1rem;
+    border: 1px solid rgba(255, 183, 197, 0.35);
+    border-radius: 12px;
+    color: var(--color-text-muted);
+    background: rgba(255, 183, 197, 0.05);
+  }
+
+  .adventure-guide__notice strong {
+    color: var(--color-sakura);
+  }
+
+  .notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid;
+    border-radius: 12px;
+    margin-block-end: 1.5rem;
+  }
+
+  .notice p {
+    margin: 0.2rem 0 0;
+  }
+
+  .notice--error {
+    border-color: var(--color-primary-light);
+    background: rgba(229, 9, 20, 0.12);
+  }
+
+  .notice--info {
+    border-color: rgba(255, 183, 197, 0.45);
+    background: rgba(255, 183, 197, 0.08);
+  }
+
+  .passport {
+    padding: clamp(1.4rem, 4vw, 2.5rem);
+    border: 1px solid rgba(229, 9, 20, 0.45);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    margin-block-end: 3rem;
+  }
+
+  .passport__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .passport__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .passport__actions .btn {
+    min-block-size: 48px;
+    padding: 0.7rem 1rem;
+    font-size: 0.88rem;
+  }
+
+  .passport__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--color-border);
+  }
+
+  .passport__stats dt,
+  .quest-card__details dt {
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+  }
+
+  .passport__stats dd,
+  .quest-card__details dd {
+    margin: 0.25rem 0 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .passport__progress {
+    margin-block-start: 1.5rem;
+  }
+
+  .passport__progress label {
+    display: block;
+    font-weight: 700;
+    margin-block-end: 0.6rem;
+  }
+
+  .passport__progress progress {
+    display: block;
+    inline-size: 100%;
+    block-size: 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    overflow: clip;
+    background: #242424;
+    accent-color: var(--color-primary-light);
+  }
+
+  .passport__progress progress::-webkit-progress-bar {
+    background: #242424;
+  }
+
+  .passport__progress progress::-webkit-progress-value {
+    background: var(--color-primary-light);
+  }
+
+  .passport__progress progress::-moz-progress-bar {
+    background: var(--color-primary-light);
+  }
+
+  .passport__progress p {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin-block: 0.55rem 0;
+  }
+
+  .rewards {
+    margin-block-start: 2rem;
+  }
+
+  .rewards h3 {
+    font-size: 1.2rem;
+  }
+
+  .rewards__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .reward-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .reward-item p {
+    color: var(--color-text-muted);
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+  }
+
+  .reward-item > span {
+    color: var(--color-sakura);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: end;
+  }
+
+  .quest-catalog {
+    padding-block-start: 2rem;
+  }
+
+  .quest-catalog__heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .quest-catalog__heading p {
+    margin-block-end: 0;
+    max-inline-size: 65ch;
+  }
+
+  .quest-catalog__count {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .quest-filters {
+    display: block;
+    margin-block: 1.8rem 2rem;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--color-border);
+  }
+
+  .quest-filters h3 {
+    font-size: 1rem;
+    margin-block-end: 1rem;
+  }
+
+  .quest-filters__controls {
+    display: grid;
+    grid-template-columns: minmax(230px, 1.6fr) repeat(3, minmax(140px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .quest-filters .field {
+    margin: 0;
+  }
+
+  .quest-filters .field label {
+    font-size: 0.8rem;
+  }
+
+  .quest-filters__clear {
+    margin-block-start: 0.5rem;
+  }
+
+  .catalog-state {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .catalog-state p {
+    margin-block-end: 0;
+  }
+
+  .loading-marker {
+    display: inline-block;
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+    border-radius: 50%;
+    background: var(--color-primary-light);
+    box-shadow: 0 8px 20px rgba(229, 9, 20, 0.45);
+  }
+
+  .quest-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quest-list__item {
+    min-inline-size: 0;
+  }
+
+  .quest-card {
+    block-size: 100%;
+    padding: 1.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    container-type: inline-size;
+  }
+
+  .quest-card.is-completed,
+  .quest-list__item.is-completed .quest-card {
+    border-color: rgba(255, 183, 197, 0.55);
+  }
+
+  .quest-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    margin-block-end: 1rem;
+  }
+
+  .quest-card__code {
+    color: var(--color-sakura);
+    font-size: 0.75rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  .quest-card__status {
+    flex-shrink: 0;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .is-completed .quest-card__status {
+    color: #050505;
+    background: var(--color-sakura);
+    border-color: var(--color-sakura);
+  }
+
+  .quest-card h3 {
+    font-size: 1.15rem;
+    text-wrap: balance;
+  }
+
+  .quest-card__instructions {
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.7;
+    margin-block: 0.8rem 1.3rem;
+  }
+
+  .quest-card__details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .quest-card__details dd {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .quest-card__note,
+  .quest-card__proof,
+  .quest-card__team {
+    font-size: 0.82rem;
+    margin-block: 1.1rem 0;
+  }
+
+  .quest-card__note,
+  .quest-card__team {
+    color: var(--color-text-muted);
+  }
+
+  .quest-card__proof {
+    color: var(--color-sakura);
+  }
+
+  @container (max-width: 280px) {
+    .quest-card__details {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .quest-filters__controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .passport__stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .adventure-intro-grid,
+    .quest-filters__controls {
+      grid-template-columns: 1fr;
+    }
+
+    .adventure-intro-grid {
+      gap: 2.5rem;
+    }
+
+    .passport__heading,
+    .quest-catalog__heading,
+    .notice {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .passport__actions .btn {
+      flex: 1 1 140px;
+      justify-content: center;
+    }
+
+    .quest-catalog__count {
+      flex-shrink: 1;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .field input,
+    .field select,
+    .password-toggle,
+    .quest-filters__clear {
+      min-block-size: 52px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .adventure-app .btn {
+      transition: none;
+    }
+  }
+</style>

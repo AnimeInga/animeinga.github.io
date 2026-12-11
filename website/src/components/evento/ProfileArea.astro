@@ -1,0 +1,184 @@
+<div data-profile-area hidden>
+  <p data-profile-loading role="status" hidden>Carregando perfil…</p>
+  <div class="notice notice--error" data-profile-error role="alert" hidden>
+    <p data-profile-error-message></p>
+    <button class="btn btn--ghost" type="button" data-profile-retry>Tentar novamente</button>
+  </div>
+  <p data-profile-notice role="status" hidden></p>
+
+  <div class="profile-grid">
+    <form class="profile-form" data-profile-form hidden>
+      <h3>Perfil público</h3>
+      <p>Essas informações ajudam você a personalizar sua participação.</p>
+      <label>
+        Bio
+        <textarea name="bio" maxlength="500" rows="5"></textarea>
+      </label>
+      <label>
+        Temas favoritos
+        <input name="favoriteThemes" type="text" maxlength="200" autocomplete="off" />
+      </label>
+      <label>
+        E-mail de contato
+        <input name="contactEmail" type="email" autocomplete="email" inputmode="email" />
+      </label>
+      <button class="btn btn--primary" type="submit">Salvar perfil</button>
+    </form>
+
+    <form class="profile-form" data-consent-form hidden>
+      <h3>Privacidade e contato</h3>
+      <p>Você pode autorizar ou revogar o compartilhamento do seu e-mail com estandes visitados.</p>
+      <label class="consent-check">
+        <input name="consent" type="checkbox" data-consent-input />
+        Autorizo o compartilhamento do meu e-mail com estandes visitados.
+      </label>
+      <button class="btn btn--primary" type="submit">Salvar preferência</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  import config from '../../data/aventureiro.json';
+  import {createAdventureApi} from '../../lib/aventureiro-api.ts';
+  import {createProfileController, type ProfileState} from '../../lib/evento-perfil.ts';
+  import {featuresFromConfig, type EventFeatures} from '../../lib/evento-features.ts';
+  import {loadAccessToken} from '../../lib/aventureiro-session.ts';
+  import type {EventArea} from '../../lib/evento-controller.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-profile-area]');
+
+  if (root) {
+    const appRoot = root.closest<HTMLElement>('[data-event-app]')!;
+    let currentFeatures = featuresFromConfig(null);
+    let currentAgeGroup: 'ADULT' | 'MINOR' | null = null;
+    let currentConsent = false;
+
+    function canShowAdultForm(feature: 'ADULT_PROFILE' | 'LEADS'): boolean {
+      return currentAgeGroup === 'ADULT' && currentFeatures[feature];
+    }
+
+    function render(state: ProfileState) {
+      root.querySelector('[data-profile-loading]')!.hidden = state.profileStatus !== 'loading';
+      root.querySelector('[data-profile-error]')!.hidden = state.notice?.type !== 'error';
+      root.querySelector('[data-profile-error-message]')!.textContent = state.notice?.type === 'error' ? state.notice.message : '';
+      const notice = root.querySelector<HTMLElement>('[data-profile-notice]')!;
+      notice.hidden = !state.notice || state.notice.type === 'error';
+      notice.textContent = state.notice && state.notice.type !== 'error' ? state.notice.message : '';
+      const profileForm = root.querySelector<HTMLFormElement>('[data-profile-form]')!;
+      const consentForm = root.querySelector<HTMLFormElement>('[data-consent-form]')!;
+      profileForm.hidden = !canShowAdultForm('ADULT_PROFILE');
+      consentForm.hidden = !canShowAdultForm('LEADS');
+      if (state.profile) {
+        profileForm.elements.namedItem('bio').value = state.profile.bio ?? '';
+        profileForm.elements.namedItem('favoriteThemes').value = state.profile.favoriteThemes ?? '';
+        profileForm.elements.namedItem('contactEmail').value = state.profile.contactEmail ?? '';
+      }
+      root.querySelector<HTMLInputElement>('[data-consent-input]')!.checked = state.contactConsent;
+      root.querySelectorAll<HTMLButtonElement>('button[type="submit"]').forEach((button) => {
+        button.disabled = state.pendingAction !== null;
+      });
+    }
+
+    const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
+    const controller = createProfileController({
+      api,
+      getToken: () => loadAccessToken(window.sessionStorage),
+      getContext: () => ({ageGroup: currentAgeGroup, contactConsent: currentConsent, features: currentFeatures}),
+      onStateChange: render,
+      onForbidden: (feature) => appRoot.dispatchEvent(new CustomEvent('animeinga:recover', {bubbles: true, detail: {feature}})),
+      onUnauthorized: () => document.dispatchEvent(new CustomEvent('animeinga:expire')),
+      onConsent: (consent) => {
+        currentConsent = consent;
+        document.dispatchEvent(new CustomEvent('animeinga:consent', {detail: {consent}}));
+      },
+    });
+
+    root.querySelector('[data-profile-retry]')!.addEventListener('click', () => void controller.loadProfile());
+    root.querySelector('[data-profile-form]')!.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget as HTMLFormElement;
+      const data = new FormData(form);
+      await controller.updateProfile({
+        bio: String(data.get('bio') || '').trim(),
+        favoriteThemes: String(data.get('favoriteThemes') || '').trim(),
+        contactEmail: String(data.get('contactEmail') || '').trim(),
+      });
+    });
+    root.querySelector('[data-consent-form]')!.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      await controller.updateConsent(root.querySelector<HTMLInputElement>('[data-consent-input]')!.checked);
+    });
+
+    appRoot.addEventListener('animeinga:area', (event) => {
+      const detail = (event as CustomEvent<{area: EventArea | null; features: EventFeatures; authenticated: boolean; ageGroup: 'ADULT' | 'MINOR' | null}>).detail;
+      currentFeatures = detail.features;
+      currentAgeGroup = detail.ageGroup;
+      if (detail.authenticated === false) {
+        currentConsent = false;
+        controller.reset();
+      }
+      root.hidden = detail.area !== 'profile' || detail.ageGroup !== 'ADULT';
+      if (detail.area === 'profile' && controller.getState().profileStatus === 'idle') void controller.loadProfile();
+      render(controller.getState());
+    });
+  }
+</script>
+
+<style>
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1.25rem;
+  }
+
+  .profile-form {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .profile-form p {
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .profile-form label {
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 700;
+  }
+
+  .profile-form input,
+  .profile-form textarea {
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    color: var(--color-text);
+    background: #0d0d0d;
+    font: inherit;
+  }
+
+  .profile-form .consent-check {
+    display: flex;
+    align-items: start;
+    gap: 0.75rem;
+    font-weight: 600;
+  }
+
+  .consent-check input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+  }
+
+  .profile-form .btn {
+    justify-self: start;
+  }
+</style>

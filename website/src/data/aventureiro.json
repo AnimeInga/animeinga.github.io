@@ -1,0 +1,5 @@
+{
+  "_leia-me": "Configuração pública da Central do Aventureiro. Em apiBaseUrl, informe a URL base da API do evento sem a barra final. Em publicKey, informe a chave pública evm_pk_... criada na plataforma Eventos.Maringa.Br; ela aparece no navegador e não é um segredo. Não coloque tokens de participantes nem chaves administrativas neste arquivo. A plataforma é usada somente como API; a experiência do participante permanece no site AnimeIngá.",
+  "apiBaseUrl": "https://eventosmaringa.kimi.place/api/public/v1/animeinga-2026",
+  "publicKey": "evm_pk_IG2gNVNraY-8vcbXbRo1I9z1"
+}

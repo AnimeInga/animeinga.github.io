@@ -1,0 +1,195 @@
+<div data-quiz-area hidden>
+  <p data-quiz-loading role="status" hidden>Carregando quizzes…</p>
+  <div class="notice notice--error" data-quiz-error role="alert" hidden>
+    <p data-quiz-error-message></p>
+    <button class="btn btn--ghost" type="button" data-quiz-retry>Tentar novamente</button>
+  </div>
+  <p data-quiz-notice role="status" hidden></p>
+  <div data-quiz-body hidden>
+    <p data-quiz-empty hidden>Nenhum quiz disponível no momento.</p>
+    <div class="quiz-list" data-quiz-list></div>
+  </div>
+</div>
+
+<template data-quiz-template>
+  <article class="quiz-card">
+    <h3 data-quiz-title></h3>
+    <p data-quiz-stand></p>
+    <div data-quiz-questions></div>
+  </article>
+</template>
+
+<template data-question-template>
+  <form class="quiz-question" data-question-form>
+    <fieldset>
+      <legend data-question-text></legend>
+      <div class="quiz-options" data-question-options></div>
+      <p data-question-feedback hidden></p>
+      <button class="btn btn--primary" type="submit" data-question-submit>Confirmar resposta</button>
+    </fieldset>
+  </form>
+</template>
+
+<script>
+  import config from '../../data/aventureiro.json';
+  import {createAdventureApi} from '../../lib/aventureiro-api.ts';
+  import {createQuizController, type QuizState} from '../../lib/evento-quizzes.ts';
+  import {loadAccessToken} from '../../lib/aventureiro-session.ts';
+  import type {EventArea} from '../../lib/evento-controller.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-quiz-area]');
+
+  if (root) {
+    const appRoot = root.closest<HTMLElement>('[data-event-app]')!;
+    const quizTemplate = document.querySelector<HTMLTemplateElement>('[data-quiz-template]')!;
+    const questionTemplate = document.querySelector<HTMLTemplateElement>('[data-question-template]')!;
+    let signature = '';
+
+    function createQuestionNode(question: any, unlocked: boolean): HTMLFormElement {
+      const fragment = questionTemplate.content.cloneNode(true) as DocumentFragment;
+      const form = fragment.querySelector<HTMLFormElement>('form')!;
+      form.dataset.questionId = String(question.id);
+      form.querySelector('legend')!.textContent = question.questionText;
+      const options = question.options.map((option: any) => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `question-${question.id}`;
+        input.value = option.id;
+        input.required = true;
+        input.disabled = !unlocked || Boolean(question.selectedOptionId);
+        input.checked = question.selectedOptionId === option.id;
+        const text = document.createElement('span');
+        text.textContent = `${option.id}. ${option.text}`;
+        label.append(input, text);
+        return label;
+      });
+      form.querySelector('[data-question-options]')!.replaceChildren(...options);
+      const feedback = form.querySelector<HTMLElement>('[data-question-feedback]')!;
+      if (!unlocked) {
+        feedback.hidden = false;
+        feedback.textContent = 'Visite o estande correspondente para desbloquear este quiz.';
+      } else if (question.selectedOptionId) {
+        feedback.hidden = false;
+        feedback.textContent = `Resposta registrada${question.correct === null ? '' : question.correct ? ': correta.' : ': incorreta.'}`;
+      }
+      const submit = form.querySelector<HTMLButtonElement>('[data-question-submit]')!;
+      submit.hidden = !unlocked || Boolean(question.selectedOptionId);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        await controller.answer(question.id, String(data.get(`question-${question.id}`) || ''));
+      });
+      return form;
+    }
+
+    function render(state: QuizState) {
+      root.querySelector('[data-quiz-loading]')!.hidden = state.status !== 'loading';
+      root.querySelector('[data-quiz-error]')!.hidden = state.notice?.type !== 'error';
+      root.querySelector('[data-quiz-error-message]')!.textContent = state.notice?.type === 'error' ? state.notice.message : '';
+      const notice = root.querySelector<HTMLElement>('[data-quiz-notice]')!;
+      notice.hidden = !state.notice || state.notice.type === 'error';
+      notice.textContent = state.notice && state.notice.type !== 'error' ? state.notice.message : '';
+      root.querySelector('[data-quiz-body]')!.hidden = state.status !== 'ready';
+      root.querySelector('[data-quiz-empty]')!.hidden = state.data.length > 0;
+
+      const nextSignature = JSON.stringify(state.data);
+      if (nextSignature !== signature) {
+        const quizNodes = state.data.map((quiz) => {
+          const fragment = quizTemplate.content.cloneNode(true) as DocumentFragment;
+          const card = fragment.querySelector<HTMLElement>('article')!;
+          card.querySelector('[data-quiz-title]')!.textContent = quiz.title;
+          card.querySelector('[data-quiz-stand]')!.textContent = `${quiz.standName} · +${quiz.answerXp} XP por resposta · +${quiz.correctXp} XP por acerto`;
+          card.querySelector('[data-quiz-questions]')!.replaceChildren(
+            ...quiz.questions.map((question: any) => createQuestionNode(question, quiz.unlocked)),
+          );
+          return card;
+        });
+        root.querySelector('[data-quiz-list]')!.replaceChildren(...quizNodes);
+        signature = nextSignature;
+      }
+      root.querySelectorAll<HTMLButtonElement>('[data-question-submit]').forEach((button) => {
+        button.disabled = state.pendingQuestionId !== null;
+      });
+    }
+
+    const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
+    const controller = createQuizController({
+      api,
+      getToken: () => loadAccessToken(window.sessionStorage),
+      onStateChange: render,
+      onForbidden: (feature) => appRoot.dispatchEvent(new CustomEvent('animeinga:recover', {bubbles: true, detail: {feature}})),
+      onUnauthorized: () => document.dispatchEvent(new CustomEvent('animeinga:expire')),
+      onProgress: () => document.dispatchEvent(new CustomEvent('animeinga:progress')),
+    });
+
+    root.querySelector('[data-quiz-retry]')!.addEventListener('click', () => void controller.loadQuizzes());
+    appRoot.addEventListener('animeinga:area', (event) => {
+      const detail = (event as CustomEvent<{area: EventArea | null; authenticated: boolean}>).detail;
+      root.hidden = detail.area !== 'quizzes';
+      if (detail.authenticated === false) {
+        controller.reset();
+        signature = '';
+      }
+      if (detail.area === 'quizzes' && controller.getState().status === 'idle') void controller.loadQuizzes();
+      render(controller.getState());
+    });
+  }
+</script>
+
+<style>
+  .quiz-list {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .quiz-card {
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .quiz-card > p {
+    color: var(--color-text-muted);
+  }
+
+  .quiz-question {
+    margin-block-start: 1.25rem;
+  }
+
+  .quiz-question fieldset {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  .quiz-options {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .quiz-options label {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-block-size: 48px;
+    padding: 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .quiz-options input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--color-primary);
+  }
+
+  .quiz-question .btn {
+    justify-self: start;
+  }
+</style>

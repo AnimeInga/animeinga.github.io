@@ -1,0 +1,284 @@
+---
+import ParticipantRaffle from './ParticipantRaffle.astro';
+---
+
+<div data-public-areas>
+  <section data-public-area="live" hidden>
+    <p class="public-loading" data-public-loading role="status" hidden>Carregando TV ao vivo…</p>
+    <div class="notice notice--error" data-public-error role="alert" hidden>
+      <p data-public-error-message></p>
+      <button class="btn btn--ghost" type="button" data-public-retry>Tentar novamente</button>
+    </div>
+    <div data-public-content hidden>
+      <div class="live-summary">
+        <strong data-live-mode></strong>
+        <p data-live-message></p>
+      </div>
+      <dl class="live-now">
+        <div><dt>Agora</dt><dd data-live-current></dd></div>
+        <div><dt>A seguir</dt><dd data-live-next></dd></div>
+      </dl>
+      <h3>Agenda</h3>
+      <ol class="public-list" data-tv-schedule></ol>
+      <h3>Ranking ao vivo</h3>
+      <ol class="public-list" data-tv-ranking></ol>
+      <h3>Sorteio ao vivo</h3>
+      <p data-tv-raffle></p>
+    </div>
+  </section>
+
+  <section data-public-area="stands" hidden>
+    <p class="public-loading" data-public-loading role="status" hidden>Carregando estandes…</p>
+    <div class="notice notice--error" data-public-error role="alert" hidden>
+      <p data-public-error-message></p>
+      <button class="btn btn--ghost" type="button" data-public-retry>Tentar novamente</button>
+    </div>
+    <div data-public-content hidden>
+      <ul class="public-cards" data-stands-list></ul>
+    </div>
+  </section>
+
+  <section data-public-area="ranking" hidden>
+    <p class="public-loading" data-public-loading role="status" hidden>Carregando ranking…</p>
+    <div class="notice notice--error" data-public-error role="alert" hidden>
+      <p data-public-error-message></p>
+      <button class="btn btn--ghost" type="button" data-public-retry>Tentar novamente</button>
+    </div>
+    <div data-public-content hidden>
+      <ol class="public-list" data-ranking-list></ol>
+    </div>
+  </section>
+
+  <section data-public-area="raffle" hidden>
+    <p class="public-loading" data-public-loading role="status" hidden>Carregando sorteio…</p>
+    <div class="notice notice--error" data-public-error role="alert" hidden>
+      <p data-public-error-message></p>
+      <button class="btn btn--ghost" type="button" data-public-retry>Tentar novamente</button>
+    </div>
+    <div data-public-content hidden>
+      <h3>Prêmios</h3>
+      <ul class="public-cards" data-raffle-prizes></ul>
+      <h3>Resultados</h3>
+      <ul class="public-list" data-raffle-winners></ul>
+      <ParticipantRaffle />
+    </div>
+  </section>
+</div>
+
+<script>
+  import config from '../../data/aventureiro.json';
+  import {createAdventureApi} from '../../lib/aventureiro-api.ts';
+  import {createPublicController, publicStateKey, type PublicResource, type PublicState} from '../../lib/evento-publico.ts';
+  import {createTvPoller} from '../../lib/evento-tv-poller.ts';
+  import type {EventArea, EventState} from '../../lib/evento-controller.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-public-areas]');
+
+  if (root) {
+    const appRoot = root.closest<HTMLElement>('[data-event-app]')!;
+    const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
+    let currentArea: EventArea | null = null;
+    let currentFeatures: EventState['features'] | null = null;
+
+    function emptyItem(text: string): HTMLLIElement {
+      const item = document.createElement('li');
+      item.className = 'public-empty';
+      item.textContent = text;
+      return item;
+    }
+
+    function renderList(list: Element, items: any[], text: string, mapItem: (item: any) => string) {
+      list.replaceChildren(...(items.length ? items : [null]).map((item) => {
+        const li = document.createElement('li');
+        li.textContent = item ? mapItem(item) : text;
+        if (!item) li.className = 'public-empty';
+        return li;
+      }));
+    }
+
+    function talkLabel(talk: any): string {
+      const start = talk?.startsAt ? new Intl.DateTimeFormat('pt-BR', {hour: '2-digit', minute: '2-digit'}).format(new Date(talk.startsAt)) : '';
+      return `${talk?.title ?? ''}${talk?.speakerName ? ` · ${talk.speakerName}` : ''}${start ? ` · ${start}` : ''}`;
+    }
+
+    function renderTv(data: any) {
+      const modes: Record<string, string> = {
+        SCHEDULE: 'Agenda do evento',
+        LIVE: 'Ao vivo agora',
+        STANDBY: 'Aguardando atividade',
+        BREAK: 'Intervalo',
+        ENDED: 'Programação encerrada',
+      };
+      root.querySelector('[data-live-mode]')!.textContent = modes[data.live.mode] ?? 'TV do evento';
+      root.querySelector('[data-live-message]')!.textContent = data.live.message || 'Acompanhe a programação e os avisos da organização.';
+      root.querySelector('[data-live-current]')!.textContent = data.live.currentTalk ? talkLabel(data.live.currentTalk) : 'Nenhuma atividade em andamento.';
+      root.querySelector('[data-live-next]')!.textContent = data.live.nextTalk ? talkLabel(data.live.nextTalk) : 'Nenhuma próxima atração informada.';
+      renderList(root.querySelector('[data-tv-schedule]')!, data.schedule, 'Nenhuma palestra publicada.', talkLabel);
+      renderList(
+        root.querySelector('[data-tv-ranking]')!,
+        data.leaderboard,
+        'O ranking ainda está vazio.',
+        (entry) => `${entry.position}º ${entry.nickname} · ${entry.totalXp} XP · ${entry.level}`,
+      );
+      root.querySelector('[data-tv-raffle]')!.textContent = data.raffle === null
+        ? 'O sorteio não está disponível neste momento.'
+        : data.raffle.winners.length
+          ? `${data.raffle.winners.length} resultado(s) publicado(s).`
+          : data.raffle.prizes.length
+            ? `${data.raffle.prizes.length} prêmio(s) publicado(s); nenhum resultado ainda.`
+            : 'Nenhum prêmio ou resultado publicado.';
+    }
+
+    function render(state: PublicState) {
+      for (const resource of ['live', 'stands', 'ranking', 'raffle'] as const) {
+        const section = root.querySelector<HTMLElement>(`[data-public-area="${resource}"]`)!;
+        section.hidden = currentArea !== resource;
+        const stateKey = publicStateKey(resource);
+        const status = state.status[stateKey];
+        const error = state.errors[stateKey];
+        const loading = section.querySelector<HTMLElement>('[data-public-loading]')!;
+        const errorBox = section.querySelector<HTMLElement>('[data-public-error]')!;
+        const content = section.querySelector<HTMLElement>('[data-public-content]')!;
+        loading.hidden = status !== 'loading';
+        errorBox.hidden = status !== 'error';
+        section.querySelector('[data-public-error-message]')!.textContent = error?.message ?? '';
+        const data = state.data[stateKey];
+        content.hidden = status === 'idle' || status === 'error' || (status === 'loading' && data === null);
+        if (status === 'idle' || data === null) continue;
+
+        if (resource === 'stands') {
+          renderList(section.querySelector('[data-stands-list]')!, data, 'Nenhum estande ativo no momento.', (stand) => `${stand.name} · ${stand.code}`);
+        } else if (resource === 'ranking') {
+          renderList(section.querySelector('[data-ranking-list]')!, data, 'O ranking ainda está vazio.', (entry) =>
+            `${entry.position}º ${entry.nickname} · ${entry.totalXp} XP · ${entry.level} · ${entry.completedQuests} quest(s)`);
+        } else if (resource === 'raffle') {
+          renderList(section.querySelector('[data-raffle-prizes]')!, data.prizes, 'Nenhum prêmio publicado.', (prize) =>
+            `${prize.title}${prize.description ? ` · ${prize.description}` : ''}`);
+          renderList(section.querySelector('[data-raffle-winners]')!, data.winners, 'Nenhum resultado publicado.', (winner) =>
+            `${winner.nickname} · ticket ${winner.ticketNumber}`);
+        } else {
+          renderTv(data);
+        }
+      }
+    }
+
+    const controller = createPublicController({
+      api,
+      onStateChange: render,
+      onForbidden: (feature) => appRoot.dispatchEvent(new CustomEvent('animeinga:recover', {bubbles: true, detail: {feature}})),
+    });
+    const poller = createTvPoller({refresh: () => void controller.loadTv(), scheduler: window});
+
+    function syncTimer() {
+      if (currentArea === 'live' && currentFeatures?.LIVE_TV && !document.hidden) poller.start();
+      else poller.stop();
+    }
+
+    appRoot.addEventListener('animeinga:area', (event) => {
+      const detail = (event as CustomEvent<{area: EventArea | null; features: EventState['features']}>).detail;
+      currentArea = detail.area;
+      currentFeatures = detail.features;
+      render(controller.getState());
+      const loaders: Partial<Record<EventArea, () => Promise<void>>> = {
+        live: controller.loadTv,
+        stands: controller.loadStands,
+        ranking: controller.loadRanking,
+        raffle: controller.loadRaffle,
+      };
+      const resource = currentArea as PublicResource | null;
+      if (resource && controller.getState().status[resource] === 'idle') void loaders[resource]?.();
+      syncTimer();
+    });
+    document.addEventListener('visibilitychange', syncTimer);
+    window.addEventListener('pagehide', () => poller.stop());
+
+    for (const [resource, load] of Object.entries({
+      live: controller.loadTv,
+      stands: controller.loadStands,
+      ranking: controller.loadRanking,
+      raffle: controller.loadRaffle,
+    })) {
+      root.querySelector(`[data-public-area="${resource}"] [data-public-retry]`)!.addEventListener('click', () => void load());
+    }
+  }
+</script>
+
+<style>
+  .public-loading {
+    color: var(--color-text-muted);
+  }
+
+  .public-list,
+  .public-cards {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .public-list li,
+  .public-cards li {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .public-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .public-empty {
+    color: var(--color-text-muted);
+  }
+
+  .live-summary {
+    padding: 1.25rem;
+    border: 1px solid rgba(229, 9, 20, 0.4);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .live-summary strong {
+    color: var(--color-sakura);
+    font-size: 1.25rem;
+  }
+
+  .live-summary p {
+    color: var(--color-text-muted);
+    margin-block: 0.5rem 0;
+  }
+
+  .live-now {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block: 1.5rem;
+  }
+
+  .live-now div {
+    min-inline-size: 0;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  .live-now dt {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  .live-now dd {
+    margin: 0.35rem 0 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 560px) {
+    .live-now {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

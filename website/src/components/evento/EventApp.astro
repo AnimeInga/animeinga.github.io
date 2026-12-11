@@ -1,0 +1,201 @@
+---
+import AdventureApp from '../AdventureApp.astro';
+import EventTabs from './EventTabs.astro';
+import PublicAreas from './PublicAreas.astro';
+import ContentArea from './ContentArea.astro';
+import QuizArea from './QuizArea.astro';
+import ProfileArea from './ProfileArea.astro';
+---
+
+<div class="event-app container" data-event-app>
+  <div class="event-app__notice notice notice--error" data-event-config-error role="alert" hidden>
+    <div>
+      <strong>Não foi possível abrir o aplicativo</strong>
+      <p data-event-config-message></p>
+    </div>
+    <button class="btn btn--ghost" type="button" data-event-config-retry>Tentar novamente</button>
+  </div>
+  <p class="sr-only" role="status" data-event-config-status>Carregando configuração do evento.</p>
+  <EventTabs />
+
+  <div data-event-adventure-panel role="tabpanel" tabindex="0" hidden>
+    <AdventureApp />
+  </div>
+  <div class="event-placeholder" data-event-generic-panel role="tabpanel" tabindex="0" hidden>
+    <h2 data-event-generic-title></h2>
+    <p data-event-generic-description></p>
+    <PublicAreas />
+    <ContentArea />
+    <QuizArea />
+    <ProfileArea />
+  </div>
+</div>
+
+<script>
+  import config from '../../data/aventureiro.json';
+  import {createAdventureApi} from '../../lib/aventureiro-api.ts';
+  import {createEventController, type EventArea, type EventState} from '../../lib/evento-controller.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-event-app]');
+
+  if (root) {
+    const tabs = root.querySelector<HTMLElement>('[data-event-tabs]')!;
+    const adventurePanel = root.querySelector<HTMLElement>('[data-event-adventure-panel]')!;
+    const genericPanel = root.querySelector<HTMLElement>('[data-event-generic-panel]')!;
+    const errorBox = root.querySelector<HTMLElement>('[data-event-config-error]')!;
+    const status = root.querySelector<HTMLElement>('[data-event-config-status]')!;
+    const labels: Record<EventArea, {title: string; description: string}> = {
+      live: {title: 'Ao vivo', description: 'Agenda, atividade atual e avisos do evento em tempo real.'},
+      stands: {title: 'Estandes', description: 'Conheça os espaços ativos e planeje suas atividades.'},
+      ranking: {title: 'Ranking', description: 'Acompanhe as posições públicas da Guilda.'},
+      raffle: {title: 'Sorteio', description: 'Consulte prêmios, resultados e seus tickets.'},
+      login: {title: 'Entrar', description: 'Acesse seu passaporte com código e senha.'},
+      passport: {title: 'Passaporte', description: 'Acompanhe XP, nível, quests e recompensas.'},
+      content: {title: 'Programação', description: 'Consulte talks, avalie apresentações e responda ao NPS.'},
+      quizzes: {title: 'Quizzes', description: 'Responda às perguntas dos estandes e ganhe XP.'},
+      profile: {title: 'Perfil', description: 'Atualize seus dados e escolhas de privacidade.'},
+    };
+
+    const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
+    let areasSignature = '';
+
+    function activateFromKeyboard(event: KeyboardEvent) {
+      const current = (event.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+      if (!current) return;
+      const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const index = buttons.indexOf(current);
+      let next = index;
+      if (event.key === 'ArrowRight') next = (index + 1) % buttons.length;
+      else if (event.key === 'ArrowLeft') next = (index - 1 + buttons.length) % buttons.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = buttons.length - 1;
+      else return;
+      event.preventDefault();
+      const button = buttons[next];
+      const area = button.dataset.area as EventArea;
+      controller.activate(area);
+      button.focus();
+      button.scrollIntoView({block: 'nearest', inline: 'nearest', container: 'nearest'});
+    }
+
+    function render(state: EventState) {
+      status.textContent = state.configStatus === 'loading' ? 'Carregando configuração do evento.' : '';
+      errorBox.hidden = state.configStatus !== 'error';
+      root.querySelector('[data-event-config-message]')!.textContent = state.configStatus === 'error' ? state.notice?.message ?? '' : '';
+      const signature = state.areas.join('|');
+      if (signature !== areasSignature) {
+        const buttons = state.areas.map((area) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.id = `event-tab-${area}`;
+          button.dataset.area = area;
+          button.setAttribute('role', 'tab');
+          button.textContent = labels[area].title;
+          button.addEventListener('click', () => controller.activate(area));
+          return button;
+        });
+        tabs.replaceChildren(...buttons);
+        areasSignature = signature;
+      }
+      tabs.hidden = state.areas.length === 0;
+      tabs.setAttribute('aria-busy', String(state.configStatus === 'loading'));
+
+      for (const button of tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]')) {
+        const selected = button.dataset.area === state.activeArea;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      }
+
+      const area = state.activeArea;
+      const usesAdventure = area === 'login' || area === 'passport';
+      adventurePanel.hidden = !area || !usesAdventure || state.configStatus === 'error';
+      genericPanel.hidden = !area || usesAdventure || state.configStatus === 'error';
+      if (area) {
+        const tabId = `event-tab-${area}`;
+        adventurePanel.setAttribute('aria-labelledby', usesAdventure ? tabId : '');
+        genericPanel.setAttribute('aria-labelledby', usesAdventure ? '' : tabId);
+        if (!usesAdventure) {
+          genericPanel.querySelector('[data-event-generic-title]')!.textContent = labels[area].title;
+          genericPanel.querySelector('[data-event-generic-description]')!.textContent = labels[area].description;
+        }
+      }
+      root.dispatchEvent(new CustomEvent('animeinga:area', {
+        bubbles: true,
+        detail: {
+          area,
+          features: state.features,
+          authenticated: state.authenticated,
+          ageGroup: state.ageGroup,
+        },
+      }));
+    }
+
+    const controller = createEventController({api, storage: window.sessionStorage, onStateChange: render});
+    tabs.addEventListener('keydown', activateFromKeyboard);
+    root.querySelector('[data-event-config-retry]')!.addEventListener('click', () => void controller.refreshConfig());
+    root.addEventListener('animeinga:session', (event) => {
+      const detail = (event as CustomEvent<{authenticated: boolean; ageGroup: 'ADULT' | 'MINOR' | null}>).detail;
+      controller.setSession(detail);
+    });
+    root.addEventListener('animeinga:recover', (event) => {
+      const detail = (event as CustomEvent<{feature: Parameters<typeof controller.recover>[0]}>).detail;
+      void controller.recover(detail.feature);
+    });
+    void controller.restore();
+  }
+</script>
+
+<style>
+  .event-app {
+    padding-block-end: clamp(4rem, 9vw, 7rem);
+  }
+
+  .event-app .adventure-app {
+    inline-size: 100%;
+    padding-block-end: 0;
+  }
+
+  .event-placeholder {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .event-placeholder h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .event-placeholder p {
+    color: var(--color-text-muted);
+    margin-block: 0.75rem 0;
+  }
+</style>
+
+<style is:global>
+  [role='tab'] {
+    position: relative;
+    flex: none;
+    min-block-size: 48px;
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: 8px;
+    color: var(--color-text-muted);
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    scroll-snap-align: start;
+  }
+
+  [role='tab'][aria-selected='true'] {
+    color: var(--color-sakura);
+  }
+
+  [role='tab'][aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.75rem 0.2rem;
+    border-block-end: 3px solid var(--color-primary-light);
+  }
+</style>

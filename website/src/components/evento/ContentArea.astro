@@ -1,0 +1,284 @@
+<div data-content-area hidden>
+  <p data-content-loading role="status" hidden>Carregando programação…</p>
+  <div class="notice notice--error" data-content-error role="alert" hidden>
+    <p data-content-error-message></p>
+    <button class="btn btn--ghost" type="button" data-content-retry>Tentar novamente</button>
+  </div>
+  <p data-content-notice role="status" hidden></p>
+
+  <div data-content-body hidden>
+    <div data-talks-area>
+      <h3>Palestras e atividades</h3>
+      <p data-talks-empty hidden>Nenhuma palestra publicada no momento.</p>
+      <ol class="content-talks" data-talks-list></ol>
+    </div>
+
+    <section class="nps-panel" data-nps-area hidden aria-labelledby="nps-title">
+      <h3 id="nps-title">Como foi sua experiência?</h3>
+      <p>Dê uma nota de 0 a 10 para o evento. A resposta é única.</p>
+      <form data-nps-form>
+        <div class="field">
+          <label for="nps-score">Sua nota</label>
+          <select id="nps-score" name="score" required>
+            <option value="10">10 — Recomendo muito</option>
+            <option value="9">9</option>
+            <option value="8">8</option>
+            <option value="7">7</option>
+            <option value="6">6</option>
+            <option value="5">5</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1</option>
+            <option value="0">0 — Não recomendo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="nps-comment">Comentário (opcional)</label>
+          <textarea id="nps-comment" name="comment" maxlength="1000" rows="4"></textarea>
+        </div>
+        <button class="btn btn--primary" type="submit" data-nps-submit>Enviar avaliação do evento</button>
+      </form>
+      <div data-nps-response hidden>
+        <strong>Sua resposta foi registrada.</strong>
+        <p data-nps-response-text></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<template data-talk-template>
+  <li>
+    <article class="talk-card">
+      <h3 data-talk-title></h3>
+      <p class="talk-card__speaker" data-talk-speaker></p>
+      <p data-talk-time></p>
+      <div class="talk-card__review" data-my-review hidden></div>
+      <form class="review-form" data-review-form hidden>
+        <fieldset>
+          <legend>Avalie esta palestra</legend>
+          <div class="review-form__ratings">
+            <label>
+              Conteúdo
+              <select name="contentRating" required>
+                <option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option>
+              </select>
+            </label>
+            <label>
+              Didática
+              <select name="didacticsRating" required>
+                <option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Comentário (opcional; ao menos quatro palavras)
+            <textarea name="comment" maxlength="1000" rows="3"></textarea>
+          </label>
+          <button class="btn btn--primary" type="submit">Enviar avaliação</button>
+        </fieldset>
+      </form>
+    </article>
+  </li>
+</template>
+
+<script>
+  import config from '../../data/aventureiro.json';
+  import {createAdventureApi} from '../../lib/aventureiro-api.ts';
+  import {createContentController, type ContentState} from '../../lib/evento-conteudo.ts';
+  import {canUseContentFeature, type EventFeatures} from '../../lib/evento-features.ts';
+  import {loadAccessToken} from '../../lib/aventureiro-session.ts';
+  import type {EventArea} from '../../lib/evento-controller.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-content-area]');
+
+  if (root) {
+    const appRoot = root.closest<HTMLElement>('[data-event-app]')!;
+    const template = document.querySelector<HTMLTemplateElement>('[data-talk-template]')!;
+    let globalFeatures: EventFeatures | null = null;
+    let talksSignature = '';
+
+    function formatTalk(talk: any): string {
+      const start = new Intl.DateTimeFormat('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}).format(new Date(talk.startsAt));
+      return `${start}${talk.speakerName ? ` · ${talk.speakerName}` : ''}${talk.speakerRole ? ` · ${talk.speakerRole}` : ''}`;
+    }
+
+    function createTalkNode(talk: any, allowReviews: boolean): HTMLLIElement {
+      const fragment = template.content.cloneNode(true) as DocumentFragment;
+      const item = fragment.querySelector<HTMLLIElement>('li')!;
+      item.querySelector('[data-talk-title]')!.textContent = talk.title;
+      item.querySelector('[data-talk-speaker]')!.textContent = talk.speakerName || 'Palestrante não informado';
+      item.querySelector('[data-talk-time]')!.textContent = formatTalk(talk);
+      const existing = item.querySelector<HTMLElement>('[data-my-review]')!;
+      existing.hidden = !talk.myReview;
+      if (talk.myReview) {
+        existing.textContent = `Sua avaliação: conteúdo ${talk.myReview.contentRating}/5 · didática ${talk.myReview.didacticsRating}/5${talk.myReview.comment ? ` · ${talk.myReview.comment}` : ''}`;
+      }
+      const form = item.querySelector<HTMLFormElement>('[data-review-form]')!;
+      form.hidden = !allowReviews || Boolean(talk.myReview);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        await controller.submitReview(talk.id, {
+          contentRating: Number(data.get('contentRating')),
+          didacticsRating: Number(data.get('didacticsRating')),
+          comment: String(data.get('comment') || '').trim() || undefined,
+        });
+      });
+      return item;
+    }
+
+    function render(state: ContentState) {
+      root.querySelector('[data-content-loading]')!.hidden = state.status !== 'loading';
+      root.querySelector('[data-content-error]')!.hidden = state.notice?.type !== 'error';
+      root.querySelector('[data-content-error-message]')!.textContent = state.notice?.type === 'error' ? state.notice.message : '';
+      const notice = root.querySelector<HTMLElement>('[data-content-notice]')!;
+      notice.hidden = !state.notice || state.notice.type === 'error';
+      notice.textContent = state.notice && state.notice.type !== 'error' ? state.notice.message : '';
+      root.querySelector('[data-content-body]')!.hidden = state.status !== 'ready';
+
+      if (globalFeatures && state.status === 'ready') {
+        const showTalks = canUseContentFeature(globalFeatures, state.data, 'talks');
+        root.querySelector('[data-talks-area]')!.hidden = !showTalks;
+        root.querySelector('[data-talks-empty]')!.hidden = state.data.talks.length > 0;
+        const signature = JSON.stringify([state.data.talks, canUseContentFeature(globalFeatures, state.data, 'reviews')]);
+        if (signature !== talksSignature) {
+          const allowReviews = canUseContentFeature(globalFeatures, state.data, 'reviews');
+          root.querySelector('[data-talks-list]')!.replaceChildren(
+            ...state.data.talks.map((talk) => createTalkNode(talk, allowReviews)),
+          );
+          talksSignature = signature;
+        }
+
+        const npsArea = root.querySelector<HTMLElement>('[data-nps-area]')!;
+        npsArea.hidden = !canUseContentFeature(globalFeatures, state.data, 'nps');
+        const hasNps = state.data.nps !== null;
+        root.querySelector('[data-nps-form]')!.hidden = hasNps;
+        root.querySelector('[data-nps-response]')!.hidden = !hasNps;
+        root.querySelector('[data-nps-response-text]')!.textContent = hasNps
+          ? `Sua nota: ${state.data.nps.score}/10${state.data.nps.comment ? ` · ${state.data.nps.comment}` : ''}`
+          : '';
+      }
+
+      root.querySelectorAll<HTMLButtonElement>('button[type="submit"]').forEach((button) => {
+        button.disabled = state.pendingAction !== null;
+      });
+    }
+
+    const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
+    const controller = createContentController({
+      api,
+      getToken: () => loadAccessToken(window.sessionStorage),
+      onStateChange: render,
+      onForbidden: (feature) => appRoot.dispatchEvent(new CustomEvent('animeinga:recover', {bubbles: true, detail: {feature}})),
+      onUnauthorized: () => document.dispatchEvent(new CustomEvent('animeinga:expire')),
+      onProgress: () => document.dispatchEvent(new CustomEvent('animeinga:progress')),
+    });
+
+    root.querySelector('[data-content-retry]')!.addEventListener('click', () => void controller.loadContent());
+    root.querySelector('[data-nps-form]')!.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget as HTMLFormElement;
+      const data = new FormData(form);
+      await controller.submitNps({
+        score: Number(data.get('score')),
+        comment: String(data.get('comment') || '').trim() || undefined,
+      });
+    });
+
+    appRoot.addEventListener('animeinga:area', (event) => {
+      const detail = (event as CustomEvent<{area: EventArea | null; features: EventFeatures; authenticated: boolean}>).detail;
+      root.hidden = detail.area !== 'content';
+      globalFeatures = detail.features;
+      if (detail.authenticated === false) {
+        controller.reset();
+        talksSignature = '';
+      }
+      if (detail.area === 'content' && controller.getState().status === 'idle') void controller.loadContent();
+      render(controller.getState());
+    });
+  }
+</script>
+
+<style>
+  .content-talks {
+    display: grid;
+    gap: 1rem;
+    margin: 1rem 0 2rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .talk-card,
+  .nps-panel {
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .talk-card__speaker,
+  .talk-card p,
+  .nps-panel p {
+    color: var(--color-text-muted);
+  }
+
+  .talk-card__review {
+    margin-block-start: 1rem;
+    color: var(--color-sakura);
+    font-weight: 700;
+  }
+
+  .review-form {
+    margin-block-start: 1rem;
+  }
+
+  .review-form fieldset {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  .review-form__ratings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .review-form label {
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 700;
+  }
+
+  .review-form select,
+  .review-form textarea,
+  .nps-panel select,
+  .nps-panel textarea {
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    color: var(--color-text);
+    background: #0d0d0d;
+    font: inherit;
+  }
+
+  .nps-panel {
+    margin-block-start: 1.5rem;
+  }
+
+  .nps-panel form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .nps-panel .btn,
+  .review-form .btn {
+    justify-self: start;
+  }
+</style>

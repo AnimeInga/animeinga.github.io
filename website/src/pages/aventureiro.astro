@@ -1,0 +1,24 @@
+---
+import EventApp from '../components/evento/EventApp.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Central do Aventureiro"
+  description="Acesse seu passaporte do AnimeIngá 2026, acompanhe XP e nível, consulte quests e veja seus brindes elegíveis.">
+  <section class="page-hero adventure-hero">
+    <div class="container">
+      <h1 class="page-hero__title">Central do Aventureiro</h1>
+      <p class="page-hero__subtitle">
+        Sua jornada pelo AnimeIngá 2026 em um só lugar: quests, experiência, níveis e recompensas.
+      </p>
+    </div>
+  </section>
+  <EventApp />
+</Layout>
+
+<style>
+  .adventure-hero {
+    padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 6vw, 4rem);
+  }
+</style>
