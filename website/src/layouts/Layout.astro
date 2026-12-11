@@ -1,6 +1,7 @@
 ---
 import site from '../data/site.json';
 import schedule from '../data/cronograma.json';
+import {routeSeo} from '../lib/seo';
 import '../styles/global.css';
 
 interface Props {
@@ -10,19 +11,21 @@ interface Props {
 
 const {title, description = site.tagline} = Astro.props;
 const currentPath = Astro.url.pathname;
+const routeMetadata = routeSeo[currentPath === '/' ? 'index.html' : currentPath.replace(/^\//, '')];
 
 /** URLs absolutas para SEO/OG (crawlers exigem endereço completo). */
 const baseUrl = 'https://animeinga.com.br';
 const canonicalUrl = new URL(currentPath, baseUrl).href;
 const ogImage = `${baseUrl}/img/og-image.png`;
-const fullTitle = title === 'Início' ? `${site.name} — ${site.tagline}` : `${title} — ${site.name}`;
+const fullTitle = routeMetadata?.title ?? (title === 'Início' ? `${site.name} — ${site.tagline}` : `${title} — ${site.name}`);
+const metaDescription = routeMetadata?.description ?? description;
 
 /** Dados estruturados (Schema.org) — aparecem no Google como "Evento". */
 const eventJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Event',
   name: `${site.name} 2026`,
-  description,
+  description: metaDescription,
   startDate: site.dates.start,
   endDate: site.dates.end,
   eventStatus: 'https://schema.org/EventScheduled',
@@ -44,8 +47,20 @@ const eventJsonLd = {
     url: baseUrl,
     sameAs: [site.social.instagram, site.social.youtube, site.social.linkedin],
   },
-  url: baseUrl,
+  url: canonicalUrl,
 };
+
+const webApplicationJsonLd = currentPath.endsWith('aventureiro.html') ? {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Central do Aventureiro — AnimeIngá 2026',
+  applicationCategory: 'EntertainmentApplication',
+  operatingSystem: 'Web',
+  url: canonicalUrl,
+  description: metaDescription,
+  image: ogImage,
+} : undefined;
+const structuredData = [eventJsonLd, ...(webApplicationJsonLd ? [webApplicationJsonLd] : [])];
 
 const navItems = [
   {href: 'sobre.html', label: 'Sobre'},
@@ -73,15 +88,18 @@ const year = new Date().getFullYear();
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#e50914" />
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Open Graph (Facebook, WhatsApp, LinkedIn...) -->
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${site.name} — ${site.dates.label} — ${site.location.venue}`} />
@@ -92,13 +110,14 @@ const year = new Date().getFullYear();
 
     <!-- Twitter/X Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@animeinga" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={`${site.name} — ${site.dates.label}`} />
 
     <!-- Dados estruturados para o Google (Evento) -->
-    <script type="application/ld+json" set:html={JSON.stringify(eventJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
     <link rel="icon" type="image/png" href="/img/favicon.png" />
     <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
