@@ -1,68 +1,290 @@
 {
-  "_leia-me": "Conteúdo da página Guia do Participante. Edite textos e listas neste arquivo. Use {{datas}} e {{local}} na introdução para inserir automaticamente as informações atuais de site.json.",
+  "_leia-me": "Conteúdo da página Guia do Participante. Edite textos e listas neste arquivo. Use {{datas}} e {{local}} na introdução para inserir automaticamente as informações atuais de site.json. Cada seção e tópico possui id estável para âncoras e keywords para a busca. Topics aceita paragraphs para textos, bullets para listas e ordered: true para listas numeradas.",
   "title": "Guia do Participante",
-  "description": "Confira o que pode e não pode levar ao AnimeIngá 2026 e as orientações para entrada no evento.",
-  "subtitle": "O que pode e não pode levar na mochila",
+  "description": "Confira as orientações de alimentação, acessibilidade, cosplay, itens proibidos e entrada no AnimeIngá 2026.",
+  "subtitle": "Tudo o que você precisa saber para aproveitar o evento",
   "intro": "Para garantir a segurança, o conforto e a melhor experiência para todas as milhares de pessoas esperadas nos dias {{datas}} no {{local}}, preparamos um guia com as regras de acesso ao evento. Confira atentamente as orientações antes de sair de casa!",
   "sections": [
     {
-      "title": "📦 Arrecadação Solidária",
-      "paragraphs": [
-        "Para garantir a diversão e ajudar quem mais precisa, leve 1 kg de alimento não perecível ou 1 kg de ração pet, à sua escolha!"
+      "id": "doacao",
+      "title": "📦 Doação Solidária",
+      "keywords": ["arrecadação", "solidariedade", "donativo"],
+      "topics": [
+        {
+          "id": "doacao-alimentos",
+          "title": "Doe 1 kg de alimento",
+          "keywords": ["doação", "alimento", "não perecível", "1 kg", "quilo", "obrigatória", "recomendada", "ingresso"],
+          "paragraphs": [
+            "A doação de 1 kg de alimento não perecível é recomendada, mas não obrigatória. Sua contribuição ajuda quem mais precisa!"
+          ]
+        }
       ]
     },
     {
-      "title": "🍕 Alimentação e Bebidas",
-      "subsections": [
+      "id": "alimentos",
+      "title": "🍕 Alimentos e Bebidas",
+      "keywords": ["comida", "bebida", "lanche", "alimentação"],
+      "topics": [
         {
+          "id": "alimentos-lacrados",
           "title": "Alimentos permitidos",
+          "keywords": ["permitido", "lacrado", "biscoito", "salgadinho", "barra de cereal", "lanche"],
           "paragraphs": [
             "Será permitida exclusivamente a entrada de alimentos lacrados de fábrica, como biscoitos, salgadinhos e barras de cereal."
           ]
         },
         {
-          "title": "Líquidos e garrafas",
+          "id": "liquidos-garrafas",
+          "title": "Líquidos, garrafas e bebedouros",
+          "keywords": ["água", "garrafa", "plástico transparente", "líquido", "bebida", "bebedouro", "vidro", "alumínio", "metal", "cerâmica", "recipiente opaco"],
           "paragraphs": [
-            "Será permitida a entrada apenas de garrafas de plástico transparente, podendo conter água ou estar vazias. Demais líquidos ou garrafas de outros materiais devem ser descartados. Recipientes de vidro, alumínio, metal, cerâmica ou plástico rígido perfurocortante são estritamente proibidos. Haverá pontos de bebedouros gratuitos dentro do evento."
+            "Será permitida a entrada apenas de garrafas de plástico transparente, podendo conter água ou estar vazias. Demais líquidos ou garrafas de outros materiais devem ser descartados.",
+            "Recipientes de vidro, alumínio, metal, cerâmica ou plástico rígido perfurocortante são estritamente proibidos. Haverá pontos de bebedouros gratuitos dentro do evento."
           ]
         },
         {
-          "title": "Alimentos manipulados ou preparados",
+          "id": "alimentos-preparados",
+          "title": "Alimentos manipulados / preparados",
+          "keywords": ["marmita", "refeição caseira", "alimento aberto", "manipulado", "preparado", "laudo médico", "diabetes", "intolerância", "alergia", "criança", "2 anos", "vasilhame", "pote transparente"],
           "paragraphs": [
-            "Refeições caseiras, marmitas ou alimentos abertos/manipulados só serão liberados mediante apresentação de laudo médico comprovando restrição ou condição alimentar, como diabetes, intolerâncias severas ou alergias. O laudo deve estar obrigatoriamente no nome do participante, acompanhado de documento oficial com foto."
+            "Refeições caseiras, marmitas ou alimentos abertos/manipulados só serão liberados mediante apresentação de laudo médico comprovando restrição ou condição alimentar, como diabetes, intolerâncias severas ou alergias, ou em caso de alimentação de crianças de até 02 anos. O laudo deve estar obrigatoriamente no nome do participante, acompanhado de documento oficial com foto. Os vasilhames deverão ser transparentes e de plástico."
           ]
         }
       ]
     },
     {
+      "id": "acessibilidade",
+      "title": "♿ Acessibilidade e Inclusão",
+      "keywords": ["atendimento preferencial", "prioridade", "prioritário", "inclusão", "acessível"],
+      "topics": [
+        {
+          "id": "atendimento-preferencial",
+          "title": "Quem tem direito ao atendimento preferencial",
+          "keywords": ["PcD", "deficiência", "TEA", "autismo", "autista", "idoso", "60 anos", "gestante", "lactante", "criança de colo", "mobilidade reduzida"],
+          "bullets": [
+            "Pessoas com deficiência (PcD).",
+            "Pessoas com Transtorno do Espectro Autista (TEA).",
+            "Pessoas com idade igual ou superior a 60 anos.",
+            "Gestantes, lactantes e crianças de colo de até 2 anos.",
+            "Pessoas com mobilidade reduzida."
+          ]
+        },
+        {
+          "id": "documentacao-preferencial",
+          "title": "Documentação para atendimento preferencial",
+          "keywords": ["documento", "comprovação", "CIPTEA", "carteirinha do autista", "laudo", "RG", "CNH", "CIN", "certificado", "gov.br", "deficiência oculta"],
+          "bullets": [
+            "Pessoas com TEA: Carteirinha de Identificação da Pessoa com Transtorno do Espectro Autista (CIPTEA) ou laudo médico correspondente.",
+            "Pessoas com 60 anos ou mais: Carteira de Identidade (RG), CNH ou outro documento oficial com foto que comprove a idade.",
+            "PcD com deficiência oculta ou não aparente: Carteira de Identidade Nacional (CIN) com o símbolo PcD ou Certificado da Pessoa com Deficiência emitido pelo portal Gov.br.",
+            "Gestantes, lactantes, crianças de colo e pessoas com mobilidade reduzida: identificação visual/presencial e, quando aplicável, documento de identificação da criança ou da mãe, ou atestado médico de mobilidade."
+          ]
+        },
+        {
+          "id": "acesso-antecipado",
+          "title": "Acesso antecipado ao evento",
+          "keywords": ["entrada antecipada", "acesso antecipado", "portões", "9h", "acompanhante", "prioridade"],
+          "paragraphs": [
+            "Pessoas prioritárias e seus acompanhantes têm entrada liberada antes da abertura dos portões para o público em geral, a partir das 9h, conforme previsto em lei."
+          ]
+        },
+        {
+          "id": "area-reservada-palco",
+          "title": "Área reservada no Palco Principal",
+          "keywords": ["área reservada", "espaço preferencial", "palco", "shows", "concursos", "conforto", "segurança"],
+          "paragraphs": [
+            "Haverá espaço preferencial exclusivo ao lado do Palco Principal, com boa visualização das atrações, shows e concursos, com mais conforto e segurança."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosplay",
+      "title": "🗡️ Cosplay e Props",
+      "keywords": ["adereços", "acessórios", "armas cenográficas", "triagem", "vistoria"],
+      "topics": [
+        {
+          "id": "vistoria-cosplay",
+          "title": "Vistoria obrigatória",
+          "keywords": ["vistoria", "inspeção", "portaria", "conferência tátil", "segurança", "prop"],
+          "paragraphs": [
+            "Todos os itens de cosplay liberados devem passar por conferência tátil e visual e vistoria obrigatória no ponto de cosplay na portaria.",
+            "A organização pode impedir a entrada de qualquer objeto que represente risco à integridade física dos participantes, mesmo que não esteja expressamente citado neste guia."
+          ]
+        },
+        {
+          "id": "materiais-leves",
+          "title": "Materiais leves e adereços corporais",
+          "keywords": ["EVA", "espuma", "isopor", "plástico leve", "papelão", "espada", "katana", "faca cenográfica", "taco cenográfico", "corrente decorativa", "armadura"],
+          "paragraphs": [
+            "São permitidos, após inspeção, itens de EVA, espuma, isopor, plástico leve e papelão, incluindo espadas, katanas, facas, tacos de beisebol cenográficos e correntes decorativas de plástico.",
+            "Armaduras e adereços corporais são permitidos desde que não possuam elementos perfurantes."
+          ]
+        },
+        {
+          "id": "impressao-3d-madeira",
+          "title": "Impressão 3D, resina e madeira balsa",
+          "keywords": ["impressão 3D", "resina flexível", "madeira", "balsa", "peso", "ponta", "aresta", "quina de metal"],
+          "paragraphs": [
+            "Impressões 3D e peças de resina flexível são permitidas desde que não possuam peso excessivo, pontas perigosas, arestas cortantes ou quinas de metal no interior.",
+            "Madeira leve do tipo balsa é permitida apenas se não apresentar pontas afiadas."
+          ]
+        },
+        {
+          "id": "arcos-flechas-cenograficos",
+          "title": "Arcos e flechas cenográficos",
+          "keywords": ["arco", "flecha", "corda frouxa", "sem tensão", "ponta macia", "espuma", "borracha", "não funcional"],
+          "paragraphs": [
+            "São permitidos apenas arcos não funcionais, com cordas frouxas e sem tensão, e flechas com pontas macias ou arredondadas de espuma ou borracha."
+          ]
+        },
+        {
+          "id": "brinquedos-simulacros",
+          "title": "Brinquedos lançadores e simulacros não realistas",
+          "keywords": ["Nerf", "brinquedo", "lançador", "simulacro", "ponta laranja", "ponta vermelha", "descarregado", "munição", "dardo", "bolinha", "gás", "bateria"],
+          "paragraphs": [
+            "São permitidos apenas modelos claramente identificáveis como brinquedos, como os do tipo Nerf ou simulacros plásticos não realistas, desde que possuam ponta laranja ou vermelha visível e estejam totalmente descarregados: sem munição, dardos, bolinhas, gás ou bateria."
+          ]
+        },
+        {
+          "id": "props-grandes",
+          "title": "Itens de grandes dimensões",
+          "keywords": ["prop grande", "arma grande", "acessório grande", "dimensão", "circulação", "movimentação", "público"],
+          "paragraphs": [
+            "Armas e acessórios cenográficos grandes são permitidos, contanto que não comprometam a circulação do público nem a segurança."
+          ]
+        },
+        {
+          "id": "triagem-props",
+          "title": "Como funciona a triagem de props",
+          "ordered": true,
+          "keywords": ["fluxograma", "triagem", "decisão", "liberar", "não liberar", "passo a passo"],
+          "bullets": [
+            "Passo 1 — Metais e armas brancas: não liberar espadas, facas, katanas ou facões de metal, nunchakus, sais, shurikens, correntes pesadas ou qualquer peça com ponta, agulha, prego, espinho ou aresta cortante. Lâmina cega, sem fio ou somente decorativa continua proibida. Se não houver essas características, seguir para o passo 2.",
+            "Passo 2 — Simulacros e armas de fogo: não liberar armas reais, desativadas ou de pressão, simulacros sem ponta laranja ou vermelha visível, ou itens carregados com munição, dardos, bolinhas, gás ou bateria. Liberar somente simulacros plásticos claramente identificáveis como brinquedos, com ponta colorida visível e totalmente descarregados; nos demais casos, seguir para o passo 3.",
+            "Passo 3 — Arcos e armas de arremesso: não liberar arcos com tensão na corda, bestas, estilingues ou dardos convencionais. Liberar arcos cenográficos com corda 100% frouxa e flechas de ponta macia de espuma ou borracha; se o item não se enquadrar, seguir para o passo 4.",
+            "Passo 4 — Vidro, ferramentas e objetos rígidos: não liberar vidro, materiais quebráveis, ferramentas reais ou objetos contundentes maciços. Não liberar balsa, resina ou impressão 3D com peso excessivo, pontas afiadas, arestas cortantes ou quinas de metal; liberar esses materiais quando não apresentarem esses problemas. Nos demais casos, seguir para o passo 5.",
+            "Passo 5 — Químicos, inflamáveis e perigos: não liberar aerossóis, tintas em spray, perfumes, isqueiros, spray de pimenta, produtos corrosivos, fogos, pólvora, armas de choque ou chicotes funcionais. Liberar materiais leves, como EVA, espuma, isopor, plástico leve e papelão, desde que não tenham partes perfurantes ou cortantes."
+          ]
+        },
+        {
+          "id": "replicas-fora-evento",
+          "title": "Cuidado com réplicas fora do evento",
+          "keywords": ["réplica", "fora do evento", "câmera", "distância", "polícia", "arma real"],
+          "paragraphs": [
+            "Guarde ou esconda réplicas de armas de fogo quando estiver fora do evento. Vistas por câmeras ou à distância, elas podem ser confundidas pela polícia com armas reais."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proibidos",
       "title": "🚫 Itens Estritamente Proibidos",
-      "subsections": [
+      "keywords": ["proibido", "não pode entrar", "vetado", "descarte"],
+      "topics": [
         {
+          "id": "cigarros-vapes",
           "title": "Cigarros e vapes",
+          "keywords": ["cigarro", "vape", "cigarro eletrônico", "palha", "narguilé", "fumar"],
           "paragraphs": [
-            "É estritamente proibida a entrada e o uso de vapes (cigarros eletrônicos), cigarros convencionais, de palha, narguilés ou correlatos em qualquer área do evento."
+            "É estritamente proibida a entrada e o uso de vapes, cigarros eletrônicos, cigarros convencionais, de palha, narguilés ou correlatos em qualquer área do evento."
           ]
         },
         {
-          "title": "Objetos perigosos",
+          "id": "armas-fogo-pressao",
+          "title": "Armas de fogo, réplicas e armas de pressão",
+          "keywords": ["arma de fogo", "réplica realista", "simulacro", "airsoft", "paintball", "chumbinho", "arma de pressão"],
           "paragraphs": [
-            "É proibida a entrada de todo e qualquer objeto cortante, perfurante ou com finalidade contundente, como tchacos e bastões de beisebol, ou utensílios que utilizem pólvora/fogos de artifício.",
-            "Nota para cosplays: réplicas de armas e adereços devem passar obrigatoriamente pelo ponto de vistoria de cosplay na portaria."
+            "São proibidas armas reais, desativadas ou simulacros de aparência realista sem ponta laranja ou vermelha de identificação.",
+            "Também são proibidos equipamentos funcionais de airsoft, paintball, armas de chumbinho e similares."
           ]
         },
         {
-          "title": "Conteúdos inflamáveis",
+          "id": "armas-brancas-marciais",
+          "title": "Armas brancas e de artes marciais",
+          "keywords": ["katana", "espada de metal", "faca", "punhal", "canivete", "adaga", "facão", "nunchaku", "tchaco", "tonfa", "sai", "shuriken"],
           "paragraphs": [
-            "É proibida a entrada portando aerossóis, perfumes, isqueiros e congêneres."
+            "São proibidas katanas, espadas de metal, facas, punhais, canivetes, adagas e facões reais, mesmo que estejam sem fio ou com lâminas cegas.",
+            "Também são proibidos nunchakus (tchacos), tonfas, sais e shurikens reais ou de metal."
+          ]
+        },
+        {
+          "id": "arremesso-municao",
+          "title": "Armas de arremesso e dispositivos com munição",
+          "keywords": ["arco funcional", "flecha convencional", "besta", "estilingue", "dardo", "lançador carregado", "projétil", "munição"],
+          "paragraphs": [
+            "São proibidos arcos funcionais, flechas convencionais, bestas, estilingues e dardos.",
+            "Não entra qualquer brinquedo ou lançador que esteja carregado ou portando munição ou projéteis, mesmo de espuma ou plástico."
+          ]
+        },
+        {
+          "id": "contundentes-ferramentas",
+          "title": "Objetos contundentes e ferramentas",
+          "keywords": ["taco de beisebol real", "barra", "bastão", "ferro", "cassetete", "marreta", "machado", "martelo", "serra", "motosserra", "foice"],
+          "paragraphs": [
+            "São proibidos tacos de beisebol reais, barras e bastões rígidos ou maciços de ferro, cassetetes e marretas.",
+            "Também são proibidas ferramentas reais, como machados, martelos, serras, motosserras e foices."
+          ]
+        },
+        {
+          "id": "perfurantes-correntes-eletricos",
+          "title": "Perfurantes e cortantes, correntes e chicotes, dispositivos elétricos",
+          "keywords": ["agulha", "prego", "espinho metálico", "pontiagudo", "corrente metálica", "chicote", "arma de choque", "descarga elétrica"],
+          "bullets": [
+            "Objetos perfurantes e cortantes: qualquer objeto cortante ou perfurante, agulhas expostas, pregos, espinhos metálicos e acessórios pontiagudos.",
+            "Correntes e chicotes: correntes metálicas pesadas, chicotes funcionais e acessórios semelhantes.",
+            "Dispositivos elétricos: armas de choque e acessórios que produzam descargas elétricas."
+          ]
+        },
+        {
+          "id": "explosivos-inflamaveis",
+          "title": "Explosivos e pirotecnia, inflamáveis e aerossóis",
+          "keywords": ["fogos de artifício", "bombinha", "sinalizador", "pólvora", "chama", "faísca", "tinta spray", "desodorante aerossol", "perfume", "isqueiro"],
+          "paragraphs": [
+            "São proibidos fogos de artifício, artefatos pirotécnicos, bombinhas, sinalizadores, utensílios com pólvora e dispositivos que produzam chamas ou faíscas.",
+            "Também são proibidos tintas em spray, desodorantes aerossol, perfumes, isqueiros e congêneres."
+          ]
+        },
+        {
+          "id": "substancias-perigosas",
+          "title": "Substâncias perigosas",
+          "keywords": ["spray de pimenta", "corrosivo", "irritante", "químico"],
+          "paragraphs": [
+            "São proibidos spray de pimenta, produtos corrosivos e substâncias irritantes."
+          ]
+        },
+        {
+          "id": "vidro-recipientes-opacos",
+          "title": "Vidro e objetos quebráveis, recipientes opacos",
+          "keywords": ["vidro", "quebrável", "fragmento cortante", "recipiente opaco", "garrafa de vidro", "alumínio", "metal", "cerâmica", "plástico rígido"],
+          "paragraphs": [
+            "São proibidas garrafas de vidro, acessórios de vidro ou outros materiais que possam gerar fragmentos cortantes.",
+            "Também são proibidos recipientes opacos de vidro, alumínio, metal, cerâmica ou plástico rígido perfurocortante."
           ]
         }
       ]
     },
     {
+      "id": "portaria",
       "title": "⚠️ Procedimentos na Portaria e Descarte",
-      "paragraphs": [
-        "Caso o participante esteja portando algum item não permitido no momento da inspeção de segurança, o objeto deverá ser descartado na entrada. Caso o item proibido não possa ser descartado ou o participante recuse o descarte, o ingresso no evento não será permitido.",
-        "Lembramos que não haverá serviço de guarda-volumes para guardar pertences não autorizados."
+      "keywords": ["entrada", "inspeção", "segurança", "guarda-volumes"],
+      "topics": [
+        {
+          "id": "descarte-portaria",
+          "title": "Descarte de itens não permitidos",
+          "keywords": ["descarte", "descartar", "item proibido", "recusa", "entrada negada", "portaria"],
+          "paragraphs": [
+            "Caso o participante esteja portando algum item não permitido no momento da inspeção de segurança, o objeto deverá ser descartado na entrada. Caso o item proibido não possa ser descartado ou o participante recuse o descarte, o ingresso no evento não será permitido."
+          ]
+        },
+        {
+          "id": "guarda-volumes",
+          "title": "Guarda-volumes",
+          "keywords": ["guarda-volumes", "guardar pertences", "pertence não autorizado", "armário"],
+          "paragraphs": [
+            "Não haverá serviço de guarda-volumes para guardar pertences não autorizados."
+          ]
+        }
       ]
     }
   ],

@@ -1,0 +1,205 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+
+interface GuideTopic {
+  id: string;
+  title: string;
+  keywords: string[];
+  paragraphs?: string[];
+  bullets?: string[];
+  ordered?: boolean;
+}
+
+interface GuideSection {
+  id: string;
+  title: string;
+  keywords: string[];
+  topics: GuideTopic[];
+}
+
+interface Props {
+  content: {
+    title: string;
+    description: string;
+    subtitle: string;
+    intro: string;
+    sections: GuideSection[];
+    closing?: string;
+  };
+}
+
+const {content} = Astro.props;
+const {title, description, subtitle} = content;
+const renderText = (text: string) =>
+  text.replaceAll('{{datas}}', site.dates.label).replaceAll('{{local}}', site.location.venue);
+---
+
+<Layout title={title} description={description}>
+  <section class="page-hero guide-hero">
+    <div class="container--narrow reveal">
+      <span class="chip">{site.dates.shortLabel}</span>
+      <h1 class="page-hero__title">{title}</h1>
+      <p class="page-hero__subtitle">{subtitle}</p>
+    </div>
+  </section>
+
+  <div class="section container--narrow guide-content">
+    <p class="guide-intro">{renderText(content.intro)}</p>
+
+    <search class="guide-search">
+      <form action="guia-participante.html" method="get" data-guide-search hidden>
+        <label for="guia-busca">O que você procura?</label>
+        <p id="guia-busca-ajuda" class="guide-search__hint">
+          Busque por marmita, autismo, katana, garrafa ou outra palavra.
+        </p>
+        <div class="guide-search__controls">
+          <div class="guide-search__field">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="m16 16 4 4"></path>
+            </svg>
+            <input
+              id="guia-busca"
+              name="q"
+              type="search"
+              aria-describedby="guia-busca-ajuda"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="search"
+            />
+          </div>
+          <button class="guide-search__clear" type="button" data-guide-clear hidden>Limpar</button>
+        </div>
+        <p class="guide-search__status" role="status" aria-live="polite" aria-atomic="true" data-guide-status></p>
+      </form>
+      <p class="guide-empty" data-guide-empty hidden>
+        Nenhum tópico encontrado. Tente outra palavra ou limpe a busca.
+      </p>
+    </search>
+
+    <nav class="guide-quick" aria-label="Seções do guia">
+      <ul>
+        {content.sections.map((section) => (
+          <li><a href={`#${section.id}`} data-guide-quick-link>{section.title}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="guide-sections">
+      {content.sections.map((section) => (
+        <section
+          id={section.id}
+          class="guide-section"
+          data-guide-section
+          data-guide-keywords={section.keywords.join(' ')}
+        >
+          <h2>{section.title}</h2>
+          <div class="guide-section__topics">
+            {section.topics.map((topic) => (
+              <article
+                id={topic.id}
+                class="guide-topic"
+                data-guide-topic
+                data-guide-keywords={topic.keywords.join(' ')}
+              >
+                <h3>{topic.title}</h3>
+                {topic.paragraphs?.map((paragraph) => <p>{renderText(paragraph)}</p>)}
+                {topic.bullets && (topic.ordered ? (
+                  <ol>
+                    {topic.bullets.map((bullet) => <li>{renderText(bullet)}</li>)}
+                  </ol>
+                ) : (
+                  <ul>
+                    {topic.bullets.map((bullet) => <li>{renderText(bullet)}</li>)}
+                  </ul>
+                ))}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    {content.closing && <p class="guide-closing">{renderText(content.closing)}</p>}
+  </div>
+</Layout>
+
+<script>
+  import {matchesGuideQuery, normalizeGuideSearch} from '../lib/guia-participante-search';
+
+  const form = document.querySelector<HTMLFormElement>('[data-guide-search]');
+
+  if (form) {
+    const input = form.querySelector<HTMLInputElement>('#guia-busca');
+    const clearButton = form.querySelector<HTMLButtonElement>('[data-guide-clear]');
+    const status = form.querySelector<HTMLElement>('[data-guide-status]');
+    const emptyMessage = document.querySelector<HTMLElement>('[data-guide-empty]');
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-guide-section]'));
+    let announcementTimer: number | undefined;
+
+    const updateGuide = () => {
+      if (!input || !clearButton || !status || !emptyMessage) return;
+
+      const query = input.value;
+      const hasQuery = normalizeGuideSearch(query).length > 0;
+      let visibleTopics = 0;
+
+      for (const section of sections) {
+        const sectionTitle = section.querySelector('h2')?.textContent ?? '';
+        const sectionMatches = matchesGuideQuery(query, [
+          sectionTitle,
+          section.dataset.guideKeywords ?? '',
+        ]);
+        const topics = Array.from(section.querySelectorAll<HTMLElement>('[data-guide-topic]'));
+        let visibleInSection = 0;
+
+        for (const topic of topics) {
+          const matches = sectionMatches || matchesGuideQuery(query, [
+            topic.textContent ?? '',
+            topic.dataset.guideKeywords ?? '',
+          ]);
+          topic.hidden = !matches;
+          if (matches) visibleInSection += 1;
+        }
+
+        section.hidden = hasQuery && visibleInSection === 0;
+        visibleTopics += visibleInSection;
+      }
+
+      clearButton.hidden = !hasQuery;
+      emptyMessage.hidden = visibleTopics > 0;
+
+      if (announcementTimer !== undefined) window.clearTimeout(announcementTimer);
+      if (!hasQuery) {
+        status.textContent = '';
+      } else {
+        announcementTimer = window.setTimeout(() => {
+          status.textContent = visibleTopics === 1
+            ? '1 tópico encontrado.'
+            : `${visibleTopics} tópicos encontrados.`;
+        }, 180);
+      }
+    };
+
+    form.hidden = false;
+    form.addEventListener('submit', (event) => event.preventDefault());
+    input?.addEventListener('input', updateGuide);
+    clearButton?.addEventListener('click', () => {
+      if (!input) return;
+      input.value = '';
+      updateGuide();
+      input.focus();
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-guide-quick-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (!input) return;
+        input.value = '';
+        updateGuide();
+      });
+    });
+  }
+</script>
