@@ -1,0 +1,252 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+import schedule from '../data/cronograma.json';
+
+const eventGroups = [
+  {id: 'palco', title: 'Palco Principal'},
+  {id: 'atividade', title: 'Outras atividades pelo evento'},
+] as const;
+---
+
+<Layout
+  title="Cronograma"
+  description="Confira o cronograma do AnimeIngá 2026: horários de palco, competições, cosplay, K-pop, eSports e AnimeIngá Tech em 12 e 13 de dezembro.">
+  <section class="page-hero schedule-hero">
+    <div class="container">
+      <h1 class="page-hero__title">Cronograma do AnimeIngá 2026</h1>
+      <p class="page-hero__subtitle">
+        Planeje sua jornada pelos dois dias de evento, com os horários oficiais de palco,
+        competições e atividades.
+      </p>
+      <div class="schedule-hero__meta">
+        <span>{site.dates.label}</span>
+        <a href={site.location.mapsUrl} target="_blank" rel="noopener noreferrer">
+          {site.location.venue}<span class="sr-only"> (abre em nova aba)</span>
+        </a>
+      </div>
+      <a class="btn btn--primary schedule-hero__action" href={schedule.appUrl}>Abrir aplicativo</a>
+    </div>
+  </section>
+
+  <div class="schedule-content container">
+    <p class="schedule-notice">
+      {schedule.notice}
+      <a href={site.social.instagram} target="_blank" rel="noopener noreferrer">
+        Acompanhe @animeinga no Instagram<span class="sr-only"> (abre em nova aba)</span>
+      </a>
+    </p>
+
+    <div class="schedule-grid">
+      {schedule.days.map((day) => (
+        <section class="schedule-day reveal" aria-labelledby={`schedule-${day.id}`}>
+          <header class="schedule-day__header">
+            <h2 id={`schedule-${day.id}`}>{day.label}</h2>
+            <p>{day.summary}</p>
+          </header>
+          {eventGroups.map((group) => {
+            const events = day.events.filter((event) => event.area === group.id);
+            return events.length > 0 && (
+              <section class="schedule-group" data-area={group.id} aria-labelledby={`schedule-${day.id}-${group.id}`}>
+                <h3 id={`schedule-${day.id}-${group.id}`}>{group.title}</h3>
+                <ol class="schedule-day__events">
+                  {events.map((event) => (
+                    <li class="schedule-event">
+                      <div class="schedule-event__time">{event.time}</div>
+                      <div class="schedule-event__content">
+                        <h4>{event.title}</h4>
+                        <p class="schedule-event__location">{event.location}</p>
+                        <p>{event.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+
+    <section class="schedule-app" aria-labelledby="schedule-app-title">
+      <div>
+        <h2 id="schedule-app-title">Sua jornada continua no aplicativo</h2>
+        <p>
+          Acesse o passaporte do Aventureiro, acompanhe suas quests e consulte os avisos
+          da organização. O cadastro de participantes é feito presencialmente no estande da Guilda.
+        </p>
+      </div>
+      <a class="btn btn--primary" href={schedule.appUrl}>Abrir aplicativo</a>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .schedule-hero {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+
+  .schedule-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    color: var(--color-sakura);
+    margin-block-start: 1.5rem;
+  }
+
+  .schedule-hero__meta a {
+    color: var(--color-text-muted);
+    text-underline-offset: 0.2rem;
+  }
+
+  .schedule-hero__action {
+    min-block-size: 48px;
+    margin-block-start: 2rem;
+  }
+
+  .schedule-content {
+    padding-block-end: clamp(4rem, 9vw, 7rem);
+  }
+
+  .schedule-notice {
+    max-inline-size: 70ch;
+    margin: 0 auto 2.5rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid rgba(255, 183, 197, 0.35);
+    border-radius: 12px;
+    color: var(--color-text-muted);
+    background: rgba(255, 183, 197, 0.05);
+    text-align: center;
+  }
+
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .schedule-day {
+    min-inline-size: 0;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid rgba(229, 9, 20, 0.3);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .schedule-day__header {
+    padding-block-end: 1.5rem;
+  }
+
+  .schedule-day__header h2 {
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    text-wrap: balance;
+  }
+
+  .schedule-day__header p {
+    color: var(--color-text-muted);
+    margin-block: 0.65rem 0;
+  }
+
+  .schedule-group + .schedule-group {
+    margin-block-start: 2rem;
+  }
+
+  .schedule-group > h3 {
+    margin-block-end: 0.75rem;
+    color: var(--color-sakura);
+    font-size: 1.15rem;
+  }
+
+  .schedule-day__events {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .schedule-event {
+    display: grid;
+    grid-template-columns: minmax(7rem, 0.28fr) minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .schedule-event__time {
+    color: var(--color-sakura);
+    font-size: 0.9rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .schedule-event__content {
+    min-inline-size: 0;
+  }
+
+  .schedule-event h4 {
+    font-size: 1rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .schedule-event__content p {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin-block: 0.5rem 0;
+  }
+
+  .schedule-event__content .schedule-event__location {
+    color: var(--color-primary-light);
+    font-weight: 600;
+  }
+
+  .schedule-app {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-block-start: 2rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid rgba(229, 9, 20, 0.4);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .schedule-app h2 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .schedule-app p {
+    max-inline-size: 65ch;
+    color: var(--color-text-muted);
+    margin-block: 0.7rem 0;
+  }
+
+  .schedule-app .btn {
+    flex-shrink: 0;
+    min-block-size: 48px;
+  }
+
+  @media (max-width: 1000px) {
+    .schedule-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .schedule-event {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .schedule-app {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .schedule-app .btn {
+      justify-content: center;
+    }
+  }
+</style>

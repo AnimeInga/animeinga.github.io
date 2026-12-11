@@ -6,7 +6,8 @@ import Marquee from '../components/Marquee.astro';
 
 import site from '../data/site.json';
 import competitionsData from '../data/competitions.json';
-import {STATUS_LABEL, competitionHref} from '../lib/competitions';
+import schedule from '../data/cronograma.json';
+import {competitionHref} from '../lib/competitions';
 
 const marqueeItems = [
   site.dates.label,
@@ -16,20 +17,7 @@ const marqueeItems = [
   'Maringá — PR',
 ];
 
-const days = [
-  {
-    day: 'Dia 1',
-    date: site.dates.day1,
-    description:
-      'Um dia inteiro de evento para você viver a cultura pop e japonesa. A programação detalhada será divulgada em breve.',
-  },
-  {
-    day: 'Dia 2',
-    date: site.dates.day2,
-    description:
-      'Mais um dia completo de experiências para o público. A programação detalhada será divulgada em breve.',
-  },
-];
+const days = schedule.days;
 
 const exploreCards = [
   ...competitionsData.competitions.map((c) => ({
@@ -37,14 +25,14 @@ const exploreCards = [
     title: c.title,
     text: c.tagline,
     href: competitionHref(c),
-    badge: STATUS_LABEL[c.status] ?? '',
+    badge: '',
   })),
   {
     icon: '🤝',
     title: 'Espaço Comercial',
     text: 'Parcerias e stands para a edição 2026',
     href: 'comercial.html',
-    badge: 'COTAS ABERTAS',
+    badge: '',
   },
   {
     icon: '🌸',
@@ -86,8 +74,8 @@ const exploreCards = [
       </div>
 
       <div class="reveal hero__ctas" style="--reveal-delay: 450ms">
-        <a class="btn btn--primary" href="regulamentos.html">Competições 2026</a>
-        <a class="btn btn--ghost" href="comercial.html">Espaço Comercial</a>
+        <a class="btn btn--primary" href={schedule.appUrl}>Abrir aplicativo</a>
+        <a class="btn btn--ghost" href="cronograma.html">Ver cronograma</a>
       </div>
     </div>
     <span class="hero__scroll" aria-hidden="true">▼</span>
@@ -112,9 +100,18 @@ const exploreCards = [
           <div class:list={['reveal', i === 0 ? 'reveal--left' : 'reveal--right']} style={`--reveal-delay: ${i * 150}ms`}>
             <div class="tilt" data-max-tilt="10">
               <article class="day-card">
-                <p class="day-card__label">{d.day}</p>
+                <p class="day-card__label">{d.label}</p>
                 <h3 class="day-card__date">{d.date}</h3>
-                <p class="day-card__text">{d.description}</p>
+                <p class="day-card__text">{d.summary}</p>
+                <ul class="day-card__events">
+                  {d.events.filter((event) => event.confirmed && event.area === 'palco').map((event) => (
+                    <li>
+                      <span>{event.time}</span>
+                      {event.title}
+                    </li>
+                  ))}
+                </ul>
+                <a class="day-card__link" href="cronograma.html">Ver cronograma completo</a>
               </article>
             </div>
           </div>
@@ -149,14 +146,14 @@ const exploreCards = [
   <!-- ============ CTA FINAL ============ -->
   <section class="final-cta">
     <div class="container--narrow reveal">
-      <h2 class="section__title">Nos vemos em Dezembro? 🌸</h2>
+      <h2 class="section__title">Sua jornada começa agora 🌸</h2>
       <p class="section__subtitle" style="margin-bottom: 2rem">
-        Siga o AnimeIngá nas redes sociais e seja o primeiro a saber de
-        ingressos, atrações, regulamentos e inscrições.
+        Consulte a programação, acesse seu passaporte e acompanhe as quests do evento no aplicativo.
       </p>
-      <a class="btn btn--primary" href={site.social.instagram} target="_blank" rel="noopener noreferrer">
-        Seguir @animeinga
-      </a>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href={schedule.appUrl}>Abrir aplicativo</a>
+        <a class="btn btn--ghost" href="cronograma.html">Ver cronograma</a>
+      </div>
     </div>
   </section>
 </Layout>
@@ -323,6 +320,43 @@ const exploreCards = [
     color: var(--color-text-muted);
     margin: 0;
     line-height: 1.75;
+  }
+
+  .day-card__events {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .day-card__events li {
+    display: grid;
+    grid-template-columns: minmax(6rem, auto) 1fr;
+    gap: 0.75rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.88rem;
+  }
+
+  .day-card__events span {
+    color: var(--color-sakura);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day-card__link {
+    display: inline-block;
+    min-block-size: 44px;
+    color: var(--color-sakura);
+    font-weight: 700;
+    text-underline-offset: 0.25rem;
+  }
+
+  @media (max-width: 420px) {
+    .day-card__events li {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
   }
 
   .explore-card {

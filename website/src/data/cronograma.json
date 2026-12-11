@@ -1,0 +1,311 @@
+{
+  "_leia-me": "Cronograma estático oficial do AnimeIngá 2026. Edite os horários aqui para atualizar a página Cronograma e o resumo da home ao mesmo tempo. Cada evento possui time, title, location, description, confirmed e area. Use area='palco' para a grade do Palco Principal e area='atividade' para as demais atividades pelo evento. Para atividades sem horário fechado, use time='Horário a confirmar' e confirmed=false. A API da TV ainda está em desenvolvimento: não adicione chamadas a ela até que seu contrato esteja publicado.",
+  "appUrl": "aventureiro.html",
+  "notice": "Os horários e as atrações estão sujeitos a mudanças pela organização. Durante o evento, consulte as informações oficiais e as atualizações ao vivo no aplicativo e nos avisos da equipe. Fique atento às comunicações no Instagram, nossa rede social de atualizações rápidas do evento.",
+  "days": [
+    {
+      "id": "sabado",
+      "date": "12/12/2026",
+      "label": "Sábado — 12 de dezembro",
+      "summary": "Shows, convidados, Concurso Cosplay e atividades paralelas no primeiro dia do evento.",
+      "events": [
+        {
+          "time": "09h00–10h00",
+          "title": "Check-in de EA FC 25 e Mortal Kombat 1",
+          "location": "Estande de eSports · Pavilhão Unimed",
+          "description": "Credenciamento obrigatório dos atletas confirmados nas duas modalidades.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "09h30",
+          "title": "Meet com Banda Kuroshin",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com a Banda Kuroshin uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "10h00",
+          "title": "Abertura do evento",
+          "location": "Parque de Exposições Francisco Feio Ribeiro",
+          "description": "Início da primeira jornada do AnimeIngá 2026 para o público.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "10h30–12h00",
+          "title": "Banda Kuroshin",
+          "location": "Palco Principal",
+          "description": "Apresentação da Banda Kuroshin no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "11h00",
+          "title": "Meet com Banda Deságua",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com a Banda Deságua uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "12h00–14h00",
+          "title": "Banda Deságua",
+          "location": "Palco Principal",
+          "description": "Apresentação da Banda Deságua no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "13h00",
+          "title": "Meet com Jojo",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com Jojo uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "14h00–15h00",
+          "title": "Jojo",
+          "location": "Palco Principal",
+          "description": "Apresentação de Jojo no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "14h00",
+          "title": "Meet com Figuritalo",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com Figuritalo uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "15h00",
+          "title": "Avaliações preliminares do Concurso Cosplay",
+          "location": "Local informado pelo Cosplay Help",
+          "description": "Avaliação preliminar dos participantes; recomenda-se organização próxima ao palco a partir das 16h30.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "15h00",
+          "title": "Meet com Briggs",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com Briggs uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "15h00–16h00",
+          "title": "Figuritalo",
+          "location": "Palco Principal",
+          "description": "Apresentação de Figuritalo no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "16h00–17h00",
+          "title": "Briggs",
+          "location": "Palco Principal",
+          "description": "Apresentação de Briggs no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "17h00–20h00",
+          "title": "Concurso Cosplay",
+          "location": "Palco Principal",
+          "description": "Apresentações individuais seguidas pelo Desfile Competição e pelo Desfile For Fun.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "Horário a confirmar",
+          "title": "Final de CS2",
+          "location": "Arena de eSports · Pavilhão Unimed",
+          "description": "Semifinais e grande final presencial; a coordenação confirmará a ordem e os horários no dia.",
+          "confirmed": false,
+          "area": "atividade"
+        },
+        {
+          "time": "Horário a confirmar",
+          "title": "Final de VALORANT",
+          "location": "Arena de eSports · Pavilhão Unimed",
+          "description": "Semifinais e grande final presencial, dividindo a programação de sábado com CS2.",
+          "confirmed": false,
+          "area": "atividade"
+        },
+        {
+          "time": "Durante o dia",
+          "title": "AnimeIngá Tech",
+          "location": "Estande AnimeIngá Tech",
+          "description": "Exposição dos cinco projetos finalistas e enquete com o público.",
+          "confirmed": true,
+          "area": "atividade"
+        }
+      ]
+    },
+    {
+      "id": "domingo",
+      "date": "13/12/2026",
+      "label": "Domingo — 13 de dezembro",
+      "summary": "Shows, convidados, Cospet, Concurso Cosplay e atividades paralelas no segundo dia do evento.",
+      "events": [
+        {
+          "time": "09h00",
+          "title": "Passagem de palco da Competição K-Pop",
+          "location": "Competição K-Pop · local a confirmar",
+          "description": "Horário reservado aos participantes classificados para preparação e passagem de palco.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "09h00–10h00",
+          "title": "Check-in de Street Fighter 6",
+          "location": "Estande de eSports · Pavilhão Unimed",
+          "description": "Credenciamento obrigatório dos atletas confirmados na modalidade.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "09h30",
+          "title": "Meet com Banda Kuroshin",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com a Banda Kuroshin uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "10h00",
+          "title": "Abertura do evento",
+          "location": "Parque de Exposições Francisco Feio Ribeiro",
+          "description": "Início da segunda jornada do AnimeIngá 2026 para o público.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "10h30–12h00",
+          "title": "Banda Kuroshin",
+          "location": "Palco Principal",
+          "description": "Apresentação da Banda Kuroshin no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "11h00",
+          "title": "Meet com Banda Deságua",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com a Banda Deságua uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "12h00–14h00",
+          "title": "Banda Deságua",
+          "location": "Palco Principal",
+          "description": "Apresentação da Banda Deságua no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "12h30",
+          "title": "Competição K-Pop",
+          "location": "Competição K-Pop · local a confirmar",
+          "description": "Final presencial das apresentações Solo e Grupo classificadas na fase preliminar.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "13h00",
+          "title": "Meet com Jojo",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com Jojo uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "14h00–15h00",
+          "title": "Jojo",
+          "location": "Palco Principal",
+          "description": "Apresentação de Jojo no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "14h00",
+          "title": "Meet com Naruto",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com Naruto uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "15h00",
+          "title": "Avaliações preliminares do Concurso Cosplay",
+          "location": "Local informado pelo Cosplay Help",
+          "description": "Avaliação preliminar dos participantes; recomenda-se organização próxima ao palco a partir das 16h30.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "15h00",
+          "title": "Meet com Muca",
+          "location": "Meet & Greet · local a confirmar",
+          "description": "Encontro com Muca uma hora antes da apresentação no Palco Principal.",
+          "confirmed": true,
+          "area": "atividade"
+        },
+        {
+          "time": "15h00–16h00",
+          "title": "Naruto",
+          "location": "Palco Principal",
+          "description": "Apresentação de Naruto no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "16h00–17h00",
+          "title": "Muca",
+          "location": "Palco Principal",
+          "description": "Apresentação de Muca no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "17h00–17h30",
+          "title": "Cospet",
+          "location": "Palco Principal",
+          "description": "Apresentação de Cospet no Palco Principal.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "17h30–20h00",
+          "title": "Concurso Cosplay",
+          "location": "Palco Principal",
+          "description": "Apresentações em dupla seguidas pelo Desfile Competição e pelo Desfile For Fun.",
+          "confirmed": true,
+          "area": "palco"
+        },
+        {
+          "time": "Horário a confirmar",
+          "title": "Final de League of Legends",
+          "location": "Arena de eSports · Pavilhão Unimed",
+          "description": "Semifinais e grande final presencial; a coordenação confirmará a ordem e os horários no dia.",
+          "confirmed": false,
+          "area": "atividade"
+        },
+        {
+          "time": "Durante o dia",
+          "title": "AnimeIngá Tech",
+          "location": "Estande AnimeIngá Tech",
+          "description": "Exposição dos cinco projetos finalistas e enquete com o público.",
+          "confirmed": true,
+          "area": "atividade"
+        }
+      ]
+    }
+  ]
+}

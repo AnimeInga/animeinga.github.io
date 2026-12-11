@@ -1,5 +1,6 @@
 ---
 import site from '../data/site.json';
+import schedule from '../data/cronograma.json';
 import '../styles/global.css';
 
 interface Props {
@@ -49,7 +50,9 @@ const eventJsonLd = {
 const navItems = [
   {href: 'sobre.html', label: 'Sobre'},
   {href: 'equipe.html', label: 'Equipe'},
-  {href: 'regulamentos.html', label: 'Regulamentos & Competições'},
+  {href: 'regulamentos.html', label: 'Competições'},
+  {href: 'cronograma.html', label: 'Cronograma'},
+  {href: 'aventureiro.html', label: 'Aventureiro'},
   {href: 'comercial.html', label: 'Comercial'},
 ];
 
@@ -157,10 +160,8 @@ const year = new Date().getFullYear();
           <li>
             <a
               class="navbar__cta"
-              href={site.exhibitorFormUrl}
-              target="_blank"
-              rel="noopener noreferrer">
-              Seja Expositor<span class="sr-only"> (abre em nova aba)</span>
+              href={schedule.appUrl}>
+              Aplicativo do evento
             </a>
           </li>
         </ul>

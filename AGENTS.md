@@ -18,7 +18,7 @@ O site do AnimeIngá é a página oficial do maior evento de cultura pop e japon
 ├── website/               # Código-fonte do site atual (Astro)
 │   ├── src/
 │   │   ├── data/          # TODO o conteúdo editável (JSONs com campo _leia-me)
-│   │   ├── pages/         # Páginas (.astro) — index, sobre, equipe, animeinga-tech, regulamentos, regulamento-artists-alley, regulamento-concurso-cosplay, regulamento-concurso-kpop, comercial
+│   │   ├── pages/         # Páginas (.astro) — index, sobre, equipe, animeinga-tech, aventureiro, cronograma, regulamentos, regulamento-artists-alley, regulamento-concurso-cosplay, regulamento-concurso-kpop, comercial
 │   │   ├── components/    # Countdown, Marquee, SakuraFall
 │   │   ├── layouts/       # Layout.astro (head com SEO completo)
 │   │   └── styles/        # global.css (design system: variáveis CSS)
@@ -51,6 +51,16 @@ O site do AnimeIngá é a página oficial do maior evento de cultura pop e japon
 - `regulamento-artists-alley.json` é a fonte da página `regulamento-artists-alley.html`; os itens de cada seção são uma lista ordenada e se renumeram sozinhos.
 - `regulamento-concurso-cosplay.json` e `regulamento-concurso-kpop.json` seguem o mesmo modelo da página de regulamento com numeração oficial, subseções, cronograma e botões de inscrição.
 - `animeinga-tech.json` é a fonte da página `animeinga-tech.html` e reúne apresentação, equipe, cronograma, regulamento e termos do projeto. O campo `formUrl` recebe a URL pública gerada por `scripts/appscript.gs`; enquanto estiver vazio, o botão de inscrição permanece desabilitado. O modelo preenchível da declaração de responsável legal está em `public/docs/declaracao-autorizacao-responsavel-legal-animeinga-tech-2026.pdf` e é vinculado pelo campo `documentUrl`.
+- `aventureiro.json` configura a Central do Aventureiro: `apiBaseUrl` e `publicKey`. A chave `evm_pk_...` é pública e pode aparecer no frontend; tokens de participantes e chaves administrativas nunca devem ser gravados nesse arquivo. A plataforma Eventos.Maringa.Br é usada somente como API, sem links para o frontend externo.
+- `cronograma.json` é a fonte única da página `cronograma.html` e do resumo da home. Mantém os horários oficiais separados por dia e classifica cada evento com `area="palco"` ou `area="atividade"`; a página agrupa os dois blocos e a home destaca somente atrações confirmadas do Palco Principal. A rota interna do aplicativo é `aventureiro.html`. A futura API da TV não deve ser consumida até ter um contrato documentado.
+
+### Aplicativo modular do evento
+
+- `src/components/evento/` contém a shell e as áreas públicas/privadas; `EventApp.astro` coordena a navegação sem duplicar autenticação.
+- `src/lib/evento-*.ts` separa configuração, flags, controladores de domínio e o polling da TV. O cliente compartilhado está em `aventureiro-api.ts`.
+- `/config` deve ser lido na inicialização e após 403 de recurso. Flags ausentes ficam desativadas; conteúdo com flags locais usa a regra mais restritiva.
+- Menores e faixa etária desconhecida nunca chamam perfil ou consentimento. A TV usa intervalo de 15 segundos somente com LIVE_TV, aba ativa e documento visível.
+- O OpenAPI oficial usado pelos contratos está em `https://eventosmaringa.kimi.place/openapi.json`. Testes usam mocks e nunca executam escritas reais.
 
 ## Como rodar localmente
 

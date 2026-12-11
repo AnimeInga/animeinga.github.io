@@ -1,0 +1,181 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync, readFileSync} from 'node:fs';
+
+const dataUrl = new URL('../src/data/cronograma.json', import.meta.url);
+const pageUrl = new URL('../src/pages/cronograma.astro', import.meta.url);
+const indexUrl = new URL('../src/pages/index.astro', import.meta.url);
+const layoutUrl = new URL('../src/layouts/Layout.astro', import.meta.url);
+const distUrl = new URL('../dist/cronograma.html', import.meta.url);
+const homeDistUrl = new URL('../dist/index.html', import.meta.url);
+
+const read = (url) => readFileSync(url, 'utf8');
+const readSchedule = () => JSON.parse(read(dataUrl));
+const eventsFrom = (dayId, area) => readSchedule().days
+  .find((day) => day.id === dayId)
+  .events.filter((event) => event.area === area)
+  .map((event) => [event.time, event.title]);
+
+test('cronograma usa o aplicativo oficial e dois dias com eventos classificados', () => {
+  assert.ok(existsSync(dataUrl), 'cronograma.json não existe');
+  const schedule = readSchedule();
+  assert.equal(schedule.appUrl, 'aventureiro.html');
+  assert.equal(schedule.days.length, 2);
+  assert.deepEqual(schedule.days.map((day) => day.id), ['sabado', 'domingo']);
+  assert.match(schedule.notice, /mudanças/i);
+  for (const day of schedule.days) {
+    assert.ok(day.date && day.label && day.summary);
+    for (const event of day.events) {
+      assert.ok(event.time && event.title && event.location && event.description);
+      assert.equal(typeof event.confirmed, 'boolean');
+      assert.ok(['palco', 'atividade'].includes(event.area), `${event.title} precisa de área válida`);
+    }
+  }
+});
+
+test('aviso cobre mudanças de horários e atrações, atualizações ao vivo e Instagram', () => {
+  const schedule = readSchedule();
+  assert.match(schedule.notice, /horários e as atrações estão sujeitos a mudanças/i);
+  assert.match(schedule.notice, /informações oficiais e as atualizações ao vivo/i);
+  assert.match(schedule.notice, /Instagram.*atualizações rápidas do evento/i);
+
+  const html = read(distUrl);
+  assert.match(html, /<p class="schedule-notice"[^>]*>[\s\S]*horários e as atrações estão sujeitos a mudanças/);
+  assert.match(html, /<a[^>]*href="https:\/\/instagram\.com\/animeinga"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*>[\s\S]*?@animeinga/);
+});
+
+test('sábado tem a grade oficial do Palco Principal', () => {
+  assert.deepEqual(eventsFrom('sabado', 'palco'), [
+    ['10h30–12h00', 'Banda Kuroshin'],
+    ['12h00–14h00', 'Banda Deságua'],
+    ['14h00–15h00', 'Jojo'],
+    ['15h00–16h00', 'Figuritalo'],
+    ['16h00–17h00', 'Briggs'],
+    ['17h00–20h00', 'Concurso Cosplay'],
+  ]);
+});
+
+test('domingo tem a grade oficial do Palco Principal', () => {
+  assert.deepEqual(eventsFrom('domingo', 'palco'), [
+    ['10h30–12h00', 'Banda Kuroshin'],
+    ['12h00–14h00', 'Banda Deságua'],
+    ['14h00–15h00', 'Jojo'],
+    ['15h00–16h00', 'Naruto'],
+    ['16h00–17h00', 'Muca'],
+    ['17h00–17h30', 'Cospet'],
+    ['17h30–20h00', 'Concurso Cosplay'],
+  ]);
+});
+
+test('meets começam uma hora antes de cada artista e não incluem concursos', () => {
+  const expectedMeets = {
+    sabado: [
+      ['09h30', 'Meet com Banda Kuroshin'],
+      ['11h00', 'Meet com Banda Deságua'],
+      ['13h00', 'Meet com Jojo'],
+      ['14h00', 'Meet com Figuritalo'],
+      ['15h00', 'Meet com Briggs'],
+    ],
+    domingo: [
+      ['09h30', 'Meet com Banda Kuroshin'],
+      ['11h00', 'Meet com Banda Deságua'],
+      ['13h00', 'Meet com Jojo'],
+      ['14h00', 'Meet com Naruto'],
+      ['15h00', 'Meet com Muca'],
+    ],
+  };
+
+  for (const [dayId, expected] of Object.entries(expectedMeets)) {
+    const day = readSchedule().days.find((item) => item.id === dayId);
+    const meets = day.events.filter((event) => event.title.startsWith('Meet com '));
+    assert.deepEqual(meets.map((event) => [event.time, event.title]), expected);
+    for (const meet of meets) {
+      assert.equal(meet.area, 'atividade');
+      assert.equal(meet.location, 'Meet & Greet · local a confirmar');
+    }
+    assert.doesNotMatch(JSON.stringify(meets), /Cosplay|Cospet/i);
+  }
+});
+
+test('K-pop, eSports e atividades paralelas ficam fora do bloco do palco', () => {
+  const schedule = readSchedule();
+  const activities = schedule.days.flatMap((day) => day.events.filter((event) => event.area === 'atividade'));
+  const stage = schedule.days.flatMap((day) => day.events.filter((event) => event.area === 'palco'));
+
+  for (const title of ['Passagem de palco da Competição K-Pop', 'Competição K-Pop']) {
+    const event = activities.find((item) => item.title === title);
+    assert.ok(event, `${title} deveria estar nas atividades`);
+    assert.match(event.location, /local a confirmar/i);
+  }
+  for (const title of ['Final de CS2', 'Final de VALORANT', 'Final de League of Legends']) {
+    const event = activities.find((item) => item.title === title);
+    assert.ok(event, `${title} deveria estar nas atividades`);
+    assert.equal(event.location, 'Arena de eSports · Pavilhão Unimed');
+    assert.equal(event.time, 'Horário a confirmar');
+    assert.equal(event.confirmed, false);
+  }
+  assert.doesNotMatch(JSON.stringify(stage), /K-Pop|CS2|VALORANT|League of Legends|Meet com/);
+  assert.ok(activities.some((event) => event.title === 'AnimeIngá Tech'));
+  assert.ok(activities.some((event) => event.title.startsWith('Check-in')));
+});
+
+test('página de cronograma é estática, acessível e não depende da API da TV', () => {
+  assert.ok(existsSync(pageUrl), 'cronograma.astro não existe');
+  assert.ok(existsSync(distUrl), 'cronograma.html não foi gerado');
+  const source = read(pageUrl);
+  const html = read(distUrl);
+  assert.match(source, /import schedule from '\.\.\/data\/cronograma\.json'/);
+  assert.doesNotMatch(source, /\bfetch\s*\(|\/tv|api\/public/);
+  assert.equal([...html.matchAll(/<h1[\s>]/g)].length, 1);
+  assert.match(html, /Cronograma do AnimeIngá 2026/);
+  assert.match(html, /Horário a confirmar/);
+  assert.match(html, /Abrir aplicativo/);
+  assert.doesNotMatch(html, /Inscreva|Inscrições abertas/i);
+  assert.doesNotMatch(html, /https:\/\/eventosmaringa\.kimi\.place\/eventos\//);
+  const appLinks = [...html.matchAll(/<a\b[^>]*href="aventureiro\.html"[^>]*>/g)].map((match) => match[0]);
+  assert.ok(appLinks.length >= 3, 'menu, hero e encerramento devem abrir a experiência interna');
+  for (const appLink of appLinks) assert.doesNotMatch(appLink, /target="_blank"/);
+});
+
+test('HTML agrupa palco e outras atividades com hierarquia de títulos', () => {
+  const html = read(distUrl);
+  assert.equal([...html.matchAll(/<h3[^>]*>Palco Principal<\/h3>/g)].length, 2);
+  assert.equal([...html.matchAll(/<h3[^>]*>Outras atividades pelo evento<\/h3>/g)].length, 2);
+  assert.equal([...html.matchAll(/<section[^>]*data-area="palco"/g)].length, 2);
+  assert.equal([...html.matchAll(/<section[^>]*data-area="atividade"/g)].length, 2);
+  assert.match(html, /<h4[^>]*>Banda Kuroshin<\/h4>/);
+  assert.match(html, /<h4[^>]*>Meet com Banda Kuroshin<\/h4>/);
+  assert.match(html, /17h30–20h00/);
+  assert.match(html, /Cospet/);
+});
+
+test('home reutiliza o cronograma e prioriza aplicativo e programação', () => {
+  const source = read(indexUrl);
+  const html = read(homeDistUrl);
+  assert.match(source, /import schedule from '\.\.\/data\/cronograma\.json'/);
+  assert.match(source, /schedule\.days/);
+  assert.match(html, /Abrir aplicativo/);
+  assert.match(html, /Ver cronograma/);
+  assert.match(html, /href="cronograma\.html"/);
+  assert.match(html, /Banda Kuroshin/);
+  assert.match(html, /Banda Deságua/);
+  assert.match(html, /17h00–20h00/);
+  assert.match(html, /17h30–20h00/);
+  assert.match(html, /Cospet/);
+  assert.doesNotMatch(html, /Meet com/);
+  assert.doesNotMatch(html, /Apresentações em Dupla/);
+  assert.doesNotMatch(html, /https:\/\/eventosmaringa\.kimi\.place\/eventos\//);
+  const finalCta = html.slice(html.indexOf('<section class="final-cta"'));
+  assert.match(finalCta, /Abrir aplicativo/);
+  assert.match(finalCta, /Ver cronograma/);
+  assert.doesNotMatch(finalCta, /Seguir @animeinga/);
+});
+
+test('menu inclui cronograma e troca o CTA de expositor pelo aplicativo', () => {
+  const source = read(layoutUrl);
+  assert.match(source, /\{href: 'cronograma\.html', label: 'Cronograma'\}/);
+  assert.match(source, /Aplicativo do evento/);
+  assert.match(source, /schedule\.appUrl/);
+  assert.doesNotMatch(source, /Seja Expositor/);
+  assert.match(source, /\{href: 'comercial\.html', label: 'Comercial'\}/);
+});
