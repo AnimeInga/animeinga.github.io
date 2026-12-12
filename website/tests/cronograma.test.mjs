@@ -180,11 +180,6 @@ test('home reutiliza o cronograma e prioriza aplicativo e programação', () => 
   assert.match(html, /Ver cronograma/);
   assert.match(html, /href="cronograma\.html"/);
   assert.match(html, /<a class="btn btn--ghost" href="guia-participante\.html"[^>]*>Guia do Participante<\/a>/);
-  assert.match(html, /Banda Kuroshin/);
-  assert.match(html, /Banda Deságua/);
-  assert.match(html, /17h00–20h00/);
-  assert.match(html, /17h30–20h00/);
-  assert.match(html, /Cospet/);
   assert.doesNotMatch(html, /Meet com/);
   assert.doesNotMatch(html, /Apresentações em Dupla/);
   assert.doesNotMatch(html, /https:\/\/eventosmaringa\.kimi\.place\/eventos\//);
@@ -192,6 +187,26 @@ test('home reutiliza o cronograma e prioriza aplicativo e programação', () => 
   assert.match(finalCta, /Abrir aplicativo/);
   assert.match(finalCta, /Ver cronograma/);
   assert.doesNotMatch(finalCta, /Seguir @animeinga/);
+});
+
+test('cartões da home destacam os convidados com os inícios dos meets', () => {
+  const html = read(homeDistUrl);
+  const cards = [...html.matchAll(/<article class="day-card"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length, 2);
+
+  const highlights = cards.map(([, card]) => [...card.matchAll(/<li[^>]*><span[^>]*>([^<]+)<\/span>([^<]+)<\/li>/g)]
+    .map(([, time, title]) => [time, title]));
+  assert.deepEqual(highlights, [
+    [
+      ['13h00', 'Jojo'],
+      ['15h00', 'Guilherme Briggs'],
+    ],
+    [
+      ['13h00', 'Jojo'],
+      ['14h00', 'Painel Naruto'],
+      ['15h00', 'Muca'],
+    ],
+  ]);
 });
 
 test('menu inclui cronograma e troca o CTA de expositor pelo aplicativo', () => {

@@ -105,10 +105,10 @@ const exploreCards = [
                 <h3 class="day-card__date">{d.date}</h3>
                 <p class="day-card__text">{d.summary}</p>
                 <ul class="day-card__events">
-                  {d.events.filter((event) => event.confirmed && event.area === 'palco').map((event) => (
+                  {d.highlights.map((highlight) => (
                     <li>
-                      <span>{event.time}</span>
-                      {event.title}
+                      <span>{highlight.time}</span>
+                      {highlight.title}
                     </li>
                   ))}
                 </ul>
