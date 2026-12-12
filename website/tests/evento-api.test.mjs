@@ -2,14 +2,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createAdventureApi} from '../src/lib/aventureiro-api.ts';
 
-function harness() {
+function harness(responseData = {ok: true}) {
   const calls = [];
   const api = createAdventureApi({
     baseUrl: 'https://eventos.example/api/public/v1/animeinga-2026',
     publicKey: 'evm_pk_teste',
     fetchImpl: async (input, init) => {
       calls.push({url: String(input), init});
-      return new Response(JSON.stringify({data: {ok: true}}), {status: 200, headers: {'Content-Type': 'application/json'}});
+      return new Response(JSON.stringify({data: responseData}), {status: 200, headers: {'Content-Type': 'application/json'}});
     },
   });
   return {api, calls};
@@ -17,28 +17,29 @@ function harness() {
 
 const fixtures = [
   ['getConfig', [], '/config', 'GET', false],
-  ['getStands', [], '/stands', 'GET', false],
-  ['getRanking', [], '/ranking', 'GET', false],
-  ['getTv', [], '/tv', 'GET', false],
-  ['getPublicRaffle', [], '/raffle', 'GET', false],
-  ['getContent', ['token'], '/adventurer/content', 'GET', true],
+  ['getStands', [], '/stands', 'GET', false, undefined, []],
+  ['getRanking', [], '/ranking', 'GET', false, undefined, []],
+  ['getTv', [], '/tv', 'GET', false, undefined, {schedule: [], leaderboard: [], raffle: null}],
+  ['getPublicRaffle', [], '/raffle', 'GET', false, undefined, {prizes: [], winners: []}],
+  ['getContent', ['token'], '/adventurer/content', 'GET', true, undefined, {talks: [], nps: null, features: {talks: true, reviews: true, nps: true}}],
   ['submitReview', ['token', 'talk 1', {contentRating: 5, didacticsRating: 4, comment: 'Muito boa palestra'}], '/adventurer/talks/talk%201/reviews', 'POST', true, {contentRating: 5, didacticsRating: 4, comment: 'Muito boa palestra'}],
   ['submitNps', ['token', {score: 10, comment: 'Evento excelente'}], '/adventurer/nps', 'POST', true, {score: 10, comment: 'Evento excelente'}],
-  ['getQuizzes', ['token'], '/adventurer/quizzes', 'GET', true],
+  ['getQuizzes', ['token'], '/adventurer/quizzes', 'GET', true, undefined, []],
   ['answerQuiz', ['token', {questionId: 12, selectedOptionId: 'A'}], '/adventurer/quizzes/answers', 'POST', true, {questionId: 12, selectedOptionId: 'A'}],
   ['updateConsent', ['token', true], '/adventurer/contact-consent', 'PUT', true, {consent: true}],
-  ['getParticipantRaffle', ['token'], '/adventurer/raffle', 'GET', true],
+  ['getParticipantRaffle', ['token'], '/adventurer/raffle', 'GET', true, undefined, {myTickets: [], myWins: []}],
   ['getProfile', ['token'], '/adventurer/profile', 'GET', true],
   ['updateProfile', ['token', {bio: 'Anime e tecnologia', favoriteThemes: 'Sailor Moon', contactEmail: 'pessoa@example.com'}], '/adventurer/profile', 'PUT', true, {bio: 'Anime e tecnologia', favoriteThemes: 'Sailor Moon', contactEmail: 'pessoa@example.com'}],
 ];
 
-for (const [method, args, path, httpMethod, privateRoute, body] of fixtures) {
+for (const [method, args, path, httpMethod, privateRoute, body, responseData] of fixtures) {
   test(`${method} usa ${httpMethod} ${path} e envelope data`, async () => {
-    const {api, calls} = harness();
-    assert.deepEqual(await api[method](...args), {ok: true});
+    const {api, calls} = harness(responseData);
+    assert.deepEqual(await api[method](...args), responseData ?? {ok: true});
     assert.equal(calls.length, 1);
     const {url, init} = calls[0];
-    assert.equal(url, `https://eventos.example/api/public/v1/animeinga-2026${path}`);
+    const paginated = ['getStands', 'getRanking', 'getTv', 'getPublicRaffle', 'getContent', 'getQuizzes', 'getParticipantRaffle'].includes(method);
+    assert.equal(url, `https://eventos.example/api/public/v1/animeinga-2026${path}${paginated ? '?page=1&pageSize=100' : ''}`);
     assert.equal(init.method, httpMethod);
     assert.equal(init.cache, 'no-store');
     assert.equal(init.headers['x-evm-key'], 'evm_pk_teste');

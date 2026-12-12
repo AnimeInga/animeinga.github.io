@@ -112,7 +112,7 @@ test('TV respeita Retry-After e libera as outras abas', async (t) => {
   const {controller} = harness({getTv: async () => {
     calls++;
     if (calls === 1) throw new AdventureApiError('Aguarde', 429, 'rate_limit', 30);
-    return {schedule: []};
+    return {schedule: [], leaderboard: [], raffle: null};
   }});
   await controller.loadTv();
   now += 15000;

@@ -29,7 +29,7 @@ test('catálogo usa a URL sem barra duplicada, chave pública e sem Bearer', asy
   });
 
   assert.deepEqual(await api.getQuests(), quests);
-  assert.equal(calls[0].input, 'https://eventos.example/api/public/v1/animeinga-2026/quests');
+  assert.equal(calls[0].input, 'https://eventos.example/api/public/v1/animeinga-2026/quests?page=1&pageSize=100');
   assert.equal(calls[0].init.method, 'GET');
   assert.equal(calls[0].init.cache, 'no-store');
   assert.equal(calls[0].init.headers['x-evm-key'], 'evm_pk_teste');
@@ -61,7 +61,10 @@ test('rotas privadas enviam chave pública e Bearer sem persistir o token', asyn
   const api = createAdventureApi({
     ...config,
     fetchImpl: async (input, init) => {
+      const path = new URL(input).pathname;
       calls.push({input, init});
+      if (path.endsWith('/adventurer/quests')) return response({data: []});
+      if (path.endsWith('/adventurer/progress')) return response({data: {rewards: []}});
       return response({data: {ok: true}});
     },
   });
@@ -72,8 +75,8 @@ test('rotas privadas enviam chave pública e Bearer sem persistir o token', asyn
 
   assert.deepEqual(calls.map(({input}) => input), [
     'https://eventos.example/api/public/v1/animeinga-2026/adventurer',
-    'https://eventos.example/api/public/v1/animeinga-2026/adventurer/quests',
-    'https://eventos.example/api/public/v1/animeinga-2026/adventurer/progress',
+    'https://eventos.example/api/public/v1/animeinga-2026/adventurer/quests?page=1&pageSize=100',
+    'https://eventos.example/api/public/v1/animeinga-2026/adventurer/progress?page=1&pageSize=100',
   ]);
   for (const {init} of calls) {
     assert.equal(init.method, 'GET');

@@ -116,28 +116,82 @@ export function createAdventureApi({baseUrl, publicKey, fetchImpl = fetch}: Adve
     return payload.data;
   }
 
+  type CollectionSelector = (data: any) => any;
+
+  function invalidCollectionResponse() {
+    return new AdventureApiError('A plataforma retornou uma coleção inválida.', 200, 'invalid_response');
+  }
+
+  async function collectPages(path: string, token: string | undefined, select: CollectionSelector, firstData?: any) {
+    const first = firstData ?? await request(`${path}?page=1&pageSize=100`, 'GET', token);
+    const firstPage = select(first);
+    if (Array.isArray(firstPage)) return firstPage;
+    if (!firstPage || !Array.isArray(firstPage.items) || !firstPage.pagination) throw invalidCollectionResponse();
+
+    const items = [...firstPage.items];
+    let pagination = firstPage.pagination;
+    while (pagination.hasNextPage) {
+      const nextData = await request(`${path}?page=${pagination.page + 1}&pageSize=100`, 'GET', token);
+      const nextPage = select(nextData);
+      if (!nextPage || !Array.isArray(nextPage.items) || !nextPage.pagination) throw invalidCollectionResponse();
+      items.push(...nextPage.items);
+      pagination = nextPage.pagination;
+    }
+    return items;
+  }
+
+  async function requestCollection(path: string, token?: string) {
+    return collectPages(path, token, (data) => data);
+  }
+
+  async function requestComposite(path: string, token: string | undefined, selectors: Record<string, CollectionSelector>, firstData?: any) {
+    const first = firstData ?? await request(`${path}?page=1&pageSize=100`, 'GET', token);
+    const entries = await Promise.all(Object.entries(selectors).map(async ([field, select]) => [
+      field,
+      await collectPages(path, token, select, first),
+    ]));
+    return {...first, ...Object.fromEntries(entries)};
+  }
+
   return {
     login: (credentials: LoginCredentials): Promise<LoginSession> =>
       request('/auth/login', 'POST', undefined, credentials),
     logout: (token: string): Promise<void> => request('/auth/logout', 'POST', token),
-    getQuests: () => request('/quests', 'GET'),
+    getQuests: () => requestCollection('/quests'),
     getAdventurer: (token: string) => request('/adventurer', 'GET', token),
-    getAdventurerQuests: (token: string) => request('/adventurer/quests', 'GET', token),
-    getProgress: (token: string) => request('/adventurer/progress', 'GET', token),
+    getAdventurerQuests: (token: string) => requestCollection('/adventurer/quests', token),
+    getProgress: (token: string) => requestComposite('/adventurer/progress', token, {rewards: (data) => data.rewards}),
     getConfig: () => request('/config', 'GET'),
-    getStands: () => request('/stands', 'GET'),
-    getRanking: () => request('/ranking', 'GET'),
-    getTv: () => request('/tv', 'GET'),
-    getPublicRaffle: () => request('/raffle', 'GET'),
-    getContent: (token: string) => request('/adventurer/content', 'GET', token),
+    getStands: () => requestCollection('/stands'),
+    getRanking: () => requestCollection('/ranking'),
+    getTv: async () => {
+      const data = await requestComposite('/tv', undefined, {
+        schedule: (value) => value.schedule,
+        leaderboard: (value) => value.leaderboard,
+      });
+      if (!data.raffle) return data;
+      const raffle = await requestComposite('/tv', undefined, {
+        prizes: (value) => value.raffle.prizes,
+        winners: (value) => value.raffle.winners,
+      }, data);
+      return {...data, raffle: {...data.raffle, prizes: raffle.prizes, winners: raffle.winners}};
+    },
+    getPublicRaffle: () => requestComposite('/raffle', undefined, {
+      prizes: (data) => data.prizes,
+      winners: (data) => data.winners,
+    }),
+    getContent: (token: string) => requestComposite('/adventurer/content', token, {talks: (data) => data.talks}),
     submitReview: (token: string, talkId: string, input: ReviewInput) =>
       request(`/adventurer/talks/${encodeURIComponent(talkId)}/reviews`, 'POST', token, input),
     submitNps: (token: string, input: NpsInput) => request('/adventurer/nps', 'POST', token, input),
-    getQuizzes: (token: string) => request('/adventurer/quizzes', 'GET', token),
+    getQuizzes: (token: string) => requestCollection('/adventurer/quizzes', token),
     answerQuiz: (token: string, input: QuizAnswerInput) => request('/adventurer/quizzes/answers', 'POST', token, input),
     updateConsent: (token: string, consent: boolean) =>
       request('/adventurer/contact-consent', 'PUT', token, {consent}),
-    getParticipantRaffle: (token: string) => request('/adventurer/raffle', 'GET', token),
+    getParticipantRaffle: (token: string) => requestComposite('/adventurer/raffle', token, {
+      myTickets: (data) => data.myTickets,
+      myWins: (data) => data.myWins,
+    }),
     getProfile: (token: string) => request('/adventurer/profile', 'GET', token),
     updateProfile: (token: string, input: ProfileInput) => request('/adventurer/profile', 'PUT', token, input),
   };
