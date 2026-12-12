@@ -96,13 +96,13 @@ test('login válido salva o token somente na sessão e atualiza as quests', asyn
   const {controller, storage} = createHarness({fetchImpl: async (input, init) => {
     const path = new URL(input).pathname;
     if (path === '/auth/login') {
-      assert.deepEqual(JSON.parse(init.body), {publicCode: 'AV-00001', password: '12345678'});
+      assert.deepEqual(JSON.parse(init.body), {publicCode: 'AV-00001', password: '0427'});
       return json({data: {accessToken: 'token-valido', tokenType: 'Bearer', expiresIn: 28800}});
     }
     return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
   }});
 
-  await controller.login('av-1', '12345678');
+  await controller.login('av-1', '0427');
   assert.equal(storage.hasToken(), true);
   assert.equal(controller.getState().authenticated, true);
   assert.equal(controller.getState().passport.totalXp, 5);
@@ -113,13 +113,13 @@ test('login usa o prefixo recebido da configuração', async () => {
   const {controller} = createHarness({participantPrefix: 'xy', fetchImpl: async (input, init) => {
     const path = new URL(input).pathname;
     if (path === '/auth/login') {
-      assert.deepEqual(JSON.parse(init.body), {publicCode: 'XY-00042', password: '12345678'});
+      assert.deepEqual(JSON.parse(init.body), {publicCode: 'XY-00042', password: '0427'});
       return json({data: {accessToken: 'token-valido', tokenType: 'Bearer', expiresIn: 28800}});
     }
     return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
   }});
 
-  await controller.login('xy-42', '12345678');
+  await controller.login('xy-42', '0427');
   assert.equal(controller.getState().authenticated, true);
 });
 
@@ -129,7 +129,7 @@ test('login com prefixo personalizado incorreto não chega à API', async () => 
     calls += 1;
     return json({data: []});
   }});
-  const result = await controller.login('AV-00001', '12345678');
+  const result = await controller.login('AV-00001', '0427');
   assert.equal(result.field, 'publicCode');
   assert.equal(calls, 0);
 });
@@ -174,7 +174,7 @@ test('429 no login informa bloqueio temporário sem salvar token', async () => {
     {error: {code: 'too_many_attempts', message: 'Muitas tentativas.'}},
     429,
   )});
-  await controller.login('AV-00001', '12345678');
+  await controller.login('AV-00001', '0427');
   assert.equal(storage.hasToken(), false);
   assert.equal(controller.getState().notice.code, 'too_many_attempts');
   assert.match(controller.getState().notice.message, /aguarde/i);
@@ -189,7 +189,7 @@ test('logout limpa a sessão local mesmo quando a revogação falha', async () =
     return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
   }});
 
-  await controller.login('AV-00001', '12345678');
+  await controller.login('AV-00001', '0427');
   failLogout = true;
   await controller.logout();
   assert.equal(failLogout, true);
@@ -212,8 +212,8 @@ test('login repetido durante uma solicitação não duplica a chamada', async ()
     return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
   }});
 
-  const first = controller.login('AV-00001', '12345678');
-  const second = controller.login('AV-00001', '12345678');
+  const first = controller.login('AV-00001', '0427');
+  const second = controller.login('AV-00001', '0427');
   resolveLogin(json({data: {accessToken: 'token-valido', tokenType: 'Bearer', expiresIn: 28800}}));
   await Promise.all([first, second]);
   assert.equal(loginCalls, 1);

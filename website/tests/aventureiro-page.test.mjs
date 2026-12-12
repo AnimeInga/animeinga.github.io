@@ -25,9 +25,9 @@ test('login tem rótulos, formatos, autofill e teclado numérico', () => {
   assert.match(html, /<input[^>]*id="aventureiro-password"[^>]*type="password"/);
   assert.match(html, /id="aventureiro-password"[^>]*autocomplete="current-password"/);
   assert.match(html, /id="aventureiro-password"[^>]*inputmode="numeric"/);
-  assert.match(html, /id="aventureiro-password"[^>]*pattern="\[0-9\]\{8\}"/);
-  assert.match(html, /id="aventureiro-password"[^>]*minlength="8"/);
-  assert.match(html, /id="aventureiro-password"[^>]*maxlength="8"/);
+  assert.match(html, /id="aventureiro-password"[^>]*pattern="\[0-9\]\{4\}"/);
+  assert.match(html, /id="aventureiro-password"[^>]*minlength="4"/);
+  assert.match(html, /id="aventureiro-password"[^>]*maxlength="4"/);
   assert.match(html, /type="button"[^>]*data-password-toggle[^>]*aria-pressed="false"/);
 });
 

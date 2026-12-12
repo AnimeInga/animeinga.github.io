@@ -72,8 +72,8 @@ export function normalizeCredentials(publicCode: string, password: string, parti
   if (!match) {
     return {valid: false, field: 'publicCode', message: `Informe o código no formato ${prefix}-00001.`};
   }
-  if (!/^\d{8}$/.test(password)) {
-    return {valid: false, field: 'password', message: 'A senha deve conter exatamente 8 números.'};
+  if (!/^\d{4}$/.test(password)) {
+    return {valid: false, field: 'password', message: 'A senha deve conter exatamente 4 números.'};
   }
   return {
     valid: true,
