@@ -96,13 +96,13 @@ test('login válido salva o token somente na sessão e atualiza as quests', asyn
   const {controller, storage} = createHarness({fetchImpl: async (input, init) => {
     const path = new URL(input).pathname;
     if (path === '/auth/login') {
-      assert.deepEqual(JSON.parse(init.body), {publicCode: 'AV-00001', password: '12345678'});
+      assert.deepEqual(JSON.parse(init.body), {publicCode: 'AV-00001', password: '0427'});
       return json({data: {accessToken: 'token-valido', tokenType: 'Bearer', expiresIn: 28800}});
     }
     return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
   }});
 
-  await controller.login('av-1', '12345678');
+  await controller.login('av-1', '0427');
   assert.equal(storage.hasToken(), true);
   assert.equal(controller.getState().authenticated, true);
   assert.equal(controller.getState().passport.totalXp, 5);
@@ -149,7 +149,7 @@ test('429 no login informa bloqueio temporário sem salvar token', async () => {
     {error: {code: 'too_many_attempts', message: 'Muitas tentativas.'}},
     429,
   )});
-  await controller.login('AV-00001', '12345678');
+  await controller.login('AV-00001', '0427');
   assert.equal(storage.hasToken(), false);
   assert.equal(controller.getState().notice.code, 'too_many_attempts');
   assert.match(controller.getState().notice.message, /aguarde/i);
@@ -164,7 +164,7 @@ test('logout limpa a sessão local mesmo quando a revogação falha', async () =
     return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
   }});
 
-  await controller.login('AV-00001', '12345678');
+  await controller.login('AV-00001', '0427');
   failLogout = true;
   await controller.logout();
   assert.equal(failLogout, true);
@@ -187,8 +187,8 @@ test('login repetido durante uma solicitação não duplica a chamada', async ()
     return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
   }});
 
-  const first = controller.login('AV-00001', '12345678');
-  const second = controller.login('AV-00001', '12345678');
+  const first = controller.login('AV-00001', '0427');
+  const second = controller.login('AV-00001', '0427');
   resolveLogin(json({data: {accessToken: 'token-valido', tokenType: 'Bearer', expiresIn: 28800}}));
   await Promise.all([first, second]);
   assert.equal(loginCalls, 1);
@@ -218,4 +218,55 @@ test('consentimento retornado atualiza o contexto da sessão sem novo login', as
   await controller.restore();
   controller.setContactConsent(true);
   assert.deepEqual(controller.getSessionContext(), {authenticated: true, ageGroup: 'ADULT', contactConsent: true});
+});
+
+test('catálogo privado completo poupa a chamada pública em cada atualização', async () => {
+  const calls = [];
+  const {controller} = createHarness({initialToken: 'token-valido', fetchImpl: async (input, init) => {
+    const path = new URL(input).pathname;
+    calls.push(path);
+    if (path === '/adventurer/quests') return json({data: [{...quest, completed: true}]});
+    return privateSuccess(path, init.headers.Authorization);
+  }});
+  await controller.restore();
+  await controller.refresh();
+  assert.equal(calls.length, 6);
+  assert.ok(!calls.includes('/quests'));
+  assert.equal(controller.getState().quests[0].title, quest.title);
+  assert.equal(controller.getState().quests[0].completed, true);
+});
+
+test('falha de rede mantém a última leitura, nova consulta recupera o passaporte', async () => {
+  let offline = false;
+  const {controller} = createHarness({initialToken: 'token-valido', fetchImpl: async (input, init) => {
+    if (offline) throw new TypeError('sem conexão');
+    const path = new URL(input).pathname;
+    return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
+  }});
+  await controller.restore();
+  const previous = controller.getState();
+  offline = true;
+  await controller.refresh();
+  assert.equal(controller.getState().status, 'error');
+  assert.equal(controller.getState().syncedAt, previous.syncedAt);
+  assert.equal(controller.getState().quests, previous.quests);
+  offline = false;
+  await controller.refresh();
+  assert.equal(controller.getState().status, 'ready');
+  await controller.logout();
+  assert.equal(controller.getState().syncedAt, null);
+  assert.deepEqual(controller.getState().quests, []);
+});
+
+test('resposta atrasada não restaura uma sessão expirada', async () => {
+  const {controller} = createHarness({initialToken: 'token-valido', fetchImpl: async (input, init) => {
+    const path = new URL(input).pathname;
+    return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
+  }});
+  const pending = controller.restore();
+  controller.expireSession();
+  await pending;
+  assert.equal(controller.getState().authenticated, false);
+  assert.equal(controller.getState().passport, null);
+  assert.equal(controller.getState().syncedAt, null);
 });

@@ -47,13 +47,13 @@ test('login envia somente as credenciais no corpo e desempacota a sessão', asyn
     },
   });
 
-  assert.deepEqual(await api.login({publicCode: 'AV-00001', password: '12345678'}), session);
+  assert.deepEqual(await api.login({publicCode: 'AV-00001', password: '0427'}), session);
   assert.equal(request.input, 'https://eventos.example/api/public/v1/animeinga-2026/auth/login');
   assert.equal(request.init.method, 'POST');
   assert.equal(request.init.headers['Content-Type'], 'application/json');
   assert.equal(request.init.headers['x-evm-key'], 'evm_pk_teste');
   assert.equal(request.init.headers.Authorization, undefined);
-  assert.deepEqual(JSON.parse(request.init.body), {publicCode: 'AV-00001', password: '12345678'});
+  assert.deepEqual(JSON.parse(request.init.body), {publicCode: 'AV-00001', password: '0427'});
 });
 
 test('rotas privadas enviam chave pública e Bearer sem persistir o token', async () => {
@@ -115,14 +115,14 @@ for (const fixture of [
     });
 
     await assert.rejects(
-      api.login({publicCode: 'AV-00001', password: '12345678'}),
+      api.login({publicCode: 'AV-00001', password: '0427'}),
       (error) => {
         assert.ok(error instanceof AdventureApiError);
         assert.equal(error.status, fixture.status);
         assert.equal(error.code, fixture.code);
         assert.equal(error.message, fixture.message);
         assert.equal(error.retryAfter, fixture.retryAfter ? 900 : null);
-        assert.doesNotMatch(error.message, /12345678|AV-00001/);
+        assert.doesNotMatch(error.message, /0427|AV-00001/);
         return true;
       },
     );
@@ -163,4 +163,15 @@ test('sessão grava, lê e remove apenas o accessToken no storage fornecido', ()
   clearAccessToken(storage);
   assert.equal(loadAccessToken(storage), null);
   assert.equal(values.size, 0);
+});
+
+test('tempo limite em consulta não repete a requisição', async (t) => {
+  let calls = 0;
+  t.mock.method(AbortSignal, 'timeout', () => AbortSignal.abort());
+  const api = createAdventureApi({...config, fetchImpl: async (_, init) => {
+    calls++;
+    init.signal.throwIfAborted();
+  }});
+  await assert.rejects(api.getQuests(), {code: 'timeout'});
+  assert.equal(calls, 1);
 });

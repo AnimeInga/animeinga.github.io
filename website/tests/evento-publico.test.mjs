@@ -103,3 +103,24 @@ test('área live lê a chave tv do estado público', () => {
   assert.equal(publicStateKey('ranking'), 'ranking');
   assert.equal(publicStateKey('raffle'), 'raffle');
 });
+
+test('TV respeita Retry-After e libera as outras abas', async (t) => {
+  let now = 1000;
+  t.mock.method(Date, 'now', () => now);
+  let calls = 0;
+  const {controller} = harness({getTv: async () => {
+    calls++;
+    if (calls === 1) throw new AdventureApiError('Aguarde', 429, 'rate_limit', 30);
+    return {schedule: []};
+  }});
+  await controller.loadTv();
+  now += 15000;
+  await controller.loadTv();
+  assert.equal(calls, 1);
+  await controller.loadRanking();
+  assert.equal(controller.getState().status.ranking, 'ready');
+  now += 15000;
+  await controller.loadTv();
+  assert.equal(calls, 2);
+  assert.equal(controller.getState().status.tv, 'ready');
+});
