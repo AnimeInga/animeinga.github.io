@@ -272,3 +272,9 @@ test('recompensas não expõem estoque exato e senha volta a ficar oculta após 
   assert.match(component, /passwordInput\.value = '';[\s\S]{0,250}passwordInput\.type = 'password'/);
   assert.match(component, /passwordToggle\.setAttribute\('aria-pressed', 'false'\)/);
 });
+
+
+test('campo de autenticação identifica explicitamente o PIN de quatro dígitos', () => {
+  const html = readFileSync(distUrl, 'utf8');
+  assert.match(html, /<label for="aventureiro-password"[^>]*>PIN de 4 dígitos<\/label>/);
+});
