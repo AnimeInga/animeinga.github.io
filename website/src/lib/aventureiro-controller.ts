@@ -50,6 +50,8 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
     quests: [],
     notice: null,
   };
+  let sessionVersion = 0;
+
   function update(patch: Partial<AdventureState>) {
     state = {...state, ...patch};
     onStateChange(state);
@@ -67,23 +69,32 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
   }
 
   async function loadPrivate(token: string, pendingAction: 'login' | 'restore' | 'refresh'): Promise<boolean> {
+    const version = sessionVersion;
     update({status: 'loading', pendingAction, notice: null});
     try {
-      const [publicQuests, adventurer, ownQuests, progress] = await Promise.all([
-        api.getQuests(),
+      const [adventurer, ownQuests, progress] = await Promise.all([
         api.getAdventurer(token),
         api.getAdventurerQuests(token),
         api.getProgress(token),
       ]);
+      if (version !== sessionVersion) return false;
+      const complete = Array.isArray(ownQuests) && ownQuests.length > 0 &&
+        ownQuests.every((quest) => Number.isInteger(quest?.id) && typeof quest.code === 'string' &&
+          typeof quest.title === 'string' && typeof quest.instructions === 'string' &&
+          typeof quest.available === 'boolean' && Number.isFinite(quest.xpReward) &&
+          'spotsLeft' in quest && 'validationMode' in quest);
+      const catalog = complete ? ownQuests : await api.getQuests();
+      if (version !== sessionVersion) return false;
       update({
         status: 'ready',
         authenticated: true,
         pendingAction: null,
         passport: buildPassport(adventurer, progress),
-        quests: mergeQuests(publicQuests, ownQuests),
+        quests: mergeQuests(catalog, ownQuests),
       });
       return true;
     } catch (error) {
+      if (version !== sessionVersion) return false;
       const notice = errorNotice(error, true);
       if (error instanceof AdventureApiError && error.status === 401) {
         clearAccessToken(storage);
@@ -166,6 +177,7 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
   }
 
   function expireSession() {
+    sessionVersion++;
     clearAccessToken(storage);
     showLoggedOut({type: 'error', code: 'invalid_token', message: 'Sua sessão expirou. Entre novamente para continuar.'});
   }

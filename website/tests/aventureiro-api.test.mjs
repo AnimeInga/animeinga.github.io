@@ -164,3 +164,15 @@ test('sessão grava, lê e remove apenas o accessToken no storage fornecido', ()
   assert.equal(loadAccessToken(storage), null);
   assert.equal(values.size, 0);
 });
+
+
+test('tempo limite em consulta não repete a requisição', async (t) => {
+  let calls = 0;
+  t.mock.method(AbortSignal, 'timeout', () => AbortSignal.abort());
+  const api = createAdventureApi({...config, fetchImpl: async (_, init) => {
+    calls++;
+    init.signal.throwIfAborted();
+  }});
+  await assert.rejects(api.getQuests(), {code: 'timeout'});
+  assert.equal(calls, 1);
+});

@@ -264,3 +264,11 @@ test('Aventureiro entra na navegação principal', () => {
   const layout = readFileSync(new URL('../src/layouts/Layout.astro', import.meta.url), 'utf8');
   assert.match(layout, /\{href: 'aventureiro\.html', label: 'Aventureiro'\}/);
 });
+
+
+test('recompensas não expõem estoque exato e senha volta a ficar oculta após login', () => {
+  const component = readFileSync(componentUrl, 'utf8');
+  assert.doesNotMatch(component, /no estoque hoje/);
+  assert.match(component, /passwordInput\.value = '';[\s\S]{0,250}passwordInput\.type = 'password'/);
+  assert.match(component, /passwordToggle\.setAttribute\('aria-pressed', 'false'\)/);
+});

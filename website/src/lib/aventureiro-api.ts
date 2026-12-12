@@ -55,11 +55,17 @@ export function createAdventureApi({baseUrl, publicKey, fetchImpl = fetch}: Adve
   const normalizedBaseUrl = baseUrl.replace(/\/+$/, '');
 
   async function request(path: string, method: 'GET' | 'POST' | 'PUT', token?: string, body?: unknown) {
+    const signal = method === 'GET' && typeof AbortSignal.timeout === 'function'
+      ? AbortSignal.timeout(12000) : undefined;
+    const timeoutError = () => new AdventureApiError(
+      'A consulta demorou demais. Confira a conexão e tente novamente.', 0, 'timeout',
+    );
     let response: Response;
     try {
       response = await fetchImpl(`${normalizedBaseUrl}${path}`, {
         method,
         cache: 'no-store',
+        ...(signal ? {signal} : {}),
         headers: {
           'x-evm-key': publicKey,
           ...(body !== undefined ? {'Content-Type': 'application/json'} : {}),
@@ -68,6 +74,7 @@ export function createAdventureApi({baseUrl, publicKey, fetchImpl = fetch}: Adve
         ...(body !== undefined ? {body: JSON.stringify(body)} : {}),
       });
     } catch {
+      if (signal?.aborted) throw timeoutError();
       throw new AdventureApiError(
         'Não foi possível conectar à plataforma. Verifique sua internet e tente novamente.',
         0,
@@ -81,6 +88,7 @@ export function createAdventureApi({baseUrl, publicKey, fetchImpl = fetch}: Adve
     try {
       payload = await response.json();
     } catch {
+      if (signal?.aborted) throw timeoutError();
       throw new AdventureApiError(
         'A plataforma retornou uma resposta inválida.',
         response.status,

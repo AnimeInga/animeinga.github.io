@@ -32,6 +32,7 @@ export function createPublicController({api, onStateChange, onForbidden}: Public
     data: {stands: [], ranking: [], raffle: null, tv: null},
   };
   const pending = new Set<PublicResource>();
+  const retryAt = new Map<PublicResource, number>();
 
   function update(patch: Partial<PublicState>) {
     state = {...state, ...patch};
@@ -57,7 +58,7 @@ export function createPublicController({api, onStateChange, onForbidden}: Public
   } as const;
 
   async function load(resource: PublicResource) {
-    if (pending.has(resource)) return;
+    if (pending.has(resource) || Date.now() < (retryAt.get(resource) ?? 0)) return;
     pending.add(resource);
     update({status: {...state.status, [resource]: 'loading'}, errors: {...state.errors, [resource]: null}});
     try {
@@ -67,6 +68,9 @@ export function createPublicController({api, onStateChange, onForbidden}: Public
         data: {...state.data, [resource]: data},
       });
     } catch (error) {
+      if (error instanceof AdventureApiError && error.status === 429) {
+        retryAt.set(resource, Date.now() + (error.retryAfter ?? 60) * 1000);
+      }
       const notice = noticeFor(error);
       update({
         status: {...state.status, [resource]: 'error'},

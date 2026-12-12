@@ -300,7 +300,9 @@ import config from '../data/aventureiro.json';
   import {
     filterQuests,
     formatCapacity,
+    formatQuestStatus,
     formatQuestSummary,
+    formatRewardStatus,
     formatValidation,
     normalizeParticipantPrefix,
     shouldShowQuestEmpty,
@@ -399,16 +401,10 @@ import config from '../data/aventureiro.json';
     function createQuestNode(quest: AdventurerQuest, authenticated: boolean): HTMLLIElement {
       const fragment = questTemplate.content.cloneNode(true) as DocumentFragment;
       const item = fragment.querySelector<HTMLLIElement>('li')!;
-      const statusText = !quest.available
-        ? 'Indisponível'
-        : quest.completed
-          ? 'Concluída'
-          : authenticated
-            ? 'Pendente'
-            : 'Disponível';
+      const statusText = formatQuestStatus(quest, authenticated);
       item.dataset.questId = String(quest.id);
       item.classList.toggle('is-completed', quest.completed);
-      item.classList.toggle('is-unavailable', !quest.available);
+      item.classList.toggle('is-unavailable', !quest.completed && (!quest.available || quest.spotsLeft === 0));
       setText(item, '[data-quest-code]', quest.code);
       setText(item, '[data-quest-status]', statusText);
       setText(item, '[data-quest-title]', quest.title);
@@ -444,20 +440,17 @@ import config from '../data/aventureiro.json';
       const items = rewards.map((reward) => {
         const fragment = rewardTemplate.content.cloneNode(true) as DocumentFragment;
         const item = fragment.querySelector<HTMLLIElement>('li')!;
-        let rewardStatus = 'Ainda não elegível';
-        if (reward.alreadyRedeemed) rewardStatus = 'Já retirado com a equipe';
-        else if (reward.eligible && reward.remainingToday === 0) rewardStatus = 'Esgotado hoje';
-        else if (reward.eligible) rewardStatus = 'Elegível — retire presencialmente';
+        const available = reward.active && reward.canRedeem && reward.remainingToday !== 0;
         item.classList.toggle('is-redeemed', reward.alreadyRedeemed);
-        item.classList.toggle('is-eligible', !reward.alreadyRedeemed && reward.eligible && reward.remainingToday !== 0);
-        item.classList.toggle('is-unavailable', !reward.alreadyRedeemed && (!reward.eligible || reward.remainingToday === 0));
+        item.classList.toggle('is-eligible', !reward.alreadyRedeemed && available);
+        item.classList.toggle('is-unavailable', !reward.alreadyRedeemed && !available);
         setText(item, '[data-reward-title]', reward.title);
         setText(
           item,
           '[data-reward-level]',
-          `${reward.levelName} · mínimo ${reward.minXp} XP${reward.remainingToday !== null ? ` · ${reward.remainingToday} no estoque hoje` : ''}`,
+          `${reward.levelName} · mínimo ${reward.minXp} XP`,
         );
-        setText(item, '[data-reward-status]', rewardStatus);
+        setText(item, '[data-reward-status]', formatRewardStatus(reward));
         return item;
       });
       rewardList.replaceChildren(...items);
@@ -629,6 +622,9 @@ import config from '../data/aventureiro.json';
       }
       if (controller.getState().authenticated) {
         passwordInput.value = '';
+        passwordInput.type = 'password';
+        passwordToggle.setAttribute('aria-pressed', 'false');
+        passwordToggle.textContent = 'Mostrar senha';
         passportTitle.focus();
       }
     });

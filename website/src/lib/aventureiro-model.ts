@@ -31,6 +31,8 @@ export interface Reward {
   title: string;
   levelName: string;
   minXp: number;
+  active: boolean;
+  canRedeem: boolean;
   eligible: boolean;
   alreadyRedeemed: boolean;
   remainingToday: number | null;
@@ -146,6 +148,22 @@ export function filterQuests(quests: AdventurerQuest[], filters: QuestFilters): 
     if (!query) return true;
     return searchableText(`${quest.code} ${quest.title} ${quest.instructions} ${quest.standName}`).includes(query);
   });
+}
+
+export function formatRewardStatus(reward: Reward): string {
+  if (reward.alreadyRedeemed) return 'Já retirado com a equipe';
+  if (!reward.active) return 'Indisponível no momento';
+  if (reward.remainingToday === 0) return 'Esgotado hoje';
+  if (!reward.eligible) return 'Ainda não elegível';
+  if (!reward.canRedeem) return 'Retirada indisponível no momento';
+  if (reward.remainingToday !== null && reward.remainingToday <= 5) return 'Últimas unidades · retirada presencial';
+  return 'Disponível para retirada presencial';
+}
+
+export function formatQuestStatus(quest: AdventurerQuest, authenticated: boolean): string {
+  if (quest.completed) return 'Concluída';
+  if (!quest.available || quest.spotsLeft === 0) return 'Indisponível';
+  return authenticated ? 'Pendente' : 'Disponível';
 }
 
 export function formatCapacity(quest: Quest): string {

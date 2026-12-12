@@ -5,6 +5,8 @@ import {
   buildPassport,
   filterQuests,
   formatCapacity,
+  formatQuestStatus,
+  formatRewardStatus,
   formatQuestSummary,
   formatValidation,
   mergeQuests,
@@ -223,4 +225,24 @@ test('passaporte conserva faixa etária e consentimento do participante', () => 
   assert.equal(passport.name, 'Maria');
   assert.equal(passport.ageGroup, 'ADULT');
   assert.equal(passport.contactConsent, true);
+});
+
+
+test('retirada só é anunciada quando liberada pela API e com estoque', () => {
+  const reward = {active: true, eligible: true, canRedeem: true, alreadyRedeemed: false, remainingToday: 1};
+  assert.equal(formatRewardStatus(reward), 'Últimas unidades · retirada presencial');
+  assert.equal(formatRewardStatus({...reward, remainingToday: 5}), 'Últimas unidades · retirada presencial');
+  assert.equal(formatRewardStatus({...reward, remainingToday: 6}), 'Disponível para retirada presencial');
+  assert.equal(formatRewardStatus({...reward, canRedeem: false}), 'Retirada indisponível no momento');
+  assert.equal(formatRewardStatus({...reward, active: false}), 'Indisponível no momento');
+  assert.equal(formatRewardStatus({...reward, eligible: false}), 'Ainda não elegível');
+  assert.equal(formatRewardStatus({...reward, remainingToday: 0}), 'Esgotado hoje');
+  assert.equal(formatRewardStatus({...reward, alreadyRedeemed: true, remainingToday: 0}), 'Já retirado com a equipe');
+});
+
+test('quest concluída mantém o selo mesmo após o encerramento das vagas', () => {
+  const quest = makeQuest({spotsLeft: 0});
+  assert.equal(formatQuestStatus(quest, true), 'Indisponível');
+  assert.equal(formatQuestStatus({...quest, completed: true, available: false}, true), 'Concluída');
+  assert.equal(formatQuestStatus(makeQuest(), true), 'Pendente');
 });

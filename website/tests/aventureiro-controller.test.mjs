@@ -244,3 +244,32 @@ test('consentimento retornado atualiza o contexto da sessão sem novo login', as
   controller.setContactConsent(true);
   assert.deepEqual(controller.getSessionContext(), {authenticated: true, ageGroup: 'ADULT', contactConsent: true});
 });
+
+
+test('catálogo privado completo poupa a chamada pública em cada atualização', async () => {
+  const calls = [];
+  const {controller} = createHarness({initialToken: 'token-valido', fetchImpl: async (input, init) => {
+    const path = new URL(input).pathname;
+    calls.push(path);
+    if (path === '/adventurer/quests') return json({data: [{...quest, completed: true}]});
+    return privateSuccess(path, init.headers.Authorization);
+  }});
+  await controller.restore();
+  await controller.refresh();
+  assert.equal(calls.length, 6);
+  assert.ok(!calls.includes('/quests'));
+  assert.equal(controller.getState().quests[0].title, quest.title);
+  assert.equal(controller.getState().quests[0].completed, true);
+});
+
+test('resposta atrasada não restaura uma sessão expirada', async () => {
+  const {controller} = createHarness({initialToken: 'token-valido', fetchImpl: async (input, init) => {
+    const path = new URL(input).pathname;
+    return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
+  }});
+  const pending = controller.restore();
+  controller.expireSession();
+  await pending;
+  assert.equal(controller.getState().authenticated, false);
+  assert.equal(controller.getState().passport, null);
+});
