@@ -309,4 +309,5 @@ test('troca de área atualiza visibilidade sem despachar uma nova sessão', () =
   assert.match(listener, /renderInventory\(state\)/);
   assert.match(listener, /renderQuests\(state\)/);
   assert.doesNotMatch(listener, /render\(controller\.getState\(\)\)/);
+  assert.doesNotMatch(listener, /dispatchEvent|animeinga:session/);
 });
