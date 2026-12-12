@@ -1,0 +1,1 @@
+function e(e){return e.normalize(`NFD`).replace(/[\u0300-\u036f]/g,``).toLowerCase().trim().replace(/\s+/g,` `)}function t(t,n){let r=e(t);if(!r)return!0;let i=e(n.join(` `));return r.split(` `).every(e=>i.includes(e))}export{e as n,t};
