@@ -28,9 +28,9 @@ function harness(handler) {
   const api = createAdventureApi({
     baseUrl,
     publicKey: 'evm_pk_teste',
-    fetchImpl: async (input) => {
+    fetchImpl: async (input, init) => {
       const url = new URL(input);
-      calls.push(url);
+      calls.push(Object.assign(url, {headers: new Headers(init.headers)}));
       return json(handler(url));
     },
   });
@@ -126,4 +126,25 @@ test('sorteio público transforma prêmios e ganhadores paginados em listas', as
 test('envelope de coleção inválido vira erro compreensível', async () => {
   const {api} = harness(() => ({unexpected: []}));
   await assert.rejects(api.getQuests(), {code: 'invalid_response'});
+});
+
+
+test('inventário conserva updatedAt e normaliza itens paginados', async () => {
+  const {api, calls} = harness((url) => {
+    assert.equal(url.pathname, '/api/public/v1/animeinga-2026/adventurer/inventory');
+    return {
+      updatedAt: '2026-12-12T13:35:01.162Z',
+      items: page([{id: 1, rankPosition: 1, name: 'Anel', currentQuantity: 1, position: 13}], 1, 1),
+    };
+  });
+  const inventory = await api.getInventory('token-privado');
+  assert.equal(inventory.updatedAt, '2026-12-12T13:35:01.162Z');
+  assert.equal(inventory.items[0].name, 'Anel');
+  assert.equal(calls[0].headers.get('Authorization'), 'Bearer token-privado');
+});
+
+test('inventário aceita array legado', async () => {
+  const {api} = harness(() => ({updatedAt: '2026-12-12T13:35:01.162Z', items: [{id: 1, name: 'Anel'}]}));
+  const inventory = await api.getInventory('token-privado');
+  assert.equal(inventory.items.length, 1);
 });

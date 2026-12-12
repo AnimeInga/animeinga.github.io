@@ -28,6 +28,7 @@ const fixtures = [
   ['answerQuiz', ['token', {questionId: 12, selectedOptionId: 'A'}], '/adventurer/quizzes/answers', 'POST', true, {questionId: 12, selectedOptionId: 'A'}],
   ['updateConsent', ['token', true], '/adventurer/contact-consent', 'PUT', true, {consent: true}],
   ['getParticipantRaffle', ['token'], '/adventurer/raffle', 'GET', true, undefined, {myTickets: [], myWins: []}],
+  ['getInventory', ['token'], '/adventurer/inventory', 'GET', true, undefined, {items: [], updatedAt: '2026-12-12T13:35:01.162Z'}],
   ['getProfile', ['token'], '/adventurer/profile', 'GET', true],
   ['updateProfile', ['token', {bio: 'Anime e tecnologia', favoriteThemes: 'Sailor Moon', contactEmail: 'pessoa@example.com'}], '/adventurer/profile', 'PUT', true, {bio: 'Anime e tecnologia', favoriteThemes: 'Sailor Moon', contactEmail: 'pessoa@example.com'}],
 ];
@@ -38,7 +39,7 @@ for (const [method, args, path, httpMethod, privateRoute, body, responseData] of
     assert.deepEqual(await api[method](...args), responseData ?? {ok: true});
     assert.equal(calls.length, 1);
     const {url, init} = calls[0];
-    const paginated = ['getStands', 'getRanking', 'getTv', 'getPublicRaffle', 'getContent', 'getQuizzes', 'getParticipantRaffle'].includes(method);
+    const paginated = ['getStands', 'getRanking', 'getTv', 'getPublicRaffle', 'getContent', 'getQuizzes', 'getParticipantRaffle', 'getInventory'].includes(method);
     assert.equal(url, `https://eventos.example/api/public/v1/animeinga-2026${path}${paginated ? '?page=1&pageSize=100' : ''}`);
     assert.equal(init.method, httpMethod);
     assert.equal(init.cache, 'no-store');

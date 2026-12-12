@@ -1,3 +1,12 @@
+export interface InventoryItem {
+  id: number;
+  rankPosition: number;
+  name: string;
+  description: string | null;
+  currentQuantity: number;
+  position: number;
+}
+
 export interface Quest {
   id: number;
   code: string;
@@ -164,6 +173,11 @@ export function formatQuestStatus(quest: AdventurerQuest, authenticated: boolean
   if (quest.completed) return 'Concluída';
   if (!quest.available || quest.spotsLeft === 0) return 'Indisponível';
   return authenticated ? 'Pendente' : 'Disponível';
+}
+
+export function formatInventoryQuantity(quantity: number): string {
+  if (quantity === 0) return 'Esgotado';
+  return `${quantity} ${quantity === 1 ? 'unidade' : 'unidades'}`;
 }
 
 export function formatCapacity(quest: Quest): string {

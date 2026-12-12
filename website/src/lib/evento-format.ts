@@ -37,6 +37,11 @@ export function formatEventTimeRange(startsAt: string, endsAt?: string | null): 
   return `${startDate} · ${startTime} – ${endDate} · ${endTime}`;
 }
 
+export function formatInventoryTimestamp(value: string): string {
+  const date = eventDate(value);
+  return date ? `${dateFormatter.format(date)} · ${eventTime(date)}` : '';
+}
+
 export function ticketSourceLabel(source: string): string {
   return source === 'CHECKIN' ? 'Credenciamento' : source;
 }

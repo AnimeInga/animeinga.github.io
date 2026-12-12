@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 
-import {formatEventTimeRange, ticketSourceLabel} from '../src/lib/evento-format.ts';
+import {formatEventTimeRange, formatInventoryTimestamp, ticketSourceLabel} from '../src/lib/evento-format.ts';
 
 test('intervalo no mesmo dia mostra data, início e fim no fuso do evento', () => {
   assert.equal(
@@ -27,4 +27,11 @@ test('datas ausentes ou inválidas não produzem texto quebrado', () => {
 test('origem do ticket usa rótulo compreensível', () => {
   assert.equal(ticketSourceLabel('CHECKIN'), 'Credenciamento');
   assert.equal(ticketSourceLabel('XP'), 'XP');
+});
+
+
+test('inventário usa timestamp no fuso do evento e ignora data inválida', () => {
+  assert.equal(formatInventoryTimestamp('2026-12-12T13:35:01.162Z'), '12/12 · 10h35');
+  assert.equal(formatInventoryTimestamp('data inválida'), '');
+  assert.equal(formatInventoryTimestamp(''), '');
 });

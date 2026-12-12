@@ -86,7 +86,7 @@ test('restauração válida consulta as três rotas privadas e monta o passaport
   }});
 
   await controller.restore();
-  assert.deepEqual(calls.map(({path}) => path).sort(), ['/adventurer', '/adventurer/progress', '/adventurer/quests', '/quests']);
+  assert.deepEqual(calls.map(({path}) => path).sort(), ['/adventurer', '/adventurer/inventory', '/adventurer/progress', '/adventurer/quests', '/quests']);
   assert.equal(controller.getState().authenticated, true);
   assert.equal(controller.getState().passport.name, 'Maria');
   assert.equal(controller.getState().quests[0].completed, true);
@@ -256,7 +256,7 @@ test('catálogo privado completo poupa a chamada pública em cada atualização'
   }});
   await controller.restore();
   await controller.refresh();
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, 8);
   assert.ok(!calls.includes('/quests'));
   assert.equal(controller.getState().quests[0].title, quest.title);
   assert.equal(controller.getState().quests[0].completed, true);
@@ -272,4 +272,40 @@ test('resposta atrasada não restaura uma sessão expirada', async () => {
   await pending;
   assert.equal(controller.getState().authenticated, false);
   assert.equal(controller.getState().passport, null);
+  assert.equal(controller.getState().inventory.status, 'idle');
+});
+
+
+test('inventário carrega com o passaporte sem exigir nova sessão', async () => {
+  const {controller} = createHarness({initialToken: 'token-valido', fetchImpl: async (input, init) => {
+    const path = new URL(input).pathname;
+    if (path === '/adventurer/inventory') {
+      assert.equal(init.headers.Authorization, 'Bearer token-valido');
+      return json({data: {
+        updatedAt: '2026-12-12T13:35:01.162Z',
+        items: {items: [{id: 1, rankPosition: 1, name: 'Anel', currentQuantity: 1, position: 13}], pagination: {page: 1, pageSize: 100, total: 1, totalPages: 1, hasPreviousPage: false, hasNextPage: false}},
+      }});
+    }
+    return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
+  }});
+  await controller.restore();
+  assert.equal(controller.getState().authenticated, true);
+  assert.equal(controller.getState().inventory.status, 'ready');
+  assert.equal(controller.getState().inventory.items[0].name, 'Anel');
+  assert.equal(controller.getState().inventory.updatedAt, '2026-12-12T13:35:01.162Z');
+  await controller.logout();
+  assert.equal(controller.getState().inventory.status, 'idle');
+  assert.deepEqual(controller.getState().inventory.items, []);
+});
+
+test('falha isolada do inventário não impede o login', async () => {
+  const {controller} = createHarness({initialToken: 'token-valido', fetchImpl: async (input, init) => {
+    const path = new URL(input).pathname;
+    if (path === '/adventurer/inventory') return json({error: {code: 'network_error', message: 'Sem estoque.'}}, 500);
+    return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
+  }});
+  await controller.restore();
+  assert.equal(controller.getState().authenticated, true);
+  assert.equal(controller.getState().inventory.status, 'error');
+  assert.equal(controller.getState().passport.publicCode, 'AV-00001');
 });

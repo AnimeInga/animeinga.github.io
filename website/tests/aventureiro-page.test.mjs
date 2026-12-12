@@ -278,3 +278,13 @@ test('campo de autenticação identifica explicitamente o PIN de quatro dígitos
   const html = readFileSync(distUrl, 'utf8');
   assert.match(html, /<label for="aventureiro-password"[^>]*>PIN de 4 dígitos<\/label>/);
 });
+
+
+test('vitrine de estoque é uma divulgação nativa com dados e estado de erro', () => {
+  const html = readFileSync(distUrl, 'utf8');
+  assert.match(html, /<details[^>]*data-inventory/);
+  for (const hook of ['data-inventory-list', 'data-inventory-updated', 'data-inventory-error']) {
+    assert.ok(html.includes(hook), `hook ${hook} ausente`);
+  }
+  assert.match(html, /Estoque da Guilda/);
+});

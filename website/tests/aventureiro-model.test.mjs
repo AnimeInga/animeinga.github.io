@@ -5,6 +5,7 @@ import {
   buildPassport,
   filterQuests,
   formatCapacity,
+  formatInventoryQuantity,
   formatQuestStatus,
   formatRewardStatus,
   formatQuestSummary,
@@ -245,4 +246,11 @@ test('quest concluída mantém o selo mesmo após o encerramento das vagas', () 
   assert.equal(formatQuestStatus(quest, true), 'Indisponível');
   assert.equal(formatQuestStatus({...quest, completed: true, available: false}, true), 'Concluída');
   assert.equal(formatQuestStatus(makeQuest(), true), 'Pendente');
+});
+
+
+test('quantidade do inventário diferencia esgotado, singular e plural', () => {
+  assert.equal(formatInventoryQuantity(0), 'Esgotado');
+  assert.equal(formatInventoryQuantity(1), '1 unidade');
+  assert.equal(formatInventoryQuantity(4), '4 unidades');
 });

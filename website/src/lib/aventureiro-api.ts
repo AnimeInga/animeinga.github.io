@@ -192,6 +192,7 @@ export function createAdventureApi({baseUrl, publicKey, fetchImpl = fetch}: Adve
       myTickets: (data) => data.myTickets,
       myWins: (data) => data.myWins,
     }),
+    getInventory: (token: string) => requestComposite('/adventurer/inventory', token, {items: (data) => data.items}),
     getProfile: (token: string) => request('/adventurer/profile', 'GET', token),
     updateProfile: (token: string, input: ProfileInput) => request('/adventurer/profile', 'PUT', token, input),
   };

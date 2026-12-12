@@ -1,5 +1,5 @@
 import {AdventureApiError, type AdventureApi} from './aventureiro-api.ts';
-import {buildPassport, mergeQuests, normalizeCredentials, type Passport} from './aventureiro-model.ts';
+import {buildPassport, mergeQuests, normalizeCredentials, type InventoryItem, type Passport} from './aventureiro-model.ts';
 import {clearAccessToken, loadAccessToken, saveAccessToken, type SessionStorageLike} from './aventureiro-session.ts';
 
 export interface AdventureNotice {
@@ -13,6 +13,11 @@ export interface AdventureState {
   authenticated: boolean;
   pendingAction: 'catalog' | 'login' | 'restore' | 'refresh' | 'logout' | null;
   passport: Passport | null;
+  inventory: {
+    status: 'idle' | 'loading' | 'ready' | 'error';
+    items: InventoryItem[];
+    updatedAt: string | null;
+  };
   quests: ReturnType<typeof mergeQuests>;
   notice: AdventureNotice | null;
 }
@@ -47,6 +52,7 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
     authenticated: false,
     pendingAction: null,
     passport: null,
+    inventory: {status: 'idle', items: [], updatedAt: null},
     quests: [],
     notice: null,
   };
@@ -63,6 +69,7 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
       authenticated: false,
       pendingAction: null,
       passport: null,
+      inventory: {status: 'idle', items: [], updatedAt: null},
       quests: [],
       notice,
     });
@@ -70,12 +77,14 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
 
   async function loadPrivate(token: string, pendingAction: 'login' | 'restore' | 'refresh'): Promise<boolean> {
     const version = sessionVersion;
-    update({status: 'loading', pendingAction, notice: null});
+    update({status: 'loading', pendingAction, inventory: {...state.inventory, status: 'loading'}, notice: null});
     try {
-      const [adventurer, ownQuests, progress] = await Promise.all([
+      const inventoryRequest = api.getInventory(token).catch(() => null);
+      const [adventurer, ownQuests, progress, inventory] = await Promise.all([
         api.getAdventurer(token),
         api.getAdventurerQuests(token),
         api.getProgress(token),
+        inventoryRequest,
       ]);
       if (version !== sessionVersion) return false;
       const complete = Array.isArray(ownQuests) && ownQuests.length > 0 &&
@@ -90,6 +99,9 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
         authenticated: true,
         pendingAction: null,
         passport: buildPassport(adventurer, progress),
+        inventory: inventory
+          ? {status: 'ready', items: inventory.items, updatedAt: inventory.updatedAt}
+          : {status: 'error', items: [], updatedAt: null},
         quests: mergeQuests(catalog, ownQuests),
       });
       return true;
@@ -100,7 +112,7 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
         clearAccessToken(storage);
         showLoggedOut(notice);
       } else {
-        update({status: 'error', pendingAction: null, notice});
+        update({status: 'error', pendingAction: null, inventory: {...state.inventory, status: 'error'}, notice});
       }
       return false;
     }
@@ -138,6 +150,7 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
         authenticated: false,
         pendingAction: null,
         passport: null,
+        inventory: {status: 'idle', items: [], updatedAt: null},
         quests: [],
         notice: errorNotice(error, false),
       });
@@ -168,6 +181,7 @@ export function createAdventureController({api, storage, getParticipantPrefix = 
         authenticated: false,
         pendingAction: null,
         passport: null,
+        inventory: {status: 'idle', items: [], updatedAt: null},
         quests: [],
         notice: revoked
           ? {type: 'success', code: 'logout_success', message: 'Sessão encerrada com segurança.'}

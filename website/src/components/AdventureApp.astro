@@ -167,6 +167,25 @@ import config from '../data/aventureiro.json';
       <p data-rewards-empty>Nenhum brinde disponível para o seu progresso atual.</p>
       <ul class="rewards__list" role="list" data-rewards></ul>
     </section>
+
+    <details class="inventory" data-inventory hidden>
+      <summary>
+        <strong>Estoque da Guilda</strong>
+        <span data-inventory-count></span>
+      </summary>
+      <p class="inventory__meta">Atualizado em <time data-inventory-updated></time>.</p>
+      <p class="inventory__error" data-inventory-error hidden></p>
+      <ul class="rewards__list inventory__list" role="list" data-inventory-list></ul>
+      <template data-inventory-template>
+        <li class="reward-item" data-inventory-item>
+          <div>
+            <strong data-inventory-name></strong>
+            <p data-inventory-rank></p>
+          </div>
+          <span data-inventory-quantity></span>
+        </li>
+      </template>
+    </details>
   </section>
 
   <section class="quest-catalog" aria-labelledby="aventureiro-catalog-title" aria-busy="false" data-catalog hidden>
@@ -297,9 +316,11 @@ import config from '../data/aventureiro.json';
   import config from '../data/aventureiro.json';
   import {createAdventureApi} from '../lib/aventureiro-api.ts';
   import {createAdventureController, type AdventureState} from '../lib/aventureiro-controller.ts';
+  import {formatInventoryTimestamp} from '../lib/evento-format.ts';
   import {
     filterQuests,
     formatCapacity,
+    formatInventoryQuantity,
     formatQuestStatus,
     formatQuestSummary,
     formatRewardStatus,
@@ -350,6 +371,9 @@ import config from '../data/aventureiro.json';
     const questTemplate = get<HTMLTemplateElement>('[data-quest-template]');
     const rewardList = get<HTMLUListElement>('[data-rewards]');
     const rewardTemplate = get<HTMLTemplateElement>('[data-reward-template]');
+    const inventory = get<HTMLDetailsElement>('[data-inventory]');
+    const inventoryList = get<HTMLUListElement>('[data-inventory-list]');
+    const inventoryTemplate = get<HTMLTemplateElement>('[data-inventory-template]');
 
     const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
     let standsSignature = '';
@@ -456,6 +480,34 @@ import config from '../data/aventureiro.json';
       rewardList.replaceChildren(...items);
     }
 
+    function renderInventory(state: AdventureState) {
+      inventory.hidden = !state.authenticated || state.inventory.status === 'idle';
+      setText(
+        inventory,
+        '[data-inventory-count]',
+        `${state.inventory.items.length} ${state.inventory.items.length === 1 ? 'item' : 'itens'}`,
+      );
+      const timestamp = state.inventory.updatedAt ? formatInventoryTimestamp(state.inventory.updatedAt) : '';
+      setText(inventory, '[data-inventory-updated]', timestamp || 'data não informada');
+
+      const error = get<HTMLElement>('[data-inventory-error]');
+      error.hidden = state.inventory.status !== 'error';
+      error.textContent = state.inventory.status === 'error'
+        ? 'Não foi possível carregar o estoque agora. Use “Atualizar dados” para tentar novamente.'
+        : '';
+      inventoryList.hidden = state.inventory.status !== 'ready';
+      if (state.inventory.status !== 'ready') return;
+
+      inventoryList.replaceChildren(...state.inventory.items.map((item) => {
+        const fragment = inventoryTemplate.content.cloneNode(true) as DocumentFragment;
+        const node = fragment.querySelector<HTMLLIElement>('li')!;
+        setText(node, '[data-inventory-name]', item.name);
+        setText(node, '[data-inventory-rank]', `Rank ${item.rankPosition}`);
+        setText(node, '[data-inventory-quantity]', formatInventoryQuantity(item.currentQuantity));
+        return node;
+      }));
+    }
+
     function renderPassport(state: AdventureState) {
       passport.hidden = !state.authenticated;
       loginPanel.hidden = state.authenticated;
@@ -555,6 +607,7 @@ import config from '../data/aventureiro.json';
       logoutButton.textContent = state.pendingAction === 'logout' ? 'Saindo…' : 'Sair';
       catalog.hidden = !state.authenticated;
       renderPassport(state);
+      renderInventory(state);
       renderQuests(state);
       root.dispatchEvent(new CustomEvent('animeinga:session', {
         bubbles: true,
@@ -1089,6 +1142,39 @@ import config from '../data/aventureiro.json';
 
   .reward-item.is-unavailable {
     border-style: dashed;
+  }
+
+  .inventory {
+    margin-block-start: 1.5rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .inventory summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 48px;
+    cursor: pointer;
+  }
+
+  .inventory summary span,
+  .inventory__meta {
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+  }
+
+  .inventory__meta {
+    margin-block: 0.35rem 0.75rem;
+  }
+
+  .inventory__error {
+    color: var(--color-sakura);
+  }
+
+  .inventory__list {
+    margin-block-start: 0.75rem;
   }
 
   .quest-catalog {
