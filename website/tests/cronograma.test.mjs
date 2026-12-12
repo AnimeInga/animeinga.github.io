@@ -158,6 +158,12 @@ test('página de cronograma é estática, acessível e não depende da API da TV
   for (const appLink of appLinks) assert.doesNotMatch(appLink, /target="_blank"/);
 });
 
+test('grade permanece visualmente disponível sem depender da animação de reveal', () => {
+  const html = read(distUrl);
+  assert.equal([...html.matchAll(/<section class="schedule-day reveal"/g)].length, 0);
+  assert.equal([...html.matchAll(/<section class="schedule-day"/g)].length, 2);
+});
+
 test('HTML agrupa palco e outras atividades com hierarquia de títulos', () => {
   const html = read(distUrl);
   assert.equal([...html.matchAll(/<h3[^>]*>Palco Principal<\/h3>/g)].length, 2);
@@ -207,6 +213,31 @@ test('cartões da home destacam os convidados com os inícios dos meets', () => 
       ['15h00', 'Muca'],
     ],
   ]);
+});
+
+test('busca do cronograma é acessível e preserva os 34 eventos no HTML inicial', () => {
+  const html = read(distUrl);
+  assert.match(html, /<search[^>]*>/);
+  assert.match(html, /<form[^>]*data-schedule-search[^>]*hidden/);
+  assert.match(html, /<label for="cronograma-busca"[^>]*>O que você quer assistir\?<\/label>/);
+  assert.match(html, /<input[^>]*id="cronograma-busca"[^>]*type="search"[^>]*name="q"/);
+  assert.match(html, /<button[^>]*data-schedule-clear[^>]*>Limpar<\/button>/);
+  assert.match(html, /role="status"[^>]*data-schedule-status/);
+  assert.match(html, /data-schedule-empty[^>]*hidden/);
+  assert.equal([...html.matchAll(/class="schedule-event"/g)].length, 34);
+});
+
+test('timeline oferece controles e conserva os horários oficiais como dados', () => {
+  const html = read(distUrl);
+  assert.match(html, /data-schedule-timeline[^>]*hidden/);
+  assert.match(html, /data-schedule-day-select="sabado"/);
+  assert.match(html, /data-schedule-day-select="domingo"/);
+  assert.match(html, /data-schedule-mode-current[^>]*>Agora e próximos<\/button>/);
+  assert.match(html, /data-schedule-mode-full[^>]*>Grade completa<\/button>/);
+  assert.match(html, /data-start="2026-12-12T14:00:00-03:00" data-end="2026-12-12T15:00:00-03:00" data-kind="range"[^>]*>[\s\S]*?<h4[^>]*>Jojo<\/h4>/);
+  assert.match(html, /data-start="2026-12-13T15:00:00-03:00" data-end="2026-12-13T16:00:00-03:00" data-kind="range"[^>]*>[\s\S]*?<h4[^>]*>Naruto<\/h4>/);
+  assert.match(html, /data-start="2026-12-13T16:00:00-03:00" data-end="2026-12-13T17:00:00-03:00" data-kind="range"[^>]*>[\s\S]*?<h4[^>]*>Muca<\/h4>/);
+  assert.match(html, /data-kind="info"[^>]*>[\s\S]*?<h4[^>]*>Retirada de pulseiras<\/h4>/);
 });
 
 test('menu inclui cronograma e troca o CTA de expositor pelo aplicativo', () => {
