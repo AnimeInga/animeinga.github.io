@@ -44,6 +44,36 @@ test('credenciais normalizam código curto e senha numérica válida', () => {
   });
 });
 
+test('código aceita prefixo personalizado e normaliza sua caixa', () => {
+  assert.deepEqual(normalizeCredentials(' xy-42 ', '12345678', 'xy'), {
+    valid: true,
+    credentials: {publicCode: 'XY-00042', password: '12345678'},
+  });
+});
+
+test('prefixo inválido usa AV como fallback', () => {
+  assert.deepEqual(normalizeCredentials('av-7', '12345678', 'X-1'), {
+    valid: true,
+    credentials: {publicCode: 'AV-00007', password: '12345678'},
+  });
+});
+
+test('prefixo personalizado incorreto mantém o erro no campo do código', () => {
+  assert.deepEqual(normalizeCredentials('AV-00001', '12345678', 'XY'), {
+    valid: false,
+    field: 'publicCode',
+    message: 'Informe o código no formato XY-00001.',
+  });
+});
+
+test('senha inválida mantém o erro na senha com prefixo personalizado', () => {
+  assert.deepEqual(normalizeCredentials('XY-00001', '123', 'XY'), {
+    valid: false,
+    field: 'password',
+    message: 'A senha deve conter exatamente 8 números.',
+  });
+});
+
 test('código precisa ter prefixo AV e até cinco dígitos', () => {
   for (const publicCode of ['XX-00001', 'AV-', 'AV-123456', 'AV00001']) {
     assert.deepEqual(normalizeCredentials(publicCode, '12345678'), {

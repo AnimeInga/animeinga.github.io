@@ -41,11 +41,11 @@ function createStorage(initialToken = null) {
   };
 }
 
-function createHarness({initialToken = null, fetchImpl} = {}) {
+function createHarness({initialToken = null, fetchImpl, participantPrefix = 'AV'} = {}) {
   const storage = createStorage(initialToken);
   const api = createAdventureApi({baseUrl: 'https://eventos.example', publicKey: 'evm_pk_teste', fetchImpl});
   const states = [];
-  const controller = createAdventureController({api, storage, onStateChange: (state) => states.push(state)});
+  const controller = createAdventureController({api, storage, getParticipantPrefix: () => participantPrefix, onStateChange: (state) => states.push(state)});
   return {controller, storage, states};
 }
 
@@ -107,6 +107,31 @@ test('login válido salva o token somente na sessão e atualiza as quests', asyn
   assert.equal(controller.getState().authenticated, true);
   assert.equal(controller.getState().passport.totalXp, 5);
   assert.equal(controller.getState().notice.type, 'success');
+});
+
+test('login usa o prefixo recebido da configuração', async () => {
+  const {controller} = createHarness({participantPrefix: 'xy', fetchImpl: async (input, init) => {
+    const path = new URL(input).pathname;
+    if (path === '/auth/login') {
+      assert.deepEqual(JSON.parse(init.body), {publicCode: 'XY-00042', password: '12345678'});
+      return json({data: {accessToken: 'token-valido', tokenType: 'Bearer', expiresIn: 28800}});
+    }
+    return path === '/quests' ? json({data: [quest]}) : privateSuccess(path, init.headers.Authorization);
+  }});
+
+  await controller.login('xy-42', '12345678');
+  assert.equal(controller.getState().authenticated, true);
+});
+
+test('login com prefixo personalizado incorreto não chega à API', async () => {
+  let calls = 0;
+  const {controller} = createHarness({participantPrefix: 'XY', fetchImpl: async () => {
+    calls += 1;
+    return json({data: []});
+  }});
+  const result = await controller.login('AV-00001', '12345678');
+  assert.equal(result.field, 'publicCode');
+  assert.equal(calls, 0);
 });
 
 test('credenciais malformadas não chegam à API', async () => {

@@ -10,7 +10,7 @@ interface Props {
 }
 
 const {title, description = site.tagline} = Astro.props;
-const currentPath = Astro.url.pathname;
+const currentPath = Astro.url.pathname === '/index.html' ? '/' : Astro.url.pathname;
 const routeMetadata = routeSeo[currentPath === '/' ? 'index.html' : currentPath.replace(/^\//, '')];
 
 /** URLs absolutas para SEO/OG (crawlers exigem endereço completo). */

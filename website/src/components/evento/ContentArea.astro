@@ -42,6 +42,7 @@
       <div data-nps-response hidden>
         <strong>Sua resposta foi registrada.</strong>
         <p data-nps-response-text></p>
+        <p data-nps-response-comment hidden></p>
       </div>
     </section>
   </div>
@@ -50,10 +51,27 @@
 <template data-talk-template>
   <li>
     <article class="talk-card">
+      <time class="talk-card__period" data-talk-period hidden></time>
       <h3 data-talk-title></h3>
       <p class="talk-card__speaker" data-talk-speaker></p>
-      <p data-talk-time></p>
-      <div class="talk-card__review" data-my-review hidden></div>
+      <p class="talk-card__role" data-talk-role hidden></p>
+      <div class="talk-card__review" data-my-review hidden>
+        <p class="talk-card__review-title">Sua avaliação</p>
+        <dl>
+          <div>
+            <dt>Conteúdo</dt>
+            <dd data-my-review-content></dd>
+          </div>
+          <div>
+            <dt>Didática</dt>
+            <dd data-my-review-didactics></dd>
+          </div>
+          <div data-my-review-comment hidden>
+            <dt>Comentário</dt>
+            <dd data-my-review-comment-text></dd>
+          </div>
+        </dl>
+      </div>
       <form class="review-form" data-review-form hidden>
         <fieldset>
           <legend>Avalie esta palestra</legend>
@@ -88,6 +106,7 @@
   import {createContentController, type ContentState} from '../../lib/evento-conteudo.ts';
   import {canUseContentFeature, type EventFeatures} from '../../lib/evento-features.ts';
   import {loadAccessToken} from '../../lib/aventureiro-session.ts';
+  import {formatEventTimeRange} from '../../lib/evento-format.ts';
   import type {EventArea} from '../../lib/evento-controller.ts';
 
   const root = document.querySelector<HTMLElement>('[data-content-area]');
@@ -98,21 +117,29 @@
     let globalFeatures: EventFeatures | null = null;
     let talksSignature = '';
 
-    function formatTalk(talk: any): string {
-      const start = new Intl.DateTimeFormat('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}).format(new Date(talk.startsAt));
-      return `${start}${talk.speakerName ? ` · ${talk.speakerName}` : ''}${talk.speakerRole ? ` · ${talk.speakerRole}` : ''}`;
-    }
-
     function createTalkNode(talk: any, allowReviews: boolean): HTMLLIElement {
       const fragment = template.content.cloneNode(true) as DocumentFragment;
       const item = fragment.querySelector<HTMLLIElement>('li')!;
+      const period = item.querySelector<HTMLTimeElement>('[data-talk-period]')!;
+      const range = formatEventTimeRange(talk.startsAt, talk.endsAt);
+      period.hidden = !range;
+      period.textContent = range;
+      if (range && talk.startsAt && !Number.isNaN(Date.parse(talk.startsAt))) {
+        period.dateTime = talk.startsAt;
+      }
       item.querySelector('[data-talk-title]')!.textContent = talk.title;
       item.querySelector('[data-talk-speaker]')!.textContent = talk.speakerName || 'Palestrante não informado';
-      item.querySelector('[data-talk-time]')!.textContent = formatTalk(talk);
+      const role = item.querySelector<HTMLElement>('[data-talk-role]')!;
+      role.hidden = !talk.speakerRole;
+      role.textContent = talk.speakerRole || '';
       const existing = item.querySelector<HTMLElement>('[data-my-review]')!;
       existing.hidden = !talk.myReview;
       if (talk.myReview) {
-        existing.textContent = `Sua avaliação: conteúdo ${talk.myReview.contentRating}/5 · didática ${talk.myReview.didacticsRating}/5${talk.myReview.comment ? ` · ${talk.myReview.comment}` : ''}`;
+        existing.querySelector('[data-my-review-content]')!.textContent = `${talk.myReview.contentRating}/5`;
+        existing.querySelector('[data-my-review-didactics]')!.textContent = `${talk.myReview.didacticsRating}/5`;
+        const commentRow = existing.querySelector<HTMLElement>('[data-my-review-comment]')!;
+        commentRow.hidden = !talk.myReview.comment;
+        existing.querySelector('[data-my-review-comment-text]')!.textContent = talk.myReview.comment || '';
       }
       const form = item.querySelector<HTMLFormElement>('[data-review-form]')!;
       form.hidden = !allowReviews || Boolean(talk.myReview);
@@ -156,8 +183,11 @@
         root.querySelector('[data-nps-form]')!.hidden = hasNps;
         root.querySelector('[data-nps-response]')!.hidden = !hasNps;
         root.querySelector('[data-nps-response-text]')!.textContent = hasNps
-          ? `Sua nota: ${state.data.nps.score}/10${state.data.nps.comment ? ` · ${state.data.nps.comment}` : ''}`
+          ? `Sua nota: ${state.data.nps.score}/10`
           : '';
+        const npsComment = root.querySelector<HTMLElement>('[data-nps-response-comment]')!;
+        npsComment.hidden = !hasNps || !state.data.nps.comment;
+        npsComment.textContent = hasNps && state.data.nps.comment ? state.data.nps.comment : '';
       }
 
       root.querySelectorAll<HTMLButtonElement>('button[type="submit"]').forEach((button) => {
@@ -217,16 +247,65 @@
     background: var(--color-surface);
   }
 
-  .talk-card__speaker,
-  .talk-card p,
-  .nps-panel p {
+  .talk-card__period {
+    display: block;
+    color: var(--color-sakura);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .talk-card h3 {
+    margin: 0.4rem 0 0;
+    font-size: 1.15rem;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .talk-card__speaker {
+    margin: 0.3rem 0 0;
     color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .talk-card__role {
+    margin: 0.15rem 0 0;
+    color: var(--color-text-faint);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
   }
 
   .talk-card__review {
     margin-block-start: 1rem;
+  }
+
+  .talk-card__review-title {
+    margin: 0;
     color: var(--color-sakura);
     font-weight: 700;
+  }
+
+  .talk-card__review dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin: 0.35rem 0 0;
+  }
+
+  .talk-card__review dl > div {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .talk-card__review dt {
+    color: var(--color-text-muted);
+  }
+
+  .talk-card__review dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
 
   .review-form {
@@ -270,6 +349,10 @@
 
   .nps-panel {
     margin-block-start: 1.5rem;
+  }
+
+  .nps-panel p {
+    color: var(--color-text-muted);
   }
 
   .nps-panel form {

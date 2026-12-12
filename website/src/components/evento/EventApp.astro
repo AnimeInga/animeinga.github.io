@@ -119,6 +119,10 @@ import ProfileArea from './ProfileArea.astro';
           genericPanel.querySelector('[data-event-generic-description]')!.textContent = labels[area].description;
         }
       }
+      root.dispatchEvent(new CustomEvent('animeinga:config', {
+        bubbles: true,
+        detail: {participantPrefix: state.participantPrefix},
+      }));
       root.dispatchEvent(new CustomEvent('animeinga:area', {
         bubbles: true,
         detail: {
@@ -174,12 +178,11 @@ import ProfileArea from './ProfileArea.astro';
 
 <style is:global>
   [role='tab'] {
-    position: relative;
     flex: none;
     min-block-size: 48px;
-    padding: 0.65rem 1rem;
-    border: 0;
-    border-radius: 8px;
+    padding: 0.65rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
     color: var(--color-text-muted);
     background: transparent;
     font: inherit;
@@ -188,14 +191,14 @@ import ProfileArea from './ProfileArea.astro';
     scroll-snap-align: start;
   }
 
-  [role='tab'][aria-selected='true'] {
-    color: var(--color-sakura);
+  [role='tab']:hover {
+    color: var(--color-text);
+    background: rgba(255, 255, 255, 0.04);
   }
 
-  [role='tab'][aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    inset: auto 0.75rem 0.2rem;
-    border-block-end: 3px solid var(--color-primary-light);
+  [role='tab'][aria-selected='true'] {
+    color: var(--color-sakura);
+    border-color: rgba(255, 183, 197, 0.5);
+    background: rgba(255, 183, 197, 0.09);
   }
 </style>

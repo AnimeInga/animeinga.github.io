@@ -80,14 +80,115 @@ test('shell do evento usa tabs acessíveis com teclado e painel inicial', () => 
   assert.match(component, /role="tabpanel"/);
 });
 
+function builtPageSources() {
+  const html = readFileSync(distUrl, 'utf8');
+  const chunks = [...html.matchAll(/"\.\/(_astro\/[^"]+\.js)"/g)].map((match) => match[1]);
+  return [
+    html,
+    ...[...new Set(chunks)].map((chunk) => readFileSync(new URL(`../dist/${chunk}`, import.meta.url), 'utf8')),
+  ].join('\n');
+}
+
+test('ao vivo, estandes, ranking e sorteio publicam hooks visuais no build', () => {
+  const sources = builtPageSources();
+  for (const hook of ['data-live-current-title', 'data-stand-card', 'data-ranking-podium', 'data-ticket-number']) {
+    assert.ok(sources.includes(hook), `hook ${hook} ausente no HTML gerado`);
+  }
+});
+
+test('passaporte e quests publicam hooks visuais da guilda no build', () => {
+  const html = readFileSync(distUrl, 'utf8');
+  for (const hook of ['data-passport-level-badge', 'data-quest-card', 'data-reward-card']) {
+    assert.ok(html.includes(hook), `hook ${hook} ausente no HTML gerado`);
+  }
+});
+
+test('passaporte preserva campos, período de quest, filtros e prefixo dinâmico', () => {
+  const html = readFileSync(distUrl, 'utf8');
+  const component = readFileSync(componentUrl, 'utf8');
+  for (const hook of [
+    'data-passport-code',
+    'data-passport-level',
+    'data-passport-xp',
+    'data-passport-name',
+    'data-passport-summary',
+    'data-quest-period',
+    'data-quest-completed-at',
+    'data-reward-title',
+    'data-reward-level',
+    'data-reward-status',
+    'data-progress-label',
+    'data-progress-text',
+    'data-filter-search',
+    'data-filter-status',
+    'data-filter-level',
+    'data-filter-stand',
+    'data-results-count',
+  ]) {
+    assert.ok(html.includes(hook), `hook ${hook} ausente no HTML gerado`);
+  }
+  assert.match(html, /<form[^>]*id="aventureiro-login"/);
+  assert.match(component, /applyParticipantPrefix/);
+  assert.match(component, /catalog\.hidden = !state\.authenticated/);
+});
+
+test('passaporte não exibe posição de ranking', () => {
+  const html = readFileSync(distUrl, 'utf8');
+  const passport = html.match(/<section[^>]*id="aventureiro-passaporte"[\s\S]*?<\/section>/);
+  assert.ok(passport, 'seção do passaporte não encontrada');
+  assert.doesNotMatch(passport[0], /ranking|posição|position/i);
+});
+
+test('programação, quizzes e perfil publicam hooks visuais da guilda no build', () => {
+  const html = readFileSync(distUrl, 'utf8');
+  for (const hook of ['data-talk-period', 'data-quiz-xp', 'data-profile-card']) {
+    assert.ok(html.includes(hook), `hook ${hook} ausente no HTML gerado`);
+  }
+  for (const hook of ['data-review-form', 'data-nps-form', 'data-question-form', 'data-profile-form', 'data-consent-form']) {
+    assert.ok(html.includes(hook), `hook legado ${hook} removido do HTML gerado`);
+  }
+});
+
+test('talks separam período, palestrante e papel com datas ausentes ocultas', () => {
+  const component = readFileSync(new URL('../src/components/evento/ContentArea.astro', import.meta.url), 'utf8');
+  assert.match(component, /data-talk-period/);
+  assert.match(component, /data-talk-speaker/);
+  assert.match(component, /data-talk-role/);
+  assert.match(component, /formatEventTimeRange/);
+  assert.match(component, /\[data-talk-period\]'\)![.\s\S]{0,200}hidden = !range/);
+  assert.doesNotMatch(component, /`\s*·\s*\$\{talk\.speakerName/);
+  assert.doesNotMatch(component, /`\s*·\s*\$\{talk\.speakerRole/);
+});
+
+test('quizzes destacam XP e estande como metadados separados do título', () => {
+  const component = readFileSync(new URL('../src/components/evento/QuizArea.astro', import.meta.url), 'utf8');
+  assert.match(component, /data-quiz-xp/);
+  assert.match(component, /data-quiz-stand/);
+  assert.match(component, /answerXp/);
+  assert.match(component, /correctXp/);
+  assert.match(component, /<fieldset>/);
+  assert.match(component, /<legend/);
+  assert.doesNotMatch(component, /correctOptionId|\.innerHTML\s*=/);
+});
+
+test('perfil e consentimento usam cards de perfil uniformes', () => {
+  const component = readFileSync(new URL('../src/components/evento/ProfileArea.astro', import.meta.url), 'utf8');
+  assert.match(component, /<form[^>]*data-profile-form[^>]*data-profile-card/);
+  assert.match(component, /<form[^>]*data-consent-form[^>]*data-profile-card/);
+  assert.match(component, /maxlength="500"/);
+  assert.match(component, /maxlength="200"/);
+});
+
 test('áreas públicas usam DOM seguro e TV limpa o timer', () => {
   const component = readFileSync(new URL('../src/components/evento/PublicAreas.astro', import.meta.url), 'utf8');
+  const raffle = readFileSync(new URL('../src/components/evento/ParticipantRaffle.astro', import.meta.url), 'utf8');
   assert.match(component, /createTvPoller/);
   assert.match(component, /document\.hidden/);
   assert.match(component, /pagehide/);
   assert.match(component, /raffle/);
   assert.match(component, /replaceChildren/);
-  assert.doesNotMatch(component, /\.innerHTML\s*=|correctOptionId/);
+  assert.match(raffle, /replaceChildren/);
+  assert.doesNotMatch(component + raffle, /\.innerHTML\s*=|correctOptionId/);
 });
 
 test('conteúdo tem avaliações e NPS acessíveis sem HTML injetado', () => {

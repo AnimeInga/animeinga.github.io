@@ -60,17 +60,24 @@ export interface QuestFilters {
   stand: string;
 }
 
-export function normalizeCredentials(publicCode: string, password: string): CredentialValidation {
-  const match = publicCode.trim().match(/^av-(\d{1,5})$/i);
+export function normalizeParticipantPrefix(participantPrefix: unknown = 'AV'): string {
+  if (typeof participantPrefix !== 'string') return 'AV';
+  const prefix = participantPrefix.trim().toUpperCase();
+  return /^[A-Z]{1,8}$/.test(prefix) ? prefix : 'AV';
+}
+
+export function normalizeCredentials(publicCode: string, password: string, participantPrefix = 'AV'): CredentialValidation {
+  const prefix = normalizeParticipantPrefix(participantPrefix);
+  const match = publicCode.trim().match(new RegExp(`^${prefix}-(\\d{1,5})$`, 'i'));
   if (!match) {
-    return {valid: false, field: 'publicCode', message: 'Informe o código no formato AV-00001.'};
+    return {valid: false, field: 'publicCode', message: `Informe o código no formato ${prefix}-00001.`};
   }
   if (!/^\d{8}$/.test(password)) {
     return {valid: false, field: 'password', message: 'A senha deve conter exatamente 8 números.'};
   }
   return {
     valid: true,
-    credentials: {publicCode: `AV-${match[1].padStart(5, '0')}`, password},
+    credentials: {publicCode: `${prefix}-${match[1].padStart(5, '0')}`, password},
   };
 }
 

@@ -14,7 +14,16 @@
 <template data-quiz-template>
   <article class="quiz-card">
     <h3 data-quiz-title></h3>
-    <p data-quiz-stand></p>
+    <p class="quiz-card__meta">
+      <span class="quiz-card__stand">
+        <span class="quiz-card__meta-label">Estande</span>
+        <span data-quiz-stand></span>
+      </span>
+      <span class="quiz-card__xp" data-quiz-xp>
+        <span class="quiz-card__xp-chip" data-quiz-answer-xp></span>
+        <span class="quiz-card__xp-chip" data-quiz-correct-xp></span>
+      </span>
+    </p>
     <div data-quiz-questions></div>
   </article>
 </template>
@@ -99,7 +108,9 @@
           const fragment = quizTemplate.content.cloneNode(true) as DocumentFragment;
           const card = fragment.querySelector<HTMLElement>('article')!;
           card.querySelector('[data-quiz-title]')!.textContent = quiz.title;
-          card.querySelector('[data-quiz-stand]')!.textContent = `${quiz.standName} · +${quiz.answerXp} XP por resposta · +${quiz.correctXp} XP por acerto`;
+          card.querySelector('[data-quiz-stand]')!.textContent = quiz.standName || 'Estande a definir';
+          card.querySelector('[data-quiz-answer-xp]')!.textContent = `+${quiz.answerXp} XP por resposta`;
+          card.querySelector('[data-quiz-correct-xp]')!.textContent = `+${quiz.correctXp} XP por acerto`;
           card.querySelector('[data-quiz-questions]')!.replaceChildren(
             ...quiz.questions.map((question: any) => createQuestionNode(question, quiz.unlocked)),
           );
@@ -150,8 +161,50 @@
     background: var(--color-surface);
   }
 
-  .quiz-card > p {
+  .quiz-card h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .quiz-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0.6rem 0 0;
+  }
+
+  .quiz-card__stand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    min-inline-size: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .quiz-card__meta-label {
     color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+
+  .quiz-card__xp {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .quiz-card__xp-chip {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid rgba(255, 183, 197, 0.5);
+    border-radius: 999px;
+    color: var(--color-sakura);
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
   .quiz-question {

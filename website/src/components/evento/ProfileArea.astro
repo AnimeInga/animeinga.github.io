@@ -7,7 +7,7 @@
   <p data-profile-notice role="status" hidden></p>
 
   <div class="profile-grid">
-    <form class="profile-form" data-profile-form hidden>
+    <form class="profile-form" data-profile-form data-profile-card hidden>
       <h3>Perfil público</h3>
       <p>Essas informações ajudam você a personalizar sua participação.</p>
       <label>
@@ -25,7 +25,7 @@
       <button class="btn btn--primary" type="submit">Salvar perfil</button>
     </form>
 
-    <form class="profile-form" data-consent-form hidden>
+    <form class="profile-form" data-consent-form data-profile-card hidden>
       <h3>Privacidade e contato</h3>
       <p>Você pode autorizar ou revogar o compartilhamento do seu e-mail com estandes visitados.</p>
       <label class="consent-check">
@@ -139,6 +139,12 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-surface);
+  }
+
+  .profile-form h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    text-wrap: balance;
   }
 
   .profile-form p {

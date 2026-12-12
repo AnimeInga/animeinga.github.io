@@ -116,11 +116,14 @@ import config from '../data/aventureiro.json';
 
   <section id="aventureiro-passaporte" class="passport" aria-labelledby="aventureiro-passport-title" hidden>
     <div class="passport__heading">
-      <div>
-        <h2 id="aventureiro-passport-title" tabindex="-1">
-          Passaporte de <span data-passport-name></span>
-        </h2>
-        <p>Acompanhe sua jornada e apresente este passaporte à equipe quando solicitado.</p>
+      <div class="passport__intro">
+        <span class="passport__badge" data-passport-level-badge aria-hidden="true" hidden></span>
+        <div>
+          <h2 id="aventureiro-passport-title" tabindex="-1">
+            Passaporte de <span data-passport-name></span>
+          </h2>
+          <p>Acompanhe sua jornada e apresente este passaporte à equipe quando solicitado.</p>
+        </div>
       </div>
       <div class="passport__actions">
         <button class="btn btn--ghost" type="button" data-refresh>Atualizar dados</button>
@@ -128,15 +131,22 @@ import config from '../data/aventureiro.json';
       </div>
     </div>
 
+    <div class="passport__journey">
+      <div class="passport__level">
+        <p class="passport__level-label">Nível atual</p>
+        <p class="passport__level-name" data-passport-level></p>
+        <p class="passport__xp"><span data-passport-xp></span> XP</p>
+      </div>
+      <div class="passport__progress">
+        <div class="passport__progress-head">
+          <label for="aventureiro-progress" data-progress-label>Progresso de nível</label>
+          <p id="aventureiro-progress-text" data-progress-text></p>
+        </div>
+        <progress id="aventureiro-progress" max="100" value="0" aria-describedby="aventureiro-progress-text"></progress>
+      </div>
+    </div>
+
     <dl class="passport__stats">
-      <div>
-        <dt>Nível atual</dt>
-        <dd data-passport-level></dd>
-      </div>
-      <div>
-        <dt>Experiência</dt>
-        <dd><span data-passport-xp></span> XP</dd>
-      </div>
       <div>
         <dt>Código</dt>
         <dd data-passport-code></dd>
@@ -145,13 +155,11 @@ import config from '../data/aventureiro.json';
         <dt>Quests</dt>
         <dd data-passport-summary></dd>
       </div>
+      <div>
+        <dt>Brindes elegíveis</dt>
+        <dd data-passport-rewards></dd>
+      </div>
     </dl>
-
-    <div class="passport__progress">
-      <label for="aventureiro-progress" data-progress-label>Progresso de nível</label>
-      <progress id="aventureiro-progress" max="100" value="0" aria-describedby="aventureiro-progress-text"></progress>
-      <p id="aventureiro-progress-text" data-progress-text></p>
-    </div>
 
     <section class="rewards" aria-labelledby="aventureiro-rewards-title">
       <h3 id="aventureiro-rewards-title">Brindes e recompensas</h3>
@@ -232,7 +240,7 @@ import config from '../data/aventureiro.json';
 
   <template data-quest-template>
     <li class="quest-list__item">
-      <article class="quest-card">
+      <article class="quest-card" data-quest-card>
         <header class="quest-card__header">
           <span class="quest-card__code" data-quest-code></span>
           <span class="quest-card__status" data-quest-status></span>
@@ -275,12 +283,12 @@ import config from '../data/aventureiro.json';
   </template>
 
   <template data-reward-template>
-    <li class="reward-item">
+    <li class="reward-item" data-reward-card>
       <div>
         <strong data-reward-title></strong>
         <p data-reward-level></p>
       </div>
-      <span data-reward-status></span>
+      <span class="reward-item__status" data-reward-status></span>
     </li>
   </template>
 </div>
@@ -294,6 +302,7 @@ import config from '../data/aventureiro.json';
     formatCapacity,
     formatQuestSummary,
     formatValidation,
+    normalizeParticipantPrefix,
     shouldShowQuestEmpty,
     type AdventurerQuest,
     type QuestFilters,
@@ -343,6 +352,21 @@ import config from '../data/aventureiro.json';
     const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
     let standsSignature = '';
     let filterTimer: ReturnType<typeof setTimeout>;
+    let participantPrefix = 'AV';
+
+    function applyParticipantPrefix(value: unknown) {
+      participantPrefix = normalizeParticipantPrefix(value);
+      const example = `${participantPrefix}-00001`;
+      const pattern = [...participantPrefix]
+        .map((letter) => `[${letter.toUpperCase()}${letter.toLowerCase()}]`)
+        .join('');
+      codeInput.placeholder = example;
+      codeInput.pattern = `${pattern}-[0-9]{5}`;
+      codeInput.maxLength = example.length;
+      codeInput.setCustomValidity('');
+      setText(root, '#aventureiro-code-hint', `Formato: ${example}.`);
+      setText(root, '#aventureiro-code-error', `Informe o código com ${participantPrefix}, hífen e cinco números.`);
+    }
 
     function currentFilters(): QuestFilters {
       return {
@@ -384,6 +408,7 @@ import config from '../data/aventureiro.json';
             : 'Disponível';
       item.dataset.questId = String(quest.id);
       item.classList.toggle('is-completed', quest.completed);
+      item.classList.toggle('is-unavailable', !quest.available);
       setText(item, '[data-quest-code]', quest.code);
       setText(item, '[data-quest-status]', statusText);
       setText(item, '[data-quest-title]', quest.title);
@@ -423,6 +448,9 @@ import config from '../data/aventureiro.json';
         if (reward.alreadyRedeemed) rewardStatus = 'Já retirado com a equipe';
         else if (reward.eligible && reward.remainingToday === 0) rewardStatus = 'Esgotado hoje';
         else if (reward.eligible) rewardStatus = 'Elegível — retire presencialmente';
+        item.classList.toggle('is-redeemed', reward.alreadyRedeemed);
+        item.classList.toggle('is-eligible', !reward.alreadyRedeemed && reward.eligible && reward.remainingToday !== 0);
+        item.classList.toggle('is-unavailable', !reward.alreadyRedeemed && (!reward.eligible || reward.remainingToday === 0));
         setText(item, '[data-reward-title]', reward.title);
         setText(
           item,
@@ -444,11 +472,20 @@ import config from '../data/aventureiro.json';
 
       const data = state.passport;
       const completed = state.quests.filter((quest) => quest.completed).length;
+      const levelInitial = data.levelName.trim().charAt(0).toUpperCase();
+      const levelBadge = get<HTMLElement>('[data-passport-level-badge]');
+      levelBadge.textContent = levelInitial;
+      levelBadge.hidden = !levelInitial;
       setText(root, '[data-passport-name]', data.name);
       setText(root, '[data-passport-level]', data.levelName);
       setText(root, '[data-passport-xp]', String(data.totalXp));
       setText(root, '[data-passport-code]', data.publicCode || 'Não informado');
       setText(root, '[data-passport-summary]', formatQuestSummary(state.quests.length, completed));
+      setText(
+        root,
+        '[data-passport-rewards]',
+        `${data.rewards.filter((reward) => reward.eligible && !reward.alreadyRedeemed).length} de ${data.rewards.length}`,
+      );
       progress.value = data.progressPercent;
       setText(root, '[data-progress-label]', data.nextLevelName ? `Progresso para ${data.nextLevelName}` : 'Nível máximo alcançado');
       setText(
@@ -535,7 +572,16 @@ import config from '../data/aventureiro.json';
       }));
     }
 
-    const controller = createAdventureController({api, storage: window.sessionStorage, onStateChange: render});
+    const controller = createAdventureController({
+      api,
+      storage: window.sessionStorage,
+      getParticipantPrefix: () => participantPrefix,
+      onStateChange: render,
+    });
+    root.closest('[data-event-app]')?.addEventListener('animeinga:config', (event) => {
+      const detail = (event as CustomEvent<{participantPrefix: string}>).detail;
+      applyParticipantPrefix(detail.participantPrefix);
+    });
     document.addEventListener('animeinga:expire', () => controller.expireSession());
     document.addEventListener('animeinga:progress', () => void controller.refresh());
     document.addEventListener('animeinga:consent', (event) => {
@@ -662,11 +708,15 @@ import config from '../data/aventureiro.json';
   }
 
   .login-panel > p,
-  .passport__heading p,
+  .passport__intro p,
   .quest-catalog__heading p,
   .rewards > p {
     color: var(--color-text-muted);
     margin-block: 0.6rem 1.6rem;
+  }
+
+  .passport__intro p {
+    margin-block: 0.35rem 0;
   }
 
   .field {
@@ -848,13 +898,75 @@ import config from '../data/aventureiro.json';
     font-size: 0.88rem;
   }
 
+  .passport__intro {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    min-inline-size: 0;
+  }
+
+  .passport__badge {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 64px;
+    block-size: 64px;
+    border: 4px solid var(--color-sakura);
+    border-radius: 18px;
+    color: var(--color-sakura);
+    background: rgba(255, 183, 197, 0.07);
+    font-size: 1.55rem;
+    font-weight: 900;
+    transform: rotate(-3deg);
+  }
+
+  .passport__journey {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: end;
+    padding-block: 1.6rem;
+    border-block: 1px solid var(--color-border);
+  }
+
+  .passport__level {
+    min-inline-size: 0;
+  }
+
+  .passport__level-label {
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    margin: 0;
+  }
+
+  .passport__level-name {
+    font-size: clamp(1.35rem, 3vw, 1.7rem);
+    font-weight: 800;
+    margin: 0.15rem 0 0;
+    text-wrap: balance;
+  }
+
+  .passport__xp {
+    margin: 0.45rem 0 0;
+    font-size: clamp(2.1rem, 6vw, 2.9rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
   .passport__stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    margin: 0;
-    padding-block: 1.5rem;
-    border-block: 1px solid var(--color-border);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 0.8rem;
+    margin: 1.5rem 0 0;
+  }
+
+  .passport__stats > div {
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
   }
 
   .passport__stats dt,
@@ -871,13 +983,27 @@ import config from '../data/aventureiro.json';
   }
 
   .passport__progress {
-    margin-block-start: 1.5rem;
+    min-inline-size: 0;
   }
 
-  .passport__progress label {
-    display: block;
-    font-weight: 700;
+  .passport__progress-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
     margin-block-end: 0.6rem;
+  }
+
+  .passport__progress-head label {
+    font-weight: 700;
+  }
+
+  .passport__progress-head p {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin: 0;
+    text-align: end;
   }
 
   .passport__progress progress {
@@ -903,12 +1029,6 @@ import config from '../data/aventureiro.json';
     background: var(--color-primary-light);
   }
 
-  .passport__progress p {
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    margin-block: 0.55rem 0;
-  }
-
   .rewards {
     margin-block-start: 2rem;
   }
@@ -918,6 +1038,9 @@ import config from '../data/aventureiro.json';
   }
 
   .rewards__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 0.8rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -925,24 +1048,51 @@ import config from '../data/aventureiro.json';
 
   .reward-item {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding-block: 1rem;
-    border-block-start: 1px solid var(--color-border);
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .reward-item strong {
+    overflow-wrap: anywhere;
   }
 
   .reward-item p {
     color: var(--color-text-muted);
-    margin: 0.25rem 0 0;
+    margin: 0.3rem 0 0;
     font-size: 0.88rem;
   }
 
-  .reward-item > span {
-    color: var(--color-sakura);
-    font-size: 0.85rem;
+  .reward-item__status {
+    align-self: flex-start;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
     font-weight: 700;
-    text-align: end;
+  }
+
+  .reward-item.is-eligible {
+    border-color: rgba(255, 183, 197, 0.5);
+  }
+
+  .reward-item.is-eligible .reward-item__status {
+    color: #050505;
+    background: var(--color-sakura);
+    border-color: var(--color-sakura);
+  }
+
+  .reward-item.is-redeemed .reward-item__status {
+    color: var(--color-sakura);
+    border-color: rgba(255, 183, 197, 0.55);
+  }
+
+  .reward-item.is-unavailable {
+    border-style: dashed;
   }
 
   .quest-catalog {
@@ -1073,6 +1223,14 @@ import config from '../data/aventureiro.json';
     border-color: var(--color-sakura);
   }
 
+  .is-unavailable .quest-card {
+    border-style: dashed;
+  }
+
+  .is-unavailable .quest-card__status {
+    color: var(--color-text-muted);
+  }
+
   .quest-card h3 {
     font-size: 1.15rem;
     text-wrap: balance;
@@ -1122,10 +1280,6 @@ import config from '../data/aventureiro.json';
     .quest-filters__controls {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
-    .passport__stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   @media (max-width: 720px) {
@@ -1136,6 +1290,15 @@ import config from '../data/aventureiro.json';
 
     .adventure-intro-grid {
       gap: 2.5rem;
+    }
+
+    .passport__journey {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .passport__progress-head p {
+      text-align: start;
     }
 
     .passport__heading,

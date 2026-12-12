@@ -6,9 +6,9 @@
     <button class="btn btn--ghost" type="button" data-participant-raffle-retry>Tentar novamente</button>
   </div>
   <div data-participant-raffle-body hidden>
-    <ul class="public-cards" data-my-tickets></ul>
+    <ul class="ticket-list" data-my-tickets></ul>
     <h3>Seus prêmios</h3>
-    <ul class="public-list" data-my-wins></ul>
+    <ul class="win-list" data-my-wins></ul>
   </div>
 </div>
 
@@ -18,6 +18,7 @@
   import {createProfileController, type ProfileState} from '../../lib/evento-perfil.ts';
   import {featuresFromConfig, type EventFeatures} from '../../lib/evento-features.ts';
   import {loadAccessToken} from '../../lib/aventureiro-session.ts';
+  import {ticketSourceLabel} from '../../lib/evento-format.ts';
   import type {EventArea} from '../../lib/evento-controller.ts';
 
   const root = document.querySelector<HTMLElement>('[data-participant-raffle]');
@@ -27,12 +28,36 @@
     let currentFeatures = featuresFromConfig(null);
     let authenticated = false;
 
-    function renderItems(selector: string, items: any[], empty: string, mapItem: (item: any) => string) {
-      root.querySelector(selector)!.replaceChildren(...(items.length ? items : [null]).map((item) => {
-        const li = document.createElement('li');
-        li.textContent = item ? mapItem(item) : empty;
-        return li;
-      }));
+    function node<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = ''): HTMLElementTagNameMap[K] {
+      const element = document.createElement(tag);
+      element.className = className;
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function emptyItem(text: string): HTMLLIElement {
+      return node('li', 'public-empty', text);
+    }
+
+    function ticketItem(ticket: any): HTMLLIElement {
+      const item = node('li', 'ticket');
+      const number = node('span', 'ticket__number', String(ticket?.number ?? ''));
+      number.setAttribute('data-ticket-number', String(ticket?.number ?? ''));
+      item.replaceChildren(
+        node('span', 'ticket__label', 'Ticket'),
+        number,
+        node('span', 'ticket__source', ticketSourceLabel(ticket?.source ?? '')),
+      );
+      return item;
+    }
+
+    function winItem(win: any): HTMLLIElement {
+      const item = node('li', 'win-item');
+      item.replaceChildren(
+        node('span', 'win-item__prize', win?.prizeTitle ?? ''),
+        node('span', 'win-item__ticket', `ticket ${win?.ticketNumber ?? ''}`),
+      );
+      return item;
     }
 
     function render(state: ProfileState) {
@@ -42,8 +67,12 @@
       root.querySelector('[data-participant-raffle-error-message]')!.textContent = state.notice?.message ?? '';
       root.querySelector('[data-participant-raffle-body]')!.hidden = state.raffleStatus !== 'ready';
       if (!state.raffle) return;
-      renderItems('[data-my-tickets]', state.raffle.myTickets, 'Você ainda não possui tickets.', (ticket) => `Ticket ${ticket.number} · ${ticket.source}`);
-      renderItems('[data-my-wins]', state.raffle.myWins, 'Você ainda não possui prêmios.', (win) => `${win.prizeTitle} · ticket ${win.ticketNumber}`);
+      root.querySelector('[data-my-tickets]')!.replaceChildren(
+        ...(state.raffle.myTickets.length ? state.raffle.myTickets.map(ticketItem) : [emptyItem('Você ainda não possui tickets.')]),
+      );
+      root.querySelector('[data-my-wins]')!.replaceChildren(
+        ...(state.raffle.myWins.length ? state.raffle.myWins.map(winItem) : [emptyItem('Você ainda não possui prêmios.')]),
+      );
     }
 
     const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
@@ -70,3 +99,111 @@
     });
   }
 </script>
+
+<style>
+  .participant-raffle h3 {
+    margin-block: 1.5rem 0.75rem;
+  }
+
+  .participant-raffle h3:first-child {
+    margin-block-start: 0;
+  }
+
+  .ticket-list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  .ticket-list :global(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 0.9rem;
+    align-items: center;
+    min-inline-size: 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  .ticket-list :global(li.public-empty) {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+
+  .ticket-list :global(.ticket__label) {
+    grid-column: 1;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ticket-list :global(.ticket__number) {
+    grid-column: 1;
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-list :global(.ticket__source) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 0.45rem 0.9rem;
+    border: 1.5px dashed rgba(255, 183, 197, 0.55);
+    border-radius: 999px;
+    color: var(--color-sakura);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .win-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .win-list :global(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.9rem;
+    align-items: center;
+    min-inline-size: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  .win-list :global(li.public-empty) {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+
+  .win-list :global(.win-item__prize) {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .win-list :global(.win-item__ticket) {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

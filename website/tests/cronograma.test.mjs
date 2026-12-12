@@ -41,6 +41,7 @@ test('aviso cobre mudanças de horários e atrações, atualizações ao vivo e 
 
   const html = read(distUrl);
   assert.match(html, /<p class="schedule-notice"[^>]*>[\s\S]*horários e as atrações estão sujeitos a mudanças/);
+  assert.match(html, /evento\. <a[^>]*href="https:\/\/instagram\.com\/animeinga"/);
   assert.match(html, /<a[^>]*href="https:\/\/instagram\.com\/animeinga"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*>[\s\S]*?@animeinga/);
 });
 

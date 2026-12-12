@@ -20,6 +20,7 @@ export interface AdventureState {
 interface AdventureControllerConfig {
   api: AdventureApi;
   storage: SessionStorageLike;
+  getParticipantPrefix?: () => string;
   onStateChange: (state: AdventureState) => void;
 }
 
@@ -40,7 +41,7 @@ function errorNotice(error: unknown, privateRequest: boolean): AdventureNotice {
   return {type: 'error', code: 'unknown_error', message: 'Ocorreu um erro inesperado. Tente novamente.'};
 }
 
-export function createAdventureController({api, storage, onStateChange}: AdventureControllerConfig) {
+export function createAdventureController({api, storage, getParticipantPrefix = () => 'AV', onStateChange}: AdventureControllerConfig) {
   let state: AdventureState = {
     status: 'idle',
     authenticated: false,
@@ -103,7 +104,7 @@ export function createAdventureController({api, storage, onStateChange}: Adventu
 
   async function login(publicCode: string, password: string) {
     if (state.pendingAction) return;
-    const validation = normalizeCredentials(publicCode, password);
+    const validation = normalizeCredentials(publicCode, password, getParticipantPrefix());
     if (!validation.valid) {
       update({notice: {type: 'error', code: 'invalid_input', message: validation.message}});
       return validation;

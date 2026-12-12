@@ -13,6 +13,6 @@
     "test": "npm run build && node --test"
   },
   "dependencies": {
-    "astro": "^5.13.2"
+    "astro": "^7.5.1"
   }
 }

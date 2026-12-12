@@ -11,19 +11,40 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
     </div>
     <div data-public-content hidden>
       <div class="live-summary">
-        <strong data-live-mode></strong>
+        <p class="live-summary__status">
+          <span class="live-summary__dot" data-live-dot aria-hidden="true"></span>
+          <strong data-live-mode></strong>
+        </p>
         <p data-live-message></p>
       </div>
-      <dl class="live-now">
-        <div><dt>Agora</dt><dd data-live-current></dd></div>
-        <div><dt>A seguir</dt><dd data-live-next></dd></div>
-      </dl>
+
+      <div class="live-now">
+        <article class="live-card live-card--current">
+          <h3>Agora</h3>
+          <div class="live-card__body" data-live-current>
+            <p class="live-card__title" data-live-current-title></p>
+            <p class="live-card__speaker" data-live-current-speaker hidden></p>
+            <p class="live-card__period" data-live-current-period hidden></p>
+            <p class="live-card__empty" data-live-current-empty>Nenhuma atividade em andamento.</p>
+          </div>
+        </article>
+        <article class="live-card">
+          <h3>A seguir</h3>
+          <div class="live-card__body" data-live-next>
+            <p class="live-card__title" data-live-next-title></p>
+            <p class="live-card__speaker" data-live-next-speaker hidden></p>
+            <p class="live-card__period" data-live-next-period hidden></p>
+            <p class="live-card__empty" data-live-next-empty>Nenhuma próxima atração informada.</p>
+          </div>
+        </article>
+      </div>
+
       <h3>Agenda</h3>
-      <ol class="public-list" data-tv-schedule></ol>
+      <ol class="schedule-list" data-tv-schedule></ol>
       <h3>Ranking ao vivo</h3>
-      <ol class="public-list" data-tv-ranking></ol>
+      <ol class="tv-rank-list" data-tv-ranking></ol>
       <h3>Sorteio ao vivo</h3>
-      <p data-tv-raffle></p>
+      <p class="live-raffle" data-tv-raffle></p>
     </div>
   </section>
 
@@ -34,7 +55,7 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
       <button class="btn btn--ghost" type="button" data-public-retry>Tentar novamente</button>
     </div>
     <div data-public-content hidden>
-      <ul class="public-cards" data-stands-list></ul>
+      <ul class="stand-grid" data-stands-list></ul>
     </div>
   </section>
 
@@ -45,7 +66,8 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
       <button class="btn btn--ghost" type="button" data-public-retry>Tentar novamente</button>
     </div>
     <div data-public-content hidden>
-      <ol class="public-list" data-ranking-list></ol>
+      <ol class="podium" data-ranking-podium></ol>
+      <ol class="ranking-list" data-ranking-list></ol>
     </div>
   </section>
 
@@ -57,9 +79,9 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
     </div>
     <div data-public-content hidden>
       <h3>Prêmios</h3>
-      <ul class="public-cards" data-raffle-prizes></ul>
+      <ul class="prize-grid" data-raffle-prizes></ul>
       <h3>Resultados</h3>
-      <ul class="public-list" data-raffle-winners></ul>
+      <ul class="winner-list" data-raffle-winners></ul>
       <ParticipantRaffle />
     </div>
   </section>
@@ -70,6 +92,8 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
   import {createAdventureApi} from '../../lib/aventureiro-api.ts';
   import {createPublicController, publicStateKey, type PublicResource, type PublicState} from '../../lib/evento-publico.ts';
   import {createTvPoller} from '../../lib/evento-tv-poller.ts';
+  import {formatEventTimeRange} from '../../lib/evento-format.ts';
+  import {splitRanking, standInitials} from '../../lib/evento-visual.ts';
   import type {EventArea, EventState} from '../../lib/evento-controller.ts';
 
   const root = document.querySelector<HTMLElement>('[data-public-areas]');
@@ -80,25 +104,106 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
     let currentArea: EventArea | null = null;
     let currentFeatures: EventState['features'] | null = null;
 
+    function node<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = ''): HTMLElementTagNameMap[K] {
+      const element = document.createElement(tag);
+      element.className = className;
+      if (text) element.textContent = text;
+      return element;
+    }
+
     function emptyItem(text: string): HTMLLIElement {
-      const item = document.createElement('li');
-      item.className = 'public-empty';
-      item.textContent = text;
+      return node('li', 'public-empty', text);
+    }
+
+    function standCard(stand: any): HTMLLIElement {
+      const card = node('li', 'stand-card');
+      card.setAttribute('data-stand-card', '');
+      const monogram = node('span', 'stand-card__monogram', standInitials(stand?.name ?? ''));
+      monogram.setAttribute('aria-hidden', 'true');
+      card.replaceChildren(
+        monogram,
+        node('span', 'stand-card__name', stand?.name ?? ''),
+        node('span', 'stand-card__code', stand?.code ?? ''),
+      );
+      return card;
+    }
+
+    function metricEntry(entry: any, base: string, withQuests: boolean): HTMLLIElement {
+      const item = node('li', base);
+      item.replaceChildren(
+        node('span', `${base}__position`, `${entry.position}º`),
+        node('span', `${base}__name`, entry.nickname ?? ''),
+        node('span', `${base}__level`, entry.level ?? ''),
+        node('span', `${base}__xp`, `${entry.totalXp ?? 0} XP`),
+        ...(withQuests ? [node('span', `${base}__quests`, `${entry.completedQuests ?? 0} quest(s)`)] : []),
+      );
       return item;
     }
 
-    function renderList(list: Element, items: any[], text: string, mapItem: (item: any) => string) {
-      list.replaceChildren(...(items.length ? items : [null]).map((item) => {
-        const li = document.createElement('li');
-        li.textContent = item ? mapItem(item) : text;
-        if (!item) li.className = 'public-empty';
-        return li;
-      }));
+    function podiumSlot(entry: any): HTMLLIElement {
+      const slot = metricEntry(entry, 'podium-slot', true);
+      slot.classList.add(`podium-slot--${entry.position}`);
+      return slot;
     }
 
-    function talkLabel(talk: any): string {
-      const start = talk?.startsAt ? new Intl.DateTimeFormat('pt-BR', {hour: '2-digit', minute: '2-digit'}).format(new Date(talk.startsAt)) : '';
-      return `${talk?.title ?? ''}${talk?.speakerName ? ` · ${talk.speakerName}` : ''}${start ? ` · ${start}` : ''}`;
+    function scheduleSlot(talk: any): HTMLLIElement {
+      const item = node('li', 'schedule-slot');
+      const range = formatEventTimeRange(talk?.startsAt, talk?.endsAt);
+      let timeLabel: HTMLElement;
+      if (range && talk?.startsAt && !Number.isNaN(Date.parse(talk.startsAt))) {
+        timeLabel = node('time', 'schedule-slot__time', range);
+        timeLabel.setAttribute('datetime', talk.startsAt);
+      } else {
+        timeLabel = node('span', 'schedule-slot__time', range || 'Horário a definir');
+      }
+      const body = node('div', 'schedule-slot__body');
+      body.replaceChildren(node('p', 'schedule-slot__title', talk?.title ?? 'Atividade sem título'));
+      if (talk?.speakerName) body.append(node('p', 'schedule-slot__speaker', talk.speakerName));
+      item.replaceChildren(timeLabel, body);
+      return item;
+    }
+
+    function prizeCard(prize: any): HTMLLIElement {
+      const card = node('li', 'prize-card');
+      card.replaceChildren(node('span', 'prize-card__title', prize?.title ?? ''));
+      if (prize?.description) card.append(node('span', 'prize-card__description', prize.description));
+      return card;
+    }
+
+    function winnerRow(winner: any): HTMLLIElement {
+      const row = node('li', 'winner-row');
+      row.replaceChildren(
+        node('span', 'winner-row__name', winner?.nickname ?? ''),
+        node('span', 'winner-row__ticket', `ticket ${winner?.ticketNumber ?? ''}`),
+      );
+      return row;
+    }
+
+    function renderLiveTalk(scope: 'current' | 'next', talk: any, emptyText: string) {
+      const body = root.querySelector<HTMLElement>(`[data-live-${scope}]`)!;
+      const title = body.querySelector<HTMLElement>(`[data-live-${scope}-title]`)!;
+      const speaker = body.querySelector<HTMLElement>(`[data-live-${scope}-speaker]`)!;
+      const period = body.querySelector<HTMLElement>(`[data-live-${scope}-period]`)!;
+      const empty = body.querySelector<HTMLElement>(`[data-live-${scope}-empty]`)!;
+      const hasTalk = Boolean(talk?.title);
+      title.hidden = !hasTalk;
+      speaker.hidden = true;
+      period.hidden = true;
+      empty.hidden = hasTalk;
+      if (!hasTalk) {
+        empty.textContent = emptyText;
+        return;
+      }
+      title.textContent = talk.title;
+      if (talk.speakerName) {
+        speaker.hidden = false;
+        speaker.textContent = talk.speakerName;
+      }
+      const range = formatEventTimeRange(talk.startsAt, talk.endsAt);
+      if (range) {
+        period.hidden = false;
+        period.textContent = range;
+      }
     }
 
     function renderTv(data: any) {
@@ -110,15 +215,15 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
         ENDED: 'Programação encerrada',
       };
       root.querySelector('[data-live-mode]')!.textContent = modes[data.live.mode] ?? 'TV do evento';
+      root.querySelector('[data-live-dot]')!.classList.toggle('live-summary__dot--on', data.live.mode === 'LIVE');
       root.querySelector('[data-live-message]')!.textContent = data.live.message || 'Acompanhe a programação e os avisos da organização.';
-      root.querySelector('[data-live-current]')!.textContent = data.live.currentTalk ? talkLabel(data.live.currentTalk) : 'Nenhuma atividade em andamento.';
-      root.querySelector('[data-live-next]')!.textContent = data.live.nextTalk ? talkLabel(data.live.nextTalk) : 'Nenhuma próxima atração informada.';
-      renderList(root.querySelector('[data-tv-schedule]')!, data.schedule, 'Nenhuma palestra publicada.', talkLabel);
-      renderList(
-        root.querySelector('[data-tv-ranking]')!,
-        data.leaderboard,
-        'O ranking ainda está vazio.',
-        (entry) => `${entry.position}º ${entry.nickname} · ${entry.totalXp} XP · ${entry.level}`,
+      renderLiveTalk('current', data.live.currentTalk, 'Nenhuma atividade em andamento.');
+      renderLiveTalk('next', data.live.nextTalk, 'Nenhuma próxima atração informada.');
+      root.querySelector('[data-tv-schedule]')!.replaceChildren(
+        ...(data.schedule.length ? data.schedule.map(scheduleSlot) : [emptyItem('Nenhuma palestra publicada.')]),
+      );
+      root.querySelector('[data-tv-ranking]')!.replaceChildren(
+        ...(data.leaderboard.length ? data.leaderboard.map((entry: any) => metricEntry(entry, 'tv-rank', false)) : [emptyItem('O ranking ainda está vazio.')]),
       );
       root.querySelector('[data-tv-raffle]')!.textContent = data.raffle === null
         ? 'O sorteio não está disponível neste momento.'
@@ -147,15 +252,23 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
         if (status === 'idle' || data === null) continue;
 
         if (resource === 'stands') {
-          renderList(section.querySelector('[data-stands-list]')!, data, 'Nenhum estande ativo no momento.', (stand) => `${stand.name} · ${stand.code}`);
+          section.querySelector('[data-stands-list]')!.replaceChildren(
+            ...(data.length ? data.map(standCard) : [emptyItem('Nenhum estande ativo no momento.')]),
+          );
         } else if (resource === 'ranking') {
-          renderList(section.querySelector('[data-ranking-list]')!, data, 'O ranking ainda está vazio.', (entry) =>
-            `${entry.position}º ${entry.nickname} · ${entry.totalXp} XP · ${entry.level} · ${entry.completedQuests} quest(s)`);
+          const {podium, remaining} = splitRanking(data);
+          section.querySelector('[data-ranking-podium]')!.replaceChildren(...podium.map(podiumSlot));
+          section.querySelector('[data-ranking-list]')!.replaceChildren(
+            ...remaining.map((entry) => metricEntry(entry, 'ranking-row', true)),
+            ...(data.length === 0 ? [emptyItem('O ranking ainda está vazio.')] : []),
+          );
         } else if (resource === 'raffle') {
-          renderList(section.querySelector('[data-raffle-prizes]')!, data.prizes, 'Nenhum prêmio publicado.', (prize) =>
-            `${prize.title}${prize.description ? ` · ${prize.description}` : ''}`);
-          renderList(section.querySelector('[data-raffle-winners]')!, data.winners, 'Nenhum resultado publicado.', (winner) =>
-            `${winner.nickname} · ticket ${winner.ticketNumber}`);
+          section.querySelector('[data-raffle-prizes]')!.replaceChildren(
+            ...(data.prizes.length ? data.prizes.map(prizeCard) : [emptyItem('Nenhum prêmio publicado.')]),
+          );
+          section.querySelector('[data-raffle-winners]')!.replaceChildren(
+            ...(data.winners.length ? data.winners.map(winnerRow) : [emptyItem('Nenhum resultado publicado.')]),
+          );
         } else {
           renderTv(data);
         }
@@ -208,32 +321,6 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
     color: var(--color-text-muted);
   }
 
-  .public-list,
-  .public-cards {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0 0 1.5rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .public-list li,
-  .public-cards li {
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: var(--color-surface);
-    overflow-wrap: anywhere;
-  }
-
-  .public-cards {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  }
-
-  .public-empty {
-    color: var(--color-text-muted);
-  }
-
   .live-summary {
     padding: 1.25rem;
     border: 1px solid rgba(229, 9, 20, 0.4);
@@ -241,12 +328,32 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
     background: var(--color-surface);
   }
 
-  .live-summary strong {
+  .live-summary__status {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .live-summary__dot {
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-primary-light);
+  }
+
+  .live-summary__dot--on {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .live-summary__status strong {
     color: var(--color-sakura);
     font-size: 1.25rem;
   }
 
-  .live-summary p {
+  .live-summary [data-live-message] {
     color: var(--color-text-muted);
     margin-block: 0.5rem 0;
   }
@@ -258,27 +365,343 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
     margin-block: 1.5rem;
   }
 
-  .live-now div {
+  .live-card {
     min-inline-size: 0;
     padding: 1rem;
     border: 1px solid var(--color-border);
     border-radius: 12px;
+    background: var(--color-surface);
   }
 
-  .live-now dt {
+  .live-card--current {
+    border-color: rgba(229, 9, 20, 0.45);
+  }
+
+  .live-card h3 {
+    margin: 0 0 0.6rem;
+    font-size: 0.95rem;
     color: var(--color-text-muted);
-    font-size: 0.8rem;
   }
 
-  .live-now dd {
-    margin: 0.35rem 0 0;
+  .live-card__title {
+    margin: 0;
+    font-size: 1.1rem;
     font-weight: 700;
     overflow-wrap: anywhere;
+  }
+
+  .live-card__speaker,
+  .live-card__period {
+    margin: 0.35rem 0 0;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .live-card__period {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .live-card__empty {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .schedule-list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+  }
+
+  .schedule-list :global(li) {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr);
+    gap: 0.25rem 1.25rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .schedule-list :global(li.public-empty) {
+    display: block;
+    border-bottom: 0;
+    color: var(--color-text-muted);
+  }
+
+  .schedule-list :global(.schedule-slot__time) {
+    color: var(--color-sakura);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .schedule-list :global(.schedule-slot__body) {
+    min-inline-size: 0;
+  }
+
+  .schedule-list :global(.schedule-slot__title) {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .schedule-list :global(.schedule-slot__speaker) {
+    margin: 0.25rem 0 0;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .podium {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  .podium :global(li) {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    justify-items: center;
+    min-inline-size: 0;
+    padding: 1rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    text-align: center;
+  }
+
+  .podium :global(.podium-slot--1) {
+    border-color: rgba(255, 183, 197, 0.55);
+  }
+
+  .podium :global(.podium-slot__position) {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--color-sakura);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .podium :global(.podium-slot--1 .podium-slot__position) {
+    font-size: 2rem;
+  }
+
+  .podium :global(.podium-slot__name) {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .podium :global(.podium-slot__level),
+  .podium :global(.podium-slot__quests) {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  .podium :global(.podium-slot__xp) {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ranking-list,
+  .tv-rank-list,
+  .winner-list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ranking-list :global(li),
+  .tv-rank-list :global(li),
+  .winner-list :global(li) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.3rem 0.9rem;
+    align-items: center;
+    min-inline-size: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  .winner-list :global(li) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ranking-list :global(li.public-empty),
+  .tv-rank-list :global(li.public-empty),
+  .winner-list :global(li.public-empty) {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+
+  .ranking-list :global(.ranking-row__position),
+  .tv-rank-list :global(.tv-rank__position) {
+    grid-row: 1 / span 2;
+    min-inline-size: 2.6ch;
+    font-weight: 800;
+    color: var(--color-sakura);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ranking-list :global(.ranking-row__name),
+  .tv-rank-list :global(.tv-rank__name) {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .ranking-list :global(.ranking-row__level),
+  .tv-rank-list :global(.tv-rank__level) {
+    color: var(--color-text-muted);
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .ranking-list :global(.ranking-row__xp),
+  .tv-rank-list :global(.tv-rank__xp) {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ranking-list :global(.ranking-row__quests) {
+    color: var(--color-text-faint);
+    font-size: 0.85rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .winner-list :global(.winner-row__name) {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .winner-list :global(.winner-row__ticket) {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stand-grid,
+  .prize-grid {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  .stand-grid :global(li),
+  .prize-grid :global(li) {
+    min-inline-size: 0;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  .stand-grid :global(li.public-empty),
+  .prize-grid :global(li.public-empty) {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+
+  .stand-grid :global(li) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'monogram name'
+      'monogram code';
+    column-gap: 0.8rem;
+    row-gap: 0.2rem;
+    align-items: center;
+  }
+
+  .stand-grid :global(.stand-card__monogram) {
+    grid-area: monogram;
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 1px solid rgba(255, 183, 197, 0.5);
+    border-radius: 10px;
+    background: rgba(255, 183, 197, 0.07);
+    color: var(--color-sakura);
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+
+  .stand-grid :global(.stand-card__name) {
+    grid-area: name;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .stand-grid :global(.stand-card__code) {
+    grid-area: code;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
+  }
+
+  .prize-grid :global(li) {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+
+  .prize-grid :global(.prize-card__title) {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .prize-grid :global(.prize-card__description) {
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .live-raffle {
+    color: var(--color-text-muted);
+  }
+
+  [data-public-content] > h3 {
+    margin-block: 0 0.75rem;
+  }
+
+  [data-public-area='raffle'] [data-public-content] > h3:first-child {
+    margin-block-start: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stand-grid :global(li),
+    .prize-grid :global(li) {
+      transition: border-color 160ms ease;
+    }
+  }
+
+  .stand-grid :global(li):hover,
+  .prize-grid :global(li):hover {
+    border-color: rgba(255, 183, 197, 0.45);
   }
 
   @media (max-width: 560px) {
     .live-now {
       grid-template-columns: 1fr;
+    }
+
+    .schedule-list :global(li) {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
     }
   }
 </style>

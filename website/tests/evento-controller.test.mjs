@@ -12,9 +12,9 @@ function harness(responses = []) {
   const api = {
     getConfig: async () => {
       calls.push('/config');
-      const features = responses.length ? responses.shift() : allEnabled();
-      if (features instanceof Error) throw features;
-      return {features};
+      const response = responses.length ? responses.shift() : allEnabled();
+      if (response instanceof Error) throw response;
+      return response.features ? response : {features: response};
     },
   };
   const controller = createEventController({api, storage, onStateChange: (state) => states.push(state)});
@@ -29,6 +29,19 @@ test('inicialização consulta somente config e oferece áreas públicas e login
   assert.deepEqual(controller.getState().areas, ['live', 'stands', 'ranking', 'raffle', 'login']);
   assert.equal(controller.getState().activeArea, 'live');
   assert.equal(controller.getState().authenticated, false);
+});
+
+test('configuração guarda o prefixo de participante normalizado', async () => {
+  const {controller, calls} = harness([{features: allEnabled(), participantPrefix: 'xy'}]);
+  await controller.restore();
+  assert.equal(controller.getState().participantPrefix, 'XY');
+  assert.deepEqual(calls, ['/config']);
+});
+
+test('configuração sem prefixo válido mantém AV', async () => {
+  const {controller} = harness([{features: allEnabled(), participantPrefix: 'X-1'}]);
+  await controller.restore();
+  assert.equal(controller.getState().participantPrefix, 'AV');
 });
 
 test('adulto autenticado recebe áreas privadas; menor não recebe perfil', async () => {

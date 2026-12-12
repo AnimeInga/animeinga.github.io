@@ -2,12 +2,14 @@ import type {AdventureApi} from './aventureiro-api.ts';
 import type {AdventureNotice} from './aventureiro-controller.ts';
 import {canUseAdultArea, featuresFromConfig, type EventFeature, type EventFeatures} from './evento-features.ts';
 import {loadAccessToken, type SessionStorageLike} from './aventureiro-session.ts';
+import {normalizeParticipantPrefix} from './aventureiro-model.ts';
 
 export type EventArea = 'live' | 'stands' | 'ranking' | 'raffle' | 'login' | 'passport' | 'content' | 'quizzes' | 'profile';
 
 export interface EventState {
   configStatus: 'idle' | 'loading' | 'ready' | 'error';
   features: EventFeatures;
+  participantPrefix: string;
   activeArea: EventArea | null;
   areas: EventArea[];
   authenticated: boolean;
@@ -32,6 +34,7 @@ export function createEventController({api, storage, onStateChange}: EventContro
   let state: EventState = {
     configStatus: 'idle',
     features: featuresFromConfig(null),
+    participantPrefix: 'AV',
     activeArea: null,
     areas: [],
     authenticated: loadAccessToken(storage) !== null,
@@ -79,7 +82,12 @@ export function createEventController({api, storage, onStateChange}: EventContro
     update({configStatus: 'loading', notice: null});
     try {
       const config = await api.getConfig();
-      update({configStatus: 'ready', features: featuresFromConfig(config), notice: null});
+      update({
+        configStatus: 'ready',
+        features: featuresFromConfig(config),
+        participantPrefix: normalizeParticipantPrefix(config?.participantPrefix),
+        notice: null,
+      });
       reconcileAreas();
     } catch (error) {
       update({
