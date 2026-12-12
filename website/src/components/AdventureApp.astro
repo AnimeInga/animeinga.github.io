@@ -377,6 +377,7 @@ import config from '../data/aventureiro.json';
 
     const api = createAdventureApi({baseUrl: config.apiBaseUrl, publicKey: config.publicKey});
     let standsSignature = '';
+    let currentArea: EventArea | null = null;
     let filterTimer: ReturnType<typeof setTimeout>;
     let participantPrefix = 'AV';
 
@@ -509,8 +510,8 @@ import config from '../data/aventureiro.json';
     }
 
     function renderPassport(state: AdventureState) {
-      passport.hidden = !state.authenticated;
-      loginPanel.hidden = state.authenticated;
+      passport.hidden = !state.authenticated || currentArea !== 'passport';
+      loginPanel.hidden = state.authenticated || currentArea !== 'login';
       statusFilter.disabled = !state.authenticated;
       if (!state.authenticated) statusFilter.value = 'all';
       if (!state.passport) return;
@@ -605,7 +606,7 @@ import config from '../data/aventureiro.json';
       refreshButton.textContent = state.pendingAction === 'refresh' ? 'Atualizando…' : 'Atualizar dados';
       logoutButton.disabled = state.pendingAction === 'logout';
       logoutButton.textContent = state.pendingAction === 'logout' ? 'Saindo…' : 'Sair';
-      catalog.hidden = !state.authenticated;
+      catalog.hidden = !state.authenticated || currentArea !== 'quests';
       renderPassport(state);
       renderInventory(state);
       renderQuests(state);
@@ -627,6 +628,11 @@ import config from '../data/aventureiro.json';
     root.closest('[data-event-app]')?.addEventListener('animeinga:config', (event) => {
       const detail = (event as CustomEvent<{participantPrefix: string}>).detail;
       applyParticipantPrefix(detail.participantPrefix);
+    });
+    root.closest('[data-event-app]')?.addEventListener('animeinga:area', (event) => {
+      const detail = (event as CustomEvent<{area: EventArea | null}>).detail;
+      currentArea = detail.area;
+      render(controller.getState());
     });
     document.addEventListener('animeinga:expire', () => controller.expireSession());
     document.addEventListener('animeinga:progress', () => void controller.refresh());

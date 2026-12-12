@@ -51,6 +51,7 @@ import ProfileArea from './ProfileArea.astro';
       raffle: {title: 'Sorteio', description: 'Consulte prêmios, resultados e seus tickets.'},
       login: {title: 'Entrar', description: 'Acesse seu passaporte com código e senha.'},
       passport: {title: 'Passaporte', description: 'Acompanhe XP, nível, quests e recompensas.'},
+      quests: {title: 'Quests', description: 'Consulte e filtre as missões da sua jornada.'},
       content: {title: 'Programação', description: 'Consulte talks, avalie apresentações e responda ao NPS.'},
       quizzes: {title: 'Quizzes', description: 'Responda às perguntas dos estandes e ganhe XP.'},
       profile: {title: 'Perfil', description: 'Atualize seus dados e escolhas de privacidade.'},
@@ -107,7 +108,7 @@ import ProfileArea from './ProfileArea.astro';
       }
 
       const area = state.activeArea;
-      const usesAdventure = area === 'login' || area === 'passport';
+      const usesAdventure = area === 'login' || area === 'passport' || area === 'quests';
       adventurePanel.hidden = !area || !usesAdventure || state.configStatus === 'error';
       genericPanel.hidden = !area || usesAdventure || state.configStatus === 'error';
       if (area) {

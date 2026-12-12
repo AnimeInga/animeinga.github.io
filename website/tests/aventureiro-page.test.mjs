@@ -54,7 +54,7 @@ test('catálogo começa oculto e só é exibido após autenticação', () => {
   const html = readFileSync(distUrl, 'utf8');
   const component = readFileSync(componentUrl, 'utf8');
   assert.match(html, /<section[^>]*class="quest-catalog"[^>]*data-catalog[^>]*hidden|<section[^>]*class="quest-catalog"[^>]*hidden[^>]*data-catalog/);
-  assert.match(component, /catalog\.hidden = !state\.authenticated/);
+  assert.match(component, /currentArea !== 'quests'/);
 });
 
 test('Central usa a plataforma somente como API, sem links para o frontend externo', () => {
@@ -129,7 +129,7 @@ test('passaporte preserva campos, período de quest, filtros e prefixo dinâmico
   }
   assert.match(html, /<form[^>]*id="aventureiro-login"/);
   assert.match(component, /applyParticipantPrefix/);
-  assert.match(component, /catalog\.hidden = !state\.authenticated/);
+  assert.match(component, /currentArea !== 'quests'/);
 });
 
 test('passaporte não exibe posição de ranking', () => {
@@ -287,4 +287,15 @@ test('vitrine de estoque é uma divulgação nativa com dados e estado de erro',
     assert.ok(html.includes(hook), `hook ${hook} ausente`);
   }
   assert.match(html, /Estoque da Guilda/);
+});
+
+
+test('aba Quests tem descrição própria e painéis separados por área', () => {
+  const eventApp = readFileSync(new URL('../src/components/evento/EventApp.astro', import.meta.url), 'utf8');
+  const adventure = readFileSync(componentUrl, 'utf8');
+  assert.match(eventApp, /quests: \{title: 'Quests', description: 'Consulte e filtre as missões da sua jornada\.'/);
+  assert.match(adventure, /currentArea = detail\.area/);
+  assert.match(adventure, /passport\.hidden = !state\.authenticated \|\| currentArea !== 'passport'/);
+  assert.match(adventure, /catalog\.hidden = !state\.authenticated \|\| currentArea !== 'quests'/);
+  assert.match(adventure, /loginPanel\.hidden = state\.authenticated \|\| currentArea !== 'login'/);
 });

@@ -4,7 +4,7 @@ import {canUseAdultArea, featuresFromConfig, type EventFeature, type EventFeatur
 import {loadAccessToken, type SessionStorageLike} from './aventureiro-session.ts';
 import {normalizeParticipantPrefix} from './aventureiro-model.ts';
 
-export type EventArea = 'live' | 'stands' | 'ranking' | 'raffle' | 'login' | 'passport' | 'content' | 'quizzes' | 'profile';
+export type EventArea = 'live' | 'stands' | 'ranking' | 'raffle' | 'login' | 'passport' | 'quests' | 'content' | 'quizzes' | 'profile';
 
 export interface EventState {
   configStatus: 'idle' | 'loading' | 'ready' | 'error';
@@ -49,18 +49,20 @@ export function createEventController({api, storage, onStateChange}: EventContro
 
   function availableAreas(): EventArea[] {
     const areas: EventArea[] = [];
+    if (!state.authenticated && state.features.ACCOUNTS) areas.push('login');
+    if (state.authenticated) {
+      if (state.features.ACCOUNTS) areas.push('passport');
+      if (state.features.ACCOUNTS && state.features.QUESTS) areas.push('quests');
+    }
     if (state.features.LIVE_TV) areas.push('live');
     if (state.features.SPONSOR_STANDS) areas.push('stands');
     if (state.features.RANKING) areas.push('ranking');
     if (state.features.RAFFLE) areas.push('raffle');
 
     if (state.authenticated) {
-      if (state.features.ACCOUNTS) areas.push('passport');
       if (state.features.TALKS || state.features.TALK_REVIEWS || state.features.NPS) areas.push('content');
       if (state.features.QUIZZES) areas.push('quizzes');
       if (canUseAdultArea({ageGroup: state.ageGroup}, state.features)) areas.push('profile');
-    } else if (state.features.ACCOUNTS) {
-      areas.push('login');
     }
     return areas;
   }

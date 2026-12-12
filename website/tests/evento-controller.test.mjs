@@ -26,8 +26,8 @@ test('inicialização consulta somente config e oferece áreas públicas e login
   await controller.restore();
   assert.deepEqual(calls, ['/config']);
   assert.equal(controller.getState().configStatus, 'ready');
-  assert.deepEqual(controller.getState().areas, ['live', 'stands', 'ranking', 'raffle', 'login']);
-  assert.equal(controller.getState().activeArea, 'live');
+  assert.deepEqual(controller.getState().areas, ['login', 'live', 'stands', 'ranking', 'raffle']);
+  assert.equal(controller.getState().activeArea, 'login');
   assert.equal(controller.getState().authenticated, false);
 });
 
@@ -48,7 +48,7 @@ test('adulto autenticado recebe áreas privadas; menor não recebe perfil', asyn
   const {controller} = harness();
   await controller.restore();
   controller.setSession({authenticated: true, ageGroup: 'ADULT'});
-  assert.deepEqual(controller.getState().areas, ['live', 'stands', 'ranking', 'raffle', 'passport', 'content', 'quizzes', 'profile']);
+  assert.deepEqual(controller.getState().areas, ['passport', 'quests', 'live', 'stands', 'ranking', 'raffle', 'content', 'quizzes', 'profile']);
   assert.equal(controller.getState().activeArea, 'passport');
   controller.setSession({authenticated: true, ageGroup: 'MINOR'});
   assert.equal(controller.getState().areas.includes('profile'), false);
@@ -60,9 +60,9 @@ test('área indisponível não pode ser ativada', async () => {
   const {controller} = harness();
   await controller.restore();
   controller.activate('profile');
+  assert.equal(controller.getState().activeArea, 'login');
+  controller.activate('live');
   assert.equal(controller.getState().activeArea, 'live');
-  controller.activate('stands');
-  assert.equal(controller.getState().activeArea, 'stands');
 });
 
 test('403 consulta config novamente, oculta recurso e escolhe área disponível', async () => {
@@ -74,7 +74,7 @@ test('403 consulta config novamente, oculta recurso e escolhe área disponível'
   assert.equal(calls.length, 2);
   assert.equal(controller.getState().features.RANKING, false);
   assert.equal(controller.getState().areas.includes('ranking'), false);
-  assert.equal(controller.getState().activeArea, 'live');
+  assert.equal(controller.getState().activeArea, 'login');
 });
 
 test('403 oculta recurso mesmo se uma config desatualizada ainda o ativar', async () => {
@@ -94,4 +94,23 @@ test('falha de config mostra erro recuperável sem loop e limpa áreas', async (
   assert.deepEqual(controller.getState().areas, []);
   assert.equal(controller.getState().activeArea, null);
   assert.match(controller.getState().notice.message, /configuração|conectar/i);
+});
+
+
+test('quests depende das flags ACCOUNTS e QUESTS', async () => {
+  const {controller} = harness([{...allEnabled(), QUESTS: false}]);
+  await controller.restore();
+  controller.setSession({authenticated: true, ageGroup: 'ADULT'});
+  assert.equal(controller.getState().areas.includes('quests'), false);
+  assert.equal(controller.getState().activeArea, 'passport');
+});
+
+test('quests aparece somente autenticado quando habilitado', async () => {
+  const {controller} = harness();
+  await controller.restore();
+  assert.equal(controller.getState().areas.includes('quests'), false);
+  controller.setSession({authenticated: true, ageGroup: 'ADULT'});
+  assert.equal(controller.getState().areas.includes('quests'), true);
+  controller.activate('quests');
+  assert.equal(controller.getState().activeArea, 'quests');
 });
