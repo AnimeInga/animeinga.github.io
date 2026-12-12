@@ -1,0 +1,1 @@
+var e=`animeinga.aventureiro.accessToken`;function t(t){return t.getItem(e)}function n(t,n){t.setItem(e,n)}function r(t){t.removeItem(e)}export{t as n,n as r,r as t};
