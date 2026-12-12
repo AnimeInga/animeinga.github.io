@@ -68,18 +68,14 @@ test('domingo tem a grade oficial do Palco Principal', () => {
   ]);
 });
 
-test('meets começam uma hora antes de cada artista e não incluem concursos', () => {
+test('meets de convidados começam uma hora antes e não incluem bandas ou concursos', () => {
   const expectedMeets = {
     sabado: [
-      ['09h30', 'Meet com Banda Kuroshin'],
-      ['11h00', 'Meet com Banda Deságua'],
       ['13h00–13h50', 'Meet com Jojo'],
       ['14h00', 'Meet com Figuritalo'],
       ['15h00–15h50', 'Meet com Guilherme Briggs'],
     ],
     domingo: [
-      ['09h30', 'Meet com Banda Kuroshin'],
-      ['11h00', 'Meet com Banda Deságua'],
       ['13h00–13h50', 'Meet com Jojo'],
       ['14h00–14h50', 'Meet com Naruto'],
       ['15h00–15h50', 'Meet com Muca'],
@@ -94,7 +90,17 @@ test('meets começam uma hora antes de cada artista e não incluem concursos', (
       assert.equal(meet.area, 'atividade');
       assert.equal(meet.location, 'Meet & Greet · local a confirmar');
     }
-    assert.doesNotMatch(JSON.stringify(meets), /Cosplay|Cospet/i);
+    assert.doesNotMatch(JSON.stringify(meets), /Cosplay|Cospet|Kuroshin|Deságua/i);
+  }
+});
+
+test('AnimeIngá Tech descreve produtos da Comunidade e aulas para o público jovem', () => {
+  for (const day of readSchedule().days) {
+    const event = day.events.find((item) => item.title === 'AnimeIngá Tech');
+    assert.equal(
+      event.description,
+      'Exposição de produtos criados pela Comunidade e Aulas de Programação para Crianças e Adolescentes.',
+    );
   }
 });
 
@@ -159,7 +165,8 @@ test('HTML agrupa palco e outras atividades com hierarquia de títulos', () => {
   assert.equal([...html.matchAll(/<section[^>]*data-area="palco"/g)].length, 2);
   assert.equal([...html.matchAll(/<section[^>]*data-area="atividade"/g)].length, 2);
   assert.match(html, /<h4[^>]*>Banda Kuroshin<\/h4>/);
-  assert.match(html, /<h4[^>]*>Meet com Banda Kuroshin<\/h4>/);
+  assert.doesNotMatch(html, /Meet com Banda (Kuroshin|Deságua)/);
+  assert.match(html, /Exposição de produtos criados pela Comunidade e Aulas de Programação para Crianças e Adolescentes\./);
   assert.match(html, /17h30–20h00/);
   assert.match(html, /Cospet/);
 });

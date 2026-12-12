@@ -18,14 +18,6 @@
           "area": "atividade"
         },
         {
-          "time": "09h30",
-          "title": "Meet com Banda Kuroshin",
-          "location": "Meet & Greet · local a confirmar",
-          "description": "Encontro com a Banda Kuroshin uma hora antes da apresentação no Palco Principal.",
-          "confirmed": true,
-          "area": "atividade"
-        },
-        {
           "time": "10h00",
           "title": "Abertura do evento",
           "location": "Parque de Exposições Francisco Feio Ribeiro",
@@ -48,14 +40,6 @@
           "description": "Apresentação da Banda Kuroshin no Palco Principal.",
           "confirmed": true,
           "area": "palco"
-        },
-        {
-          "time": "11h00",
-          "title": "Meet com Banda Deságua",
-          "location": "Meet & Greet · local a confirmar",
-          "description": "Encontro com a Banda Deságua uma hora antes da apresentação no Palco Principal.",
-          "confirmed": true,
-          "area": "atividade"
         },
         {
           "time": "12h00–14h00",
@@ -149,7 +133,7 @@
           "time": "Durante o dia",
           "title": "AnimeIngá Tech",
           "location": "Estande AnimeIngá Tech",
-          "description": "Exposição dos cinco projetos finalistas e enquete com o público.",
+          "description": "Exposição de produtos criados pela Comunidade e Aulas de Programação para Crianças e Adolescentes.",
           "confirmed": true,
           "area": "atividade"
         }
@@ -178,14 +162,6 @@
           "area": "atividade"
         },
         {
-          "time": "09h30",
-          "title": "Meet com Banda Kuroshin",
-          "location": "Meet & Greet · local a confirmar",
-          "description": "Encontro com a Banda Kuroshin uma hora antes da apresentação no Palco Principal.",
-          "confirmed": true,
-          "area": "atividade"
-        },
-        {
           "time": "10h00",
           "title": "Abertura do evento",
           "location": "Parque de Exposições Francisco Feio Ribeiro",
@@ -208,14 +184,6 @@
           "description": "Apresentação da Banda Kuroshin no Palco Principal.",
           "confirmed": true,
           "area": "palco"
-        },
-        {
-          "time": "11h00",
-          "title": "Meet com Banda Deságua",
-          "location": "Meet & Greet · local a confirmar",
-          "description": "Encontro com a Banda Deságua uma hora antes da apresentação no Palco Principal.",
-          "confirmed": true,
-          "area": "atividade"
         },
         {
           "time": "12h00–14h00",
@@ -317,7 +285,7 @@
           "time": "Durante o dia",
           "title": "AnimeIngá Tech",
           "location": "Estande AnimeIngá Tech",
-          "description": "Exposição dos cinco projetos finalistas e enquete com o público.",
+          "description": "Exposição de produtos criados pela Comunidade e Aulas de Programação para Crianças e Adolescentes.",
           "confirmed": true,
           "area": "atividade"
         }
