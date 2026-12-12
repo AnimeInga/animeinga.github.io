@@ -632,7 +632,11 @@ import config from '../data/aventureiro.json';
     root.closest('[data-event-app]')?.addEventListener('animeinga:area', (event) => {
       const detail = (event as CustomEvent<{area: EventArea | null}>).detail;
       currentArea = detail.area;
-      render(controller.getState());
+      const state = controller.getState();
+      renderPassport(state);
+      renderInventory(state);
+      renderQuests(state);
+      catalog.hidden = !state.authenticated || currentArea !== 'quests';
     });
     document.addEventListener('animeinga:expire', () => controller.expireSession());
     document.addEventListener('animeinga:progress', () => void controller.refresh());

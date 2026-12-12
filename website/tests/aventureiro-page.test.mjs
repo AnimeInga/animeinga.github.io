@@ -299,3 +299,14 @@ test('aba Quests tem descrição própria e painéis separados por área', () =>
   assert.match(adventure, /catalog\.hidden = !state\.authenticated \|\| currentArea !== 'quests'/);
   assert.match(adventure, /loginPanel\.hidden = state\.authenticated \|\| currentArea !== 'login'/);
 });
+
+
+test('troca de área atualiza visibilidade sem despachar uma nova sessão', () => {
+  const adventure = readFileSync(componentUrl, 'utf8');
+  const listener = adventure.match(/addEventListener\('animeinga:area'[\s\S]*?document\.addEventListener\('animeinga:expire'/)?.[0] ?? '';
+  assert.ok(listener, 'listener de área não encontrado');
+  assert.match(listener, /renderPassport\(state\)/);
+  assert.match(listener, /renderInventory\(state\)/);
+  assert.match(listener, /renderQuests\(state\)/);
+  assert.doesNotMatch(listener, /render\(controller\.getState\(\)\)/);
+});
