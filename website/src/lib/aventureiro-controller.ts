@@ -13,6 +13,7 @@ export interface AdventureState {
   authenticated: boolean;
   pendingAction: 'catalog' | 'login' | 'restore' | 'refresh' | 'logout' | null;
   passport: Passport | null;
+  syncedAt: number | null;
   quests: ReturnType<typeof mergeQuests>;
   notice: AdventureNotice | null;
 }
@@ -46,9 +47,12 @@ export function createAdventureController({api, storage, onStateChange}: Adventu
     authenticated: false,
     pendingAction: null,
     passport: null,
+    syncedAt: null,
     quests: [],
     notice: null,
   };
+  let sessionVersion = 0;
+
   function update(patch: Partial<AdventureState>) {
     state = {...state, ...patch};
     onStateChange(state);
@@ -60,29 +64,42 @@ export function createAdventureController({api, storage, onStateChange}: Adventu
       authenticated: false,
       pendingAction: null,
       passport: null,
+      syncedAt: null,
       quests: [],
       notice,
     });
   }
 
   async function loadPrivate(token: string, pendingAction: 'login' | 'restore' | 'refresh'): Promise<boolean> {
+    const version = sessionVersion;
     update({status: 'loading', pendingAction, notice: null});
     try {
-      const [publicQuests, adventurer, ownQuests, progress] = await Promise.all([
-        api.getQuests(),
+      const [adventurer, ownQuests, progress] = await Promise.all([
         api.getAdventurer(token),
         api.getAdventurerQuests(token),
         api.getProgress(token),
       ]);
+      if (version !== sessionVersion) return false;
+      // A API v1.2 já inclui o catálogo em /adventurer/quests.
+      // Versões que enviam apenas os IDs ainda precisam da lista pública.
+      const complete = Array.isArray(ownQuests) && ownQuests.length > 0 &&
+        ownQuests.every((q) => Number.isInteger(q?.id) && typeof q.code === 'string' &&
+          typeof q.title === 'string' && typeof q.instructions === 'string' &&
+          typeof q.available === 'boolean' && Number.isFinite(q.xpReward) &&
+          'spotsLeft' in q && 'validationMode' in q);
+      const catalog = complete ? ownQuests : await api.getQuests();
+      if (version !== sessionVersion) return false;
       update({
         status: 'ready',
         authenticated: true,
+        syncedAt: Date.now(),
         pendingAction: null,
         passport: buildPassport(adventurer, progress),
-        quests: mergeQuests(publicQuests, ownQuests),
+        quests: mergeQuests(catalog, ownQuests),
       });
       return true;
     } catch (error) {
+      if (version !== sessionVersion) return false;
       const notice = errorNotice(error, true);
       if (error instanceof AdventureApiError && error.status === 401) {
         clearAccessToken(storage);
@@ -126,6 +143,7 @@ export function createAdventureController({api, storage, onStateChange}: Adventu
         authenticated: false,
         pendingAction: null,
         passport: null,
+        syncedAt: null,
         quests: [],
         notice: errorNotice(error, false),
       });
@@ -151,20 +169,14 @@ export function createAdventureController({api, storage, onStateChange}: Adventu
       revoked = false;
     } finally {
       clearAccessToken(storage);
-      update({
-        status: 'ready',
-        authenticated: false,
-        pendingAction: null,
-        passport: null,
-        quests: [],
-        notice: revoked
-          ? {type: 'success', code: 'logout_success', message: 'Sessão encerrada com segurança.'}
-          : {type: 'info', code: 'logout_unconfirmed', message: 'Sessão removida deste navegador. Não foi possível confirmar a revogação no servidor.'},
-      });
+      showLoggedOut(revoked
+        ? {type: 'success', code: 'logout_success', message: 'Sessão encerrada com segurança.'}
+        : {type: 'info', code: 'logout_unconfirmed', message: 'Sessão removida deste navegador. Não foi possível confirmar a revogação no servidor.'});
     }
   }
 
   function expireSession() {
+    sessionVersion++;
     clearAccessToken(storage);
     showLoggedOut({type: 'error', code: 'invalid_token', message: 'Sua sessão expirou. Entre novamente para continuar.'});
   }

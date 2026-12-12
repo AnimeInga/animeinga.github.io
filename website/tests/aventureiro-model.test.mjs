@@ -5,6 +5,8 @@ import {
   buildPassport,
   filterQuests,
   formatCapacity,
+  formatQuestStatus,
+  formatRewardStatus,
   formatQuestSummary,
   formatValidation,
   mergeQuests,
@@ -38,15 +40,15 @@ function makeQuest(overrides = {}) {
 }
 
 test('credenciais normalizam código curto e senha numérica válida', () => {
-  assert.deepEqual(normalizeCredentials(' av-1 ', '12345678'), {
+  assert.deepEqual(normalizeCredentials(' av-1 ', '0427'), {
     valid: true,
-    credentials: {publicCode: 'AV-00001', password: '12345678'},
+    credentials: {publicCode: 'AV-00001', password: '0427'},
   });
 });
 
 test('código precisa ter prefixo AV e até cinco dígitos', () => {
   for (const publicCode of ['XX-00001', 'AV-', 'AV-123456', 'AV00001']) {
-    assert.deepEqual(normalizeCredentials(publicCode, '12345678'), {
+    assert.deepEqual(normalizeCredentials(publicCode, '0427'), {
       valid: false,
       field: 'publicCode',
       message: 'Informe o código no formato AV-00001.',
@@ -54,12 +56,12 @@ test('código precisa ter prefixo AV e até cinco dígitos', () => {
   }
 });
 
-test('senha precisa ter exatamente oito números', () => {
-  for (const password of ['1234567', '123456789', '1234abcd', ' 12345678']) {
+test('senha precisa ter exatamente quatro números', () => {
+  for (const password of ['', '123', '12345', '12345678', '123a', ' 0427']) {
     assert.deepEqual(normalizeCredentials('AV-00001', password), {
       valid: false,
       field: 'password',
-      message: 'A senha deve conter exatamente 8 números.',
+      message: 'A senha deve conter exatamente 4 números.',
     });
   }
 });
@@ -193,4 +195,23 @@ test('passaporte conserva faixa etária e consentimento do participante', () => 
   assert.equal(passport.name, 'Maria');
   assert.equal(passport.ageGroup, 'ADULT');
   assert.equal(passport.contactConsent, true);
+});
+
+test('retirada só é anunciada quando liberada pela API e com estoque', () => {
+  const reward = {active: true, eligible: true, canRedeem: true, alreadyRedeemed: false, remainingToday: 1};
+  assert.equal(formatRewardStatus(reward), 'Últimas unidades · retirada presencial');
+  assert.equal(formatRewardStatus({...reward, remainingToday: 5}), 'Últimas unidades · retirada presencial');
+  assert.equal(formatRewardStatus({...reward, remainingToday: 6}), 'Disponível para retirada presencial');
+  assert.equal(formatRewardStatus({...reward, canRedeem: false}), 'Retirada indisponível no momento');
+  assert.equal(formatRewardStatus({...reward, active: false}), 'Indisponível no momento');
+  assert.equal(formatRewardStatus({...reward, eligible: false}), 'Ainda não elegível');
+  assert.equal(formatRewardStatus({...reward, remainingToday: 0}), 'Esgotado hoje');
+  assert.equal(formatRewardStatus({...reward, alreadyRedeemed: true, remainingToday: 0}), 'Já retirado com a equipe');
+});
+
+test('quest concluída mantém o selo mesmo após o encerramento das vagas', () => {
+  const quest = makeQuest({spotsLeft: 0});
+  assert.equal(formatQuestStatus(quest, true), 'Indisponível');
+  assert.equal(formatQuestStatus({...quest, completed: true, available: false}, true), 'Concluída');
+  assert.equal(formatQuestStatus(makeQuest(), true), 'Pendente');
 });

@@ -68,7 +68,7 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
 <script>
   import config from '../../data/aventureiro.json';
   import {createAdventureApi} from '../../lib/aventureiro-api.ts';
-  import {createPublicController, publicStateKey, type PublicResource, type PublicState} from '../../lib/evento-publico.ts';
+  import {createPublicController, publicStateKey, type PublicState} from '../../lib/evento-publico.ts';
   import {createTvPoller} from '../../lib/evento-tv-poller.ts';
   import type {EventArea, EventState} from '../../lib/evento-controller.ts';
 
@@ -167,11 +167,22 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
       onStateChange: render,
       onForbidden: (feature) => appRoot.dispatchEvent(new CustomEvent('animeinga:recover', {bubbles: true, detail: {feature}})),
     });
-    const poller = createTvPoller({refresh: () => void controller.loadTv(), scheduler: window});
+    let lastTvRequest = -Infinity;
+    function refreshTv() {
+      lastTvRequest = performance.now();
+      void controller.loadTv();
+    }
+    const poller = createTvPoller({refresh: refreshTv, scheduler: window});
 
     function syncTimer() {
-      if (currentArea === 'live' && currentFeatures?.LIVE_TV && !document.hidden) poller.start();
-      else poller.stop();
+      if (currentArea !== 'live' || !currentFeatures?.LIVE_TV || document.hidden || !navigator.onLine) {
+        poller.stop();
+        return;
+      }
+      if (!poller.isRunning()) {
+        poller.start();
+        if (performance.now() - lastTvRequest >= 15000) refreshTv();
+      }
     }
 
     appRoot.addEventListener('animeinga:area', (event) => {
@@ -179,17 +190,16 @@ import ParticipantRaffle from './ParticipantRaffle.astro';
       currentArea = detail.area;
       currentFeatures = detail.features;
       render(controller.getState());
-      const loaders: Partial<Record<EventArea, () => Promise<void>>> = {
-        live: controller.loadTv,
-        stands: controller.loadStands,
-        ranking: controller.loadRanking,
-        raffle: controller.loadRaffle,
-      };
-      const resource = currentArea as PublicResource | null;
-      if (resource && controller.getState().status[resource] === 'idle') void loaders[resource]?.();
+      if (currentArea === 'stands' || currentArea === 'ranking' || currentArea === 'raffle') {
+        const loaders = {stands: controller.loadStands, ranking: controller.loadRanking, raffle: controller.loadRaffle};
+        if (controller.getState().status[currentArea] === 'idle') void loaders[currentArea]();
+      }
       syncTimer();
     });
     document.addEventListener('visibilitychange', syncTimer);
+    window.addEventListener('offline', syncTimer);
+    window.addEventListener('online', syncTimer);
+    window.addEventListener('pageshow', syncTimer);
     window.addEventListener('pagehide', () => poller.stop());
 
     for (const [resource, load] of Object.entries({
