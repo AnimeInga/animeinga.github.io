@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Countdown from '../components/Countdown.astro';
 import SakuraFall from '../components/SakuraFall.astro';
 import Marquee from '../components/Marquee.astro';
 
@@ -30,7 +29,7 @@ const exploreCards = [
   {
     icon: '🤝',
     title: 'Espaço Comercial',
-    text: 'Parcerias e stands para a edição 2026',
+    text: 'Parcerias e stands para as próximas edições',
     href: 'comercial.html',
     badge: '',
   },
@@ -46,7 +45,7 @@ const exploreCards = [
 
 <Layout
   title="Início"
-  description={`${site.tagline}. ${site.edition}: ${site.dates.label}, na ${site.location.venue}. Competições de eSports, concurso cosplay, espaço comercial e muito mais.`}>
+  description={`Relembre o AnimeIngá 2026: ${site.dates.label}, na ${site.location.venue}. Consulte a programação, os regulamentos e as memórias da edição realizada.`}>
 
   <!-- ============ HERO ============ -->
   <section class="hero">
@@ -59,24 +58,25 @@ const exploreCards = [
       </div>
 
       <div class="reveal" style="--reveal-delay: 150ms">
-        <span class="chip">{site.edition.toUpperCase()}</span>
+        <span class="chip">{site.edition.toUpperCase()} · REALIZADA</span>
         <h1 class="hero__date">{site.dates.label}</h1>
         <p class="hero__tagline">
-          {site.tagline} ·
+          Relembramos dois dias de cultura pop e japonesa no
           <a href={site.location.mapsUrl} target="_blank" rel="noopener noreferrer" class="hero__venue">
             {site.location.venue}
           </a>
         </p>
       </div>
 
-      <div class="reveal" style="--reveal-delay: 300ms">
-        <Countdown target={site.dates.start} />
+      <div class="reveal edition-complete" style="--reveal-delay: 300ms">
+        <strong>A edição 2026 aconteceu!</strong>
+        <p>Obrigado a todas as pessoas que fizeram parte dessa história.</p>
       </div>
 
       <div class="reveal hero__ctas" style="--reveal-delay: 450ms">
-        <a class="btn btn--primary" href={schedule.appUrl}>Abrir aplicativo</a>
-        <a class="btn btn--ghost" href="cronograma.html">Ver cronograma</a>
-        <a class="btn btn--ghost" href="guia-participante.html">Guia do Participante</a>
+        <a class="btn btn--primary" href="#como-foi-2026">Confira como foi</a>
+        <a class="btn btn--ghost" href="#fotos-do-evento">Fotos do evento</a>
+        <a class="btn btn--ghost" href="guia-participante.html">Guia do Participante 2026</a>
       </div>
     </div>
     <span class="hero__scroll" aria-hidden="true">▼</span>
@@ -84,13 +84,13 @@ const exploreCards = [
 
   <Marquee items={marqueeItems} />
 
-  <!-- ============ DOIS DIAS ============ -->
-  <section class="section section--alt">
+  <!-- ============ COMO FOI ============ -->
+  <section class="section section--alt" id="como-foi-2026">
     <div class="container">
       <div class="reveal">
-        <h2 class="section__title">Dois dias de imersão total</h2>
+        <h2 class="section__title">Como foi a edição 2026</h2>
         <p class="section__subtitle">
-          Marque no calendário: {site.dates.label} ·
+          Relembre as atrações e os horários dos dois dias de evento ·
           <a href={site.location.mapsUrl} target="_blank" rel="noopener noreferrer">
             {site.location.venue}, {site.location.city}
           </a>
@@ -112,7 +112,7 @@ const exploreCards = [
                     </li>
                   ))}
                 </ul>
-                <a class="day-card__link" href="cronograma.html">Ver cronograma completo</a>
+                <a class="day-card__link" href="cronograma.html">Confira o cronograma completo</a>
               </article>
             </div>
           </div>
@@ -121,11 +121,35 @@ const exploreCards = [
     </div>
   </section>
 
-  <!-- ============ EXPLORE ============ -->
-  <section class="section">
+  <!-- ============ FOTOS DO EVENTO ============ -->
+  <section class="section gallery" id="fotos-do-evento" aria-labelledby="fotos-do-evento-title">
     <div class="container">
       <div class="reveal">
-        <h2 class="section__title">O que vem por aí</h2>
+        <span class="chip">EM BREVE</span>
+        <h2 class="section__title" id="fotos-do-evento-title">Fotos do Evento</h2>
+        <p class="section__subtitle">
+          Em breve, você poderá reviver os melhores momentos do AnimeIngá 2026 em nossa galeria oficial.
+        </p>
+      </div>
+      <div class="gallery__placeholder reveal">
+        <div class="gallery__message">
+          <h3>Nosso acervo está sendo preparado</h3>
+          <p>As fotos serão publicadas neste espaço assim que a curadoria estiver concluída.</p>
+        </div>
+        <aside class="gallery__partner" aria-labelledby="gallery-partner-title">
+          <h3 id="gallery-partner-title">Espaço reservado para o parceiro da galeria</h3>
+          <p>Sua marca poderá fazer parte desta memória do AnimeIngá 2026.</p>
+          <a class="btn btn--ghost" href="comercial.html">Conheça as parcerias</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPLORE ============ -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="reveal">
+        <h2 class="section__title">Relembre o AnimeIngá 2026</h2>
       </div>
       <div class="grid-4">
         {exploreCards.map((card, i) => (
@@ -147,9 +171,9 @@ const exploreCards = [
   <!-- ============ CTA FINAL ============ -->
   <section class="final-cta">
     <div class="container--narrow reveal">
-      <h2 class="section__title">Sua jornada começa agora 🌸</h2>
+      <h2 class="section__title">Relembre sua jornada 🌸</h2>
       <p class="section__subtitle" style="margin-bottom: 2rem">
-        Consulte a programação, acesse seu passaporte e acompanhe as quests do evento no aplicativo.
+        Consulte a programação apresentada e acesse o registro do seu passaporte, das quests e das recompensas de 2026.
       </p>
       <div class="hero__ctas">
         <a class="btn btn--primary" href={schedule.appUrl}>Abrir aplicativo</a>
@@ -227,6 +251,23 @@ const exploreCards = [
     text-decoration: underline;
   }
 
+  .edition-complete {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(255, 183, 197, 0.35);
+    border-radius: var(--radius);
+    background: rgba(255, 183, 197, 0.06);
+  }
+
+  .edition-complete strong {
+    color: var(--color-sakura);
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+  }
+
+  .edition-complete p {
+    margin: 0.5rem 0 0;
+    color: var(--color-text-muted);
+  }
+
   .hero__ctas {
     display: flex;
     gap: 1rem;
@@ -279,6 +320,63 @@ const exploreCards = [
     color: var(--color-text-muted);
     margin: 0 auto 3.5rem;
     max-width: 40rem;
+  }
+
+  #como-foi-2026,
+  #fotos-do-evento {
+    scroll-margin-top: calc(var(--navbar-height) + 1rem);
+  }
+
+  .gallery .chip {
+    display: table;
+    margin: 0 auto 1rem;
+  }
+
+  .gallery__placeholder {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .gallery__message,
+  .gallery__partner {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .gallery__message h3,
+  .gallery__partner h3 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  }
+
+  .gallery__message p,
+  .gallery__partner p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .gallery__partner {
+    background: rgba(229, 9, 20, 0.08);
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  .gallery__partner .btn {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 700px) {
+    .gallery__placeholder {
+      grid-template-columns: 1fr;
+    }
+
+    .gallery__partner {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--color-border);
+    }
   }
 
   .grid-2 {

@@ -60,9 +60,17 @@ test('Event JSON-LD usa a canonical de cada página', () => {
   for (const {name, html} of pages) {
     const [event] = jsonLd(html).filter((item) => item['@type'] === 'Event');
     assert.ok(event, `${name}: Event ausente`);
+    assert.equal(event.eventStatus, 'https://schema.org/EventCompleted', name);
     assert.equal(event.url, `https://animeinga.com.br/${name === 'index.html' ? '' : name}`, name);
     assert.deepEqual(event.image, ['https://animeinga.com.br/img/og-image.png'], name);
   }
+});
+
+test('home apresenta a edição 2026 como realizada nos metadados', () => {
+  const html = pages.find(({name}) => name === 'index.html').html;
+  assert.match(html, /<title>AnimeIngá 2026 — Retrospectiva da edição<\/title>/);
+  assert.match(meta(html, 'description'), /^Relembre o AnimeIngá 2026/);
+  assert.match(meta(html, 'description'), /edição realizada/);
 });
 
 test('aventureiro tem schema WebApplication específico', () => {

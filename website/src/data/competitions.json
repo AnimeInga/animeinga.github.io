@@ -1,9 +1,9 @@
 {
   "_leia-me": "Competições e regulamentos. 'status' controla o banner: 'em-breve' | 'inscricoes' | 'encerrado'. Preencha 'regulationUrl' e 'registrationUrl' quando os links oficiais existirem (deixe \"\" enquanto não houver). O card de eSports usa 'regulations' (botões de regulamento, cada um com 'title' e 'url') e 'registrations' (botões vermelhos de inscrição, cada um com 'label', 'platform' e 'url'). Para nova competição, copie um bloco inteiro.",
   "page": {
-    "title": "Regulamentos & Competições",
-    "subtitle": "Confira as competições confirmadas do AnimeIngá 2026, consulte os regulamentos e encontre os links de inscrição.",
-    "notice": "Consulte os regulamentos oficiais e as informações de inscrição de cada competição. Leia atentamente as regras antes de participar."
+    "title": "Competições & Regulamentos de 2026",
+    "subtitle": "Relembre as competições da edição 2026 e consulte os regulamentos oficiais e os registros de inscrição.",
+    "notice": "Este espaço preserva os regulamentos e as informações das competições da edição encerrada. As inscrições de 2026 estão encerradas e os documentos permanecem disponíveis para consulta."
   },
   "competitions": [
     {
@@ -11,7 +11,7 @@
       "title": "AnimeIngá Tech",
       "icon": "💻",
       "tagline": "Tecnologia criada por jovens",
-      "description": "Uma vitrine para sistemas e startups autorais de jovens de 14 a 21 anos. Cinco finalistas compartilharão o estande único do AnimeIngá Tech, apresentarão seus projetos ao público e participarão da votação popular.",
+      "description": "Uma vitrine para sistemas e startups autorais de jovens de 14 a 21 anos. Cinco finalistas compartilharam o estande único do AnimeIngá Tech, apresentaram seus projetos ao público e participaram da votação popular.",
       "status": "encerrado",
       "highlights": [
         "Inscrições de 01/12 a 06/12/2026, às 23h59",
@@ -27,7 +27,7 @@
       "title": "Artists' Alley",
       "icon": "🎨",
       "tagline": "O espaço oficial dos artistas",
-      "description": "O espaço dedicado à produção artística autoral: quadrinhos, ilustrações, prints, sketchbooks e muito mais. As inscrições vão de 15/09 a 31/10/2026 e a participação passa por processo de seleção por portfólio. Leia o regulamento e inscreva-se!",
+      "description": "O espaço dedicado à produção artística autoral reuniu quadrinhos, ilustrações, prints, sketchbooks e muito mais. As inscrições ocorreram de 15/09 a 31/10/2026, com seleção por portfólio. Consulte o regulamento da edição.",
       "status": "encerrado",
       "highlights": [
         "Inscrições de 15/09 a 31/10/2026",
@@ -43,7 +43,7 @@
       "title": "Campeonatos de eSports",
       "icon": "🎮",
       "tagline": "Sua estratégia, seu jogo e sua chance de conquistar o topo!",
-      "description": "CS2, VALORANT, LoL, EA FC 25, Street Fighter 6 e Mortal Kombat 1 — as seis modalidades serão disputadas em computadores na arena de eSports do AnimeIngá 2026. Consulte os regulamentos oficiais e garanta sua participação!",
+      "description": "CS2, VALORANT, LoL, EA FC 25, Street Fighter 6 e Mortal Kombat 1 foram as seis modalidades disputadas em computadores na arena de eSports do AnimeIngá 2026. Consulte os regulamentos oficiais da edição.",
       "status": "encerrado",
       "highlights": [
         "Inscrições CS2, VALORANT e LoL: 29/10/2026 às 10h00 até 08/11/2026 às 23h00, ou até o esgotamento das vagas — via Sympla",
@@ -85,7 +85,7 @@
       "title": "Concurso Cosplay",
       "icon": "🎭",
       "tagline": "Dê vida ao seu personagem",
-      "description": "A passarela mais esperada do evento! Quatro modalidades — Desfile Competição, Desfile For Fun (sem inscrição), Apresentação Individual e Apresentação em Dupla — avaliadas por jurados convidados. Inscrições de 25/09 a 31/10/2026. Leia o regulamento e suba ao palco!",
+      "description": "A passarela do AnimeIngá 2026 reuniu quatro modalidades — Desfile Competição, Desfile For Fun (sem inscrição), Apresentação Individual e Apresentação em Dupla — avaliadas por jurados convidados. As inscrições ocorreram de 25/09 a 31/10/2026. Consulte o regulamento da edição.",
       "status": "encerrado",
       "highlights": [
         "Inscrições de 25/09 a 31/10/2026",
@@ -101,7 +101,7 @@
       "title": "Competições K-Pop",
       "icon": "🎤",
       "tagline": "O palco é seu",
-      "description": "O palco do AnimeIngá 2026 vai aquecer com a Competição K-Pop! Participe como Solo ou Grupo, apresentando coreografias de K-POP em duas fases: preliminar online e final presencial no domingo. Inscrições de 02/10 a 15/11/2026 (taxa de R$ 20,00 por participante). Leia o regulamento e prepare sua performance!",
+      "description": "A Competição K-Pop do AnimeIngá 2026 reuniu apresentações Solo e Grupo em duas fases: preliminar online e final presencial no domingo. As inscrições ocorreram de 02/10 a 15/11/2026, com taxa de R$ 20,00 por participante. Consulte o regulamento da edição.",
       "status": "encerrado",
       "highlights": [
         "Inscrições de 02/10 a 15/11/2026",

@@ -30,6 +30,13 @@ test('guia tem as seis seções previstas e tópicos indexáveis com IDs únicos
   }
 });
 
+test('guia é identificado como referência histórica da edição 2026', () => {
+  const content = readContent();
+  assert.match(content.subtitle, /edição 2026/i);
+  assert.match(content.intro, /edição 2026/i);
+  assert.doesNotMatch(content.subtitle + content.intro, /antes de sair de casa|aproveitar o evento/i);
+});
+
 test('doação de 1 kg é somente de alimento, recomendada e não obrigatória', () => {
   const content = readContent();
   const donation = content.sections.find((section) => section.id === 'doacao');

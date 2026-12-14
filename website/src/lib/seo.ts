@@ -5,20 +5,20 @@ export interface RouteSeo {
 
 export const routeSeo: Record<string, RouteSeo> = {
   'index.html': {
-    title: 'AnimeIngá 2026 — Cultura pop e japonesa em Maringá',
-    description: 'O maior evento de cultura pop e japonesa de Maringá. Dias 12 e 13 de dezembro de 2026, com shows, cosplay, eSports, K-pop, tecnologia e muito mais.',
+    title: 'AnimeIngá 2026 — Retrospectiva da edição',
+    description: 'Relembre o AnimeIngá 2026, edição realizada em 12 e 13 de dezembro, em Maringá. Consulte a programação, as competições e as memórias do evento.',
   },
   'equipe.html': {
     title: 'Equipe — Voluntários do AnimeIngá 2026',
-    description: 'Conheça os voluntários que fazem o AnimeIngá 2026 acontecer em Maringá: organização, tecnologia, atendimento e apoio aos participantes.',
+    description: 'Conheça os voluntários que fizeram o AnimeIngá 2026 acontecer em Maringá: organização, tecnologia, atendimento e apoio aos participantes.',
   },
   'animeinga-tech.html': {
     title: 'AnimeIngá Tech 2026 — Projetos de tecnologia e inovação',
-    description: 'Projetos de tecnologia criados por jovens no AnimeIngá 2026. Conheça a equipe, o cronograma, os finalistas e o regulamento do AnimeIngá Tech.',
+    description: 'Relembre os projetos de tecnologia criados por jovens no AnimeIngá 2026. Consulte a equipe, o cronograma e o regulamento apresentados na edição.',
   },
   'comercial.html': {
-    title: 'Espaço Comercial — Parcerias e stands no AnimeIngá 2026',
-    description: 'Parcerias comerciais, stands e Artists\' Alley no AnimeIngá 2026, em Maringá. Conheça as oportunidades para marcas, expositores e artistas.',
+    title: 'Espaço Comercial — Parcerias e stands no AnimeIngá',
+    description: 'Conheça o histórico comercial do AnimeIngá 2026 e converse sobre parcerias e stands nas próximas edições em Maringá.',
   },
   'regulamento-esports-cs2.html': {
     title: 'Regulamento CS2 — AnimeIngá 2026',

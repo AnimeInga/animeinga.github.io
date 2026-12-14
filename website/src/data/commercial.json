@@ -1,7 +1,7 @@
 {
   "_leia-me": "Espaço Comercial. 'standCtaUrl' vazio usa o e-mail comercial; preencha com link de formulário quando houver. Um tier pode ter 'competitionId' com o id de uma competição do competitions.json — o card passa a exibir automaticamente os botões de regulamento e inscrição dessa competição (só aparecem se as URLs existirem). Edite textos livremente.",
   "title": "Espaço Comercial",
-  "subtitle": "Leve sua marca para o maior evento de cultura pop e japonesa de Maringá. Parcerias comerciais, stands de exposição e Artists' Alley para a edição 2026 — 12 e 13 de dezembro.",
+  "subtitle": "Conheça as iniciativas comerciais da edição 2026 e converse com nossa equipe sobre parcerias e stands para as próximas edições do maior evento de cultura pop e japonesa de Maringá.",
   "audience": [
     {"value": "10 mil+", "label": "visitantes por edição"},
     {"value": "20 anos", "label": "de história"},
@@ -23,7 +23,7 @@
     {
       "icon": "🎪",
       "title": "Intenção de Stand",
-      "description": "Garanta seu espaço como expositor: lojas, editoras, food trucks e marcas são bem-vindas. Manifeste interesse e receba as condições em primeira mão.",
+      "description": "A edição 2026 recebeu lojas, editoras, food trucks e marcas em seus espaços de exposição. O processo de intenção de stands desta edição está encerrado.",
       "items": [
         "Espaços para lojas e expositores",
         "Área para food trucks e praça de alimentação",
@@ -35,24 +35,24 @@
       "competitionId": "artist-alley",
       "icon": "🎨",
       "title": "Artists' Alley",
-      "description": "Espaço oficial e exclusivo para artistas independentes: ilustradores, quadrinistas e criadores autorais terão uma área dedicada para expor e vender seu trabalho.",
+      "description": "Na edição 2026, o espaço oficial e exclusivo para artistas independentes reuniu ilustradores, quadrinistas e criadores autorais em uma área dedicada à exposição e venda de seus trabalhos.",
       "items": [
         "Área oficial dedicada a artistas independentes",
-        "Regulamento publicado · inscrições de 15/09 a 31/10/2026",
+        "Regulamento da edição 2026 · inscrições ocorreram de 15/09 a 31/10/2026",
         "Processo de seleção próprio, separado dos stands",
         "Divulgação dos artistas no site e redes"
       ]
     }
   ],
   "stand": {
-    "title": "Quer expor no AnimeIngá 2026?",
-    "text": "Preencha o formulário de intenção e nossa equipe comercial entrará em contato com todos os detalhes: medidas, valores, prazos e benefícios.",
+    "title": "Stands na edição 2026",
+    "text": "A intenção de stands da edição 2026 foi encerrada. Consulte o histórico do Artists' Alley e fale com a equipe comercial sobre oportunidades futuras.",
     "ctaLabel": "Manifestar interesse em stand",
     "ctaUrl": ""
   },
   "partnership": {
-    "title": "Quer ser parceiro do evento?",
-    "text": "Envie sua proposta ou peça nosso mídia kit. Montamos cotas personalizadas de acordo com os objetivos da sua marca.",
+    "title": "Quer ser parceiro nas próximas edições?",
+    "text": "Envie sua proposta ou peça nosso mídia kit. Converse com nossa equipe sobre cotas personalizadas para os próximos eventos.",
     "ctaLabel": "Falar com a equipe comercial",
     "ctaUrl": ""
   }

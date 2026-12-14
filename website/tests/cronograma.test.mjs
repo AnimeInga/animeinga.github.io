@@ -22,7 +22,7 @@ test('cronograma usa o aplicativo oficial e dois dias com eventos classificados'
   assert.equal(schedule.appUrl, 'aventureiro.html');
   assert.equal(schedule.days.length, 2);
   assert.deepEqual(schedule.days.map((day) => day.id), ['sabado', 'domingo']);
-  assert.match(schedule.notice, /mudanças/i);
+  assert.match(schedule.notice, /registro da programação/i);
   for (const day of schedule.days) {
     assert.ok(day.date && day.label && day.summary);
     for (const event of day.events) {
@@ -33,16 +33,14 @@ test('cronograma usa o aplicativo oficial e dois dias com eventos classificados'
   }
 });
 
-test('aviso cobre mudanças de horários e atrações, atualizações ao vivo e Instagram', () => {
+test('aviso identifica a programação como registro da edição realizada', () => {
   const schedule = readSchedule();
-  assert.match(schedule.notice, /horários e as atrações estão sujeitos a mudanças/i);
-  assert.match(schedule.notice, /informações oficiais e as atualizações ao vivo/i);
-  assert.match(schedule.notice, /Instagram.*atualizações rápidas do evento/i);
+  assert.match(schedule.notice, /registro da programação/i);
+  assert.match(schedule.notice, /apresentada nos dias 12 e 13 de dezembro de 2026/i);
+  assert.doesNotMatch(schedule.notice, /mudanças|atualizações ao vivo/i);
 
   const html = read(distUrl);
-  assert.match(html, /<p class="schedule-notice"[^>]*>[\s\S]*horários e as atrações estão sujeitos a mudanças/);
-  assert.match(html, /evento\. <a[^>]*href="https:\/\/instagram\.com\/animeinga"/);
-  assert.match(html, /<a[^>]*href="https:\/\/instagram\.com\/animeinga"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*>[\s\S]*?@animeinga/);
+  assert.match(html, /<p class="schedule-notice"[^>]*>[\s\S]*registro da programação/);
 });
 
 test('sábado tem a grade oficial do Palco Principal', () => {
@@ -148,7 +146,11 @@ test('página de cronograma é estática, acessível e não depende da API da TV
   assert.match(source, /import schedule from '\.\.\/data\/cronograma\.json'/);
   assert.doesNotMatch(source, /\bfetch\s*\(|\/tv|api\/public/);
   assert.equal([...html.matchAll(/<h1[\s>]/g)].length, 1);
-  assert.match(html, /Cronograma do AnimeIngá 2026/);
+  assert.match(html, /Cronograma da edição 2026/);
+  assert.match(html, /Confira como foi a programação/);
+  assert.match(html, /Relembre sua jornada no aplicativo/);
+  assert.doesNotMatch(source, /window\.setInterval|data-schedule-event-state|data-schedule-state/);
+  assert.doesNotMatch(html, /Agora e próximos|Planeje sua jornada|atualizações ao vivo/);
   assert.match(html, /Horário a confirmar/);
   assert.match(html, /Abrir aplicativo/);
   assert.doesNotMatch(html, /Inscreva|Inscrições abertas/i);
@@ -177,22 +179,38 @@ test('HTML agrupa palco e outras atividades com hierarquia de títulos', () => {
   assert.match(html, /Cospet/);
 });
 
-test('home reutiliza o cronograma e prioriza aplicativo e programação', () => {
+test('home apresenta a edição 2026 como realizada e mantém os acessos históricos', () => {
   const source = read(indexUrl);
   const html = read(homeDistUrl);
   assert.match(source, /import schedule from '\.\.\/data\/cronograma\.json'/);
   assert.match(source, /schedule\.days/);
-  assert.match(html, /Abrir aplicativo/);
-  assert.match(html, /Ver cronograma/);
+  assert.match(html, /EDIÇÃO 2026 · REALIZADA/);
+  assert.match(html, /Como foi a edição 2026/);
+  assert.match(html, /Obrigado a todas as pessoas que fizeram parte/);
+  assert.match(html, /<a class="btn btn--primary" href="#como-foi-2026"[^>]*>Confira como foi<\/a>/);
   assert.match(html, /href="cronograma\.html"/);
-  assert.match(html, /<a class="btn btn--ghost" href="guia-participante\.html"[^>]*>Guia do Participante<\/a>/);
+  assert.match(html, /href="aventureiro\.html"/);
+  assert.match(html, /<a class="btn btn--ghost" href="guia-participante\.html"[^>]*>Guia do Participante 2026<\/a>/);
+  assert.doesNotMatch(html, /class="countdown"/);
+  assert.doesNotMatch(html, /O que vem por aí|Marque no calendário|Sua jornada começa agora/);
   assert.doesNotMatch(html, /Meet com/);
   assert.doesNotMatch(html, /Apresentações em Dupla/);
   assert.doesNotMatch(html, /https:\/\/eventosmaringa\.kimi\.place\/eventos\//);
   const finalCta = html.slice(html.indexOf('<section class="final-cta"'));
+  assert.match(finalCta, /Relembre sua jornada/);
   assert.match(finalCta, /Abrir aplicativo/);
   assert.match(finalCta, /Ver cronograma/);
-  assert.doesNotMatch(finalCta, /Seguir @animeinga/);
+});
+
+test('home anuncia fotos futuras e reserva espaço para o parceiro da galeria', () => {
+  const html = read(homeDistUrl);
+  assert.match(html, /<a class="btn btn--ghost" href="#fotos-do-evento"[^>]*>Fotos do evento<\/a>/);
+  assert.match(html, /<section class="section gallery" id="fotos-do-evento"/);
+  assert.match(html, /Fotos do Evento/);
+  assert.match(html, /EM BREVE/);
+  assert.match(html, /Espaço reservado para o parceiro da galeria/);
+  assert.match(html, /<a class="btn btn--ghost" href="comercial\.html"[^>]*>Conheça as parcerias<\/a>/);
+  assert.doesNotMatch(html, /Parcerias e stands para a edição 2026/);
 });
 
 test('cartões da home destacam os convidados com os inícios dos meets', () => {
@@ -227,13 +245,12 @@ test('busca do cronograma é acessível e preserva os 34 eventos no HTML inicial
   assert.equal([...html.matchAll(/class="schedule-event"/g)].length, 34);
 });
 
-test('timeline oferece controles e conserva os horários oficiais como dados', () => {
+test('seleção de dias conserva os horários oficiais sem estados ao vivo', () => {
   const html = read(distUrl);
   assert.match(html, /data-schedule-timeline[^>]*hidden/);
   assert.match(html, /data-schedule-day-select="sabado"/);
   assert.match(html, /data-schedule-day-select="domingo"/);
-  assert.match(html, /data-schedule-mode-current[^>]*>Agora e próximos<\/button>/);
-  assert.match(html, /data-schedule-mode-full[^>]*>Grade completa<\/button>/);
+  assert.doesNotMatch(html, /data-schedule-mode-current|data-schedule-event-state|data-schedule-state/);
   assert.match(html, /data-start="2026-12-12T14:00:00-03:00" data-end="2026-12-12T15:00:00-03:00" data-kind="range"[^>]*>[\s\S]*?<h4[^>]*>Jojo<\/h4>/);
   assert.match(html, /data-start="2026-12-13T15:00:00-03:00" data-end="2026-12-13T16:00:00-03:00" data-kind="range"[^>]*>[\s\S]*?<h4[^>]*>Naruto<\/h4>/);
   assert.match(html, /data-start="2026-12-13T16:00:00-03:00" data-end="2026-12-13T17:00:00-03:00" data-kind="range"[^>]*>[\s\S]*?<h4[^>]*>Muca<\/h4>/);
@@ -242,7 +259,8 @@ test('timeline oferece controles e conserva os horários oficiais como dados', (
 
 test('menu inclui cronograma e troca o CTA de expositor pelo aplicativo', () => {
   const source = read(layoutUrl);
-  assert.match(source, /\{href: 'cronograma\.html', label: 'Cronograma'\}/);
+  assert.match(source, /\{href: 'cronograma\.html', label: 'Cronograma 2026'\}/);
+  assert.match(source, /\{href: 'regulamentos\.html', label: 'Competições 2026'\}/);
   assert.match(source, /Aplicativo do evento/);
   assert.match(source, /schedule\.appUrl/);
   assert.doesNotMatch(source, /Seja Expositor/);

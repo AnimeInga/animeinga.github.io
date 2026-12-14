@@ -13,6 +13,8 @@ test('Central do Aventureiro é gerada com título e um h1', () => {
   assert.match(html, /<title>Central do Aventureiro — AnimeIngá<\/title>/);
   assert.equal([...html.matchAll(/<h1[\s>]/g)].length, 1);
   assert.match(html, /Central do Aventureiro/);
+  assert.match(html, /registro da sua jornada pelo AnimeIngá 2026/i);
+  assert.match(html, /quests, experiência, níveis e recompensas da edição realizada/i);
 });
 
 test('login tem rótulos, formatos, autofill e teclado numérico', () => {

@@ -27,14 +27,14 @@ const eventGroups = [
 ---
 
 <Layout
-  title="Cronograma"
-  description="Confira o cronograma do AnimeIngá 2026: horários de palco, competições, cosplay, K-pop, eSports e AnimeIngá Tech em 12 e 13 de dezembro.">
+  title="Cronograma 2026"
+  description="Confira como foi o cronograma do AnimeIngá 2026: horários de palco, competições, cosplay, K-pop, eSports e AnimeIngá Tech em 12 e 13 de dezembro.">
   <section class="page-hero schedule-hero">
     <div class="container">
-      <h1 class="page-hero__title">Cronograma do AnimeIngá 2026</h1>
+      <h1 class="page-hero__title">Cronograma da edição 2026</h1>
       <p class="page-hero__subtitle">
-        Planeje sua jornada pelos dois dias de evento, com os horários oficiais de palco,
-        competições e atividades.
+        Confira como foi a programação dos dois dias de evento, com os horários de palco,
+        competições e atividades apresentados.
       </p>
       <div class="schedule-hero__meta">
         <span>{site.dates.label}</span>
@@ -47,12 +47,7 @@ const eventGroups = [
   </section>
 
   <div class="schedule-content container">
-    <p class="schedule-notice">
-      {schedule.notice}{' '}
-      <a href={site.social.instagram} target="_blank" rel="noopener noreferrer">
-        Acompanhe @animeinga no Instagram<span class="sr-only"> (abre em nova aba)</span>
-      </a>
-    </p>
+    <p class="schedule-notice">{schedule.notice}</p>
 
     <search class="schedule-search">
       <form
@@ -90,14 +85,6 @@ const eventGroups = [
 
     <div class="schedule-timeline" data-schedule-timeline hidden>
       <div class="schedule-timeline__controls">
-        <div class="schedule-timeline__group" role="group" aria-label="Visualização do cronograma">
-          <button class="schedule-timeline__button" type="button" aria-pressed="false" data-schedule-mode-current>
-            Agora e próximos
-          </button>
-          <button class="schedule-timeline__button" type="button" aria-pressed="true" data-schedule-mode-full>
-            Grade completa
-          </button>
-        </div>
         <div class="schedule-timeline__group" role="group" aria-label="Dia do evento">
           {schedule.days.map((day, index) => (
             <button
@@ -111,7 +98,6 @@ const eventGroups = [
           ))}
         </div>
       </div>
-      <p class="schedule-timeline__summary" role="status" aria-live="polite" aria-atomic="true" data-schedule-summary></p>
     </div>
 
     <div class="schedule-grid">
@@ -137,10 +123,7 @@ const eventGroups = [
                         data-end={toEventIso(timing.end)}
                         data-kind={timing.kind}
                       >
-                        <div class="schedule-event__time">
-                          {event.time}
-                          <span class="schedule-event__state" data-schedule-event-state hidden></span>
-                        </div>
+                        <div class="schedule-event__time">{event.time}</div>
                         <div class="schedule-event__content">
                           <h4>{event.title}</h4>
                           <p class="schedule-event__location">{event.location}</p>
@@ -159,10 +142,10 @@ const eventGroups = [
 
     <section class="schedule-app" aria-labelledby="schedule-app-title">
       <div>
-        <h2 id="schedule-app-title">Sua jornada continua no aplicativo</h2>
+        <h2 id="schedule-app-title">Relembre sua jornada no aplicativo</h2>
         <p>
-          Acesse o passaporte do Aventureiro, acompanhe suas quests e consulte os avisos
-          da organização. O cadastro de participantes é feito presencialmente no estande da Guilda.
+          Acesse o registro do seu passaporte do Aventureiro, das quests e das recompensas
+          da edição 2026.
         </p>
       </div>
       <a class="btn btn--primary" href={schedule.appUrl}>Abrir aplicativo</a>
@@ -171,10 +154,7 @@ const eventGroups = [
 </Layout>
 
 <script>
-  import site from '../data/site.json';
   import {matchesGuideQuery, normalizeGuideSearch} from '../lib/guia-participante-search';
-  import {eventDayAt, scheduleSelectionAt, timelineFor} from '../lib/cronograma-time';
-  import type {ScheduleEventKind} from '../lib/cronograma-time';
 
   const searchForm = document.querySelector<HTMLFormElement>('[data-schedule-search]');
   const timelineControls = document.querySelector<HTMLElement>('[data-schedule-timeline]');
@@ -184,27 +164,13 @@ const eventGroups = [
     const clearButton = searchForm.querySelector<HTMLButtonElement>('[data-schedule-clear]');
     const status = searchForm.querySelector<HTMLElement>('[data-schedule-status]');
     const emptyMessage = document.querySelector<HTMLElement>('[data-schedule-empty]');
-    const summary = timelineControls.querySelector<HTMLElement>('[data-schedule-summary]');
-    const currentButton = timelineControls.querySelector<HTMLButtonElement>('[data-schedule-mode-current]');
-    const fullButton = timelineControls.querySelector<HTMLButtonElement>('[data-schedule-mode-full]');
     const dayButtons = Array.from(timelineControls.querySelectorAll<HTMLButtonElement>('[data-schedule-day-select]'));
     const days = Array.from(document.querySelectorAll<HTMLElement>('[data-schedule-day]'));
     let announcementTimer: number | undefined;
-    let selectedDay: 'sabado' | 'domingo';
-    let mode: 'current' | 'full';
-
-    const now = new Date();
-    selectedDay = eventDayAt(now) ?? (now.getTime() < Date.parse(site.dates.start) ? 'sabado' : 'domingo');
-    mode = eventDayAt(now) ? 'current' : 'full';
+    let selectedDay = 'sabado';
 
     const updateSchedule = () => {
-      if (!input || !clearButton || !status || !emptyMessage || !summary || !currentButton || !fullButton) return;
-
-      const currentDate = new Date();
-      const selection = scheduleSelectionAt(selectedDay, mode, currentDate);
-      selectedDay = selection.selectedDay;
-      mode = selection.mode;
-      const currentDay = eventDayAt(currentDate);
+      if (!input || !clearButton || !status || !emptyMessage) return;
 
       const query = input.value;
       const hasQuery = normalizeGuideSearch(query).length > 0;
@@ -213,22 +179,6 @@ const eventGroups = [
       for (const day of days) {
         const dayId = day.dataset.scheduleDay;
         const dayText = day.querySelector('header')?.textContent ?? '';
-        const dayLabel = day.querySelector('h2')?.textContent ?? '';
-        const records = Array.from(day.querySelectorAll<HTMLElement>('[data-schedule-event]')).map((element) => ({
-          element,
-          start: element.dataset.start ? Date.parse(element.dataset.start) : null,
-          end: element.dataset.end ? Date.parse(element.dataset.end) : null,
-          kind: element.dataset.kind as ScheduleEventKind,
-        }));
-        const recordsByElement = new Map(records.map((record) => [record.element, record]));
-        const timeline = !hasQuery && mode === 'current' && dayId === currentDay
-          ? timelineFor(records, currentDate)
-          : null;
-        const visibleRecords = timeline
-          ? new Set([...timeline.current, ...timeline.upcoming, ...timeline.unscheduled, ...timeline.info].map((record) => record.element))
-          : null;
-        const currentRecords = new Set(timeline?.current.map((record) => record.element) ?? []);
-        const upcomingRecords = new Set(timeline?.upcoming.map((record) => record.element) ?? []);
         let visibleInDay = 0;
 
         for (const group of day.querySelectorAll<HTMLElement>('[data-schedule-group]')) {
@@ -236,28 +186,9 @@ const eventGroups = [
           let visibleInGroup = 0;
 
           for (const event of group.querySelectorAll<HTMLElement>('[data-schedule-event]')) {
-            const record = recordsByElement.get(event);
-            if (!record) continue;
-
             const matches = matchesGuideQuery(query, [dayText, groupTitle, event.textContent ?? '']);
-            const visible = hasQuery
-              ? matches
-              : dayId === selectedDay && (mode === 'full' || visibleRecords?.has(event) === true);
+            const visible = hasQuery ? matches : dayId === selectedDay;
             event.hidden = !visible;
-
-            const state = event.querySelector<HTMLElement>('[data-schedule-event-state]');
-            if (state) {
-              state.hidden = !visible || !timeline;
-              state.textContent = currentRecords.has(event)
-                ? 'Agora'
-                : upcomingRecords.has(event)
-                  ? 'A seguir'
-                  : record.kind === 'unscheduled'
-                    ? 'A confirmar'
-                    : 'Informação';
-            }
-            event.dataset.scheduleState = timeline && currentRecords.has(event) ? 'current' : '';
-
             if (visible) visibleInGroup += 1;
           }
 
@@ -267,21 +198,13 @@ const eventGroups = [
 
         day.hidden = (!hasQuery && dayId !== selectedDay) || visibleInDay === 0;
         visibleEvents += visibleInDay;
-
-        if (!hasQuery && dayId === selectedDay) {
-          summary.textContent = `${mode === 'current' ? 'Agora e próximos' : 'Grade completa'} · ${dayLabel}`;
-        }
       }
 
       for (const button of dayButtons) {
         button.setAttribute('aria-pressed', String(button.dataset.scheduleDaySelect === selectedDay));
       }
-      currentButton.setAttribute('aria-pressed', String(mode === 'current'));
-      fullButton.setAttribute('aria-pressed', String(mode === 'full'));
-      currentButton.disabled = !currentDay;
       clearButton.hidden = !hasQuery;
       emptyMessage.hidden = visibleEvents > 0;
-      if (hasQuery) summary.textContent = '';
 
       if (announcementTimer !== undefined) window.clearTimeout(announcementTimer);
       if (!hasQuery) {
@@ -297,22 +220,10 @@ const eventGroups = [
 
     for (const button of dayButtons) {
       button.addEventListener('click', () => {
-        selectedDay = button.dataset.scheduleDaySelect as 'sabado' | 'domingo';
-        if (mode === 'current' && selectedDay !== eventDayAt(new Date())) mode = 'full';
+        selectedDay = button.dataset.scheduleDaySelect ?? 'sabado';
         updateSchedule();
       });
     }
-    currentButton?.addEventListener('click', () => {
-      const currentDay = eventDayAt(new Date());
-      if (!currentDay) return;
-      selectedDay = currentDay;
-      mode = 'current';
-      updateSchedule();
-    });
-    fullButton?.addEventListener('click', () => {
-      mode = 'full';
-      updateSchedule();
-    });
 
     searchForm.hidden = false;
     timelineControls.hidden = false;
@@ -326,7 +237,6 @@ const eventGroups = [
     });
 
     updateSchedule();
-    window.setInterval(updateSchedule, 60_000);
   }
 </script>
 
@@ -438,7 +348,7 @@ const eventGroups = [
   .schedule-timeline__controls {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: center;
     gap: 1rem;
   }
 
@@ -464,31 +374,6 @@ const eventGroups = [
     border-color: var(--color-sakura);
     color: var(--color-sakura);
     background: rgba(255, 183, 197, 0.08);
-  }
-
-  .schedule-timeline__button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .schedule-timeline__summary {
-    margin-block: 1rem 0;
-    color: var(--color-text-muted);
-    text-align: center;
-  }
-
-  .schedule-event__state {
-    display: block;
-    margin-block-start: 0.4rem;
-    color: var(--color-primary-light);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .schedule-event[data-schedule-state="current"] {
-    border-inline-start: 3px solid var(--color-sakura);
-    padding-inline-start: 0.75rem;
   }
 
   .schedule-grid {

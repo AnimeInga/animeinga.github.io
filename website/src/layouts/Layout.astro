@@ -28,7 +28,7 @@ const eventJsonLd = {
   description: metaDescription,
   startDate: site.dates.start,
   endDate: site.dates.end,
-  eventStatus: 'https://schema.org/EventScheduled',
+  eventStatus: 'https://schema.org/EventCompleted',
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   location: {
     '@type': 'Place',
@@ -65,8 +65,8 @@ const structuredData = [eventJsonLd, ...(webApplicationJsonLd ? [webApplicationJ
 const navItems = [
   {href: 'sobre.html', label: 'Sobre'},
   {href: 'equipe.html', label: 'Equipe'},
-  {href: 'regulamentos.html', label: 'Competições'},
-  {href: 'cronograma.html', label: 'Cronograma'},
+  {href: 'regulamentos.html', label: 'Competições 2026'},
+  {href: 'cronograma.html', label: 'Cronograma 2026'},
   {href: 'aventureiro.html', label: 'Aventureiro'},
   {href: 'comercial.html', label: 'Comercial'},
 ];
@@ -197,7 +197,7 @@ const year = new Date().getFullYear();
           <div>
             <img src="/img/logo-dark.png" alt="" style="height: 44px; margin-bottom: 1rem;" />
             <p style="color: var(--color-text-muted); max-width: 32rem; margin: 0;">
-              {site.tagline}. {site.edition}: {site.dates.label}, em {site.location.city}.
+              {site.tagline}. Edição 2026 realizada em {site.dates.label}, em {site.location.city}.
             </p>
           </div>
           <div>

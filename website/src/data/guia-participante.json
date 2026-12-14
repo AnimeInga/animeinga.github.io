@@ -1,9 +1,9 @@
 {
   "_leia-me": "Conteúdo da página Guia do Participante. Edite textos e listas neste arquivo. Use {{datas}} e {{local}} na introdução para inserir automaticamente as informações atuais de site.json. Cada seção e tópico possui id estável para âncoras e keywords para a busca. Topics aceita paragraphs para textos, bullets para listas e ordered: true para listas numeradas.",
   "title": "Guia do Participante",
-  "description": "Confira as orientações de alimentação, acessibilidade, cosplay, itens proibidos e entrada no AnimeIngá 2026.",
-  "subtitle": "Tudo o que você precisa saber para aproveitar o evento",
-  "intro": "Para garantir a segurança, o conforto e a melhor experiência para todas as milhares de pessoas esperadas nos dias {{datas}} no {{local}}, preparamos um guia com as regras de acesso ao evento. Confira atentamente as orientações antes de sair de casa!",
+  "description": "Consulte o registro das orientações de alimentação, acessibilidade, cosplay, itens proibidos e entrada utilizadas no AnimeIngá 2026.",
+  "subtitle": "Referência da edição 2026: orientações e regras apresentadas ao público",
+  "intro": "Este guia reúne as orientações da edição 2026, realizada nos dias {{datas}} no {{local}}. O conteúdo permanece disponível como registro das regras de acesso e das informações preparadas para o público.",
   "sections": [
     {
       "id": "doacao",

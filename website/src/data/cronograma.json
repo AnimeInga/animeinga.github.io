@@ -1,7 +1,7 @@
 {
   "_leia-me": "Cronograma estático oficial do AnimeIngá 2026. Edite os horários aqui para atualizar a página Cronograma e o resumo da home ao mesmo tempo. Cada evento possui time, title, location, description, confirmed e area. Use area='palco' para a grade do Palco Principal e area='atividade' para as demais atividades pelo evento. Para atividades sem horário fechado, use time='Horário a confirmar' e confirmed=false. O array highlights de cada dia define os cartões de destaque da home. A API da TV ainda está em desenvolvimento: não adicione chamadas a ela até que seu contrato esteja publicado.",
   "appUrl": "aventureiro.html",
-  "notice": "Os horários e as atrações estão sujeitos a mudanças pela organização. Durante o evento, consulte as informações oficiais e as atualizações ao vivo no aplicativo e nos avisos da equipe. Fique atento às comunicações no Instagram, nossa rede social de atualizações rápidas do evento.",
+  "notice": "Esta página é o registro da programação apresentada nos dias 12 e 13 de dezembro de 2026. Consulte os horários e as atrações que fizeram parte da edição.",
   "days": [
     {
       "id": "sabado",
