@@ -2,7 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import SakuraFall from '../components/SakuraFall.astro';
 import teamData from '../data/team.json';
-import site from '../data/site.json';
 
 const AVATAR_COLORS = ['#e50914', '#ffb7c5', '#ff4d57', '#8a050c', '#c2185b'];
 const AVATAR_TEXT = ['#ffffff', '#3d0a10', '#ffffff', '#ffffff', '#ffffff'];
@@ -87,11 +86,13 @@ let avatarIndex = 0;
       <div class="volunteer reveal" style="--reveal-delay: 200ms">
         <h2 class="volunteer__title">Quer fazer parte da equipe? 🌸</h2>
         <p class="volunteer__text">
-          Estamos sempre em busca de voluntários para a edição 2026.
+          Já estamos buscando uma equipe para 2027.
         </p>
         <a
           class="btn btn--primary"
-          href={`mailto:${site.contact.email}?subject=${encodeURIComponent('Quero ser voluntário — AnimeIngá 2026')}`}>
+          href="https://forms.gle/3JWZCuhnWXBTM6986"
+          target="_blank"
+          rel="noopener noreferrer">
           Quero ser voluntário
         </a>
       </div>
