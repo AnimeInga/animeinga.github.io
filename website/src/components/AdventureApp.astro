@@ -133,9 +133,9 @@ import config from '../data/aventureiro.json';
 
     <div class="passport__journey">
       <div class="passport__level">
-        <p class="passport__level-label">Nível atual</p>
+        <p class="passport__level-label">Domingo · 13/12</p>
         <p class="passport__level-name" data-passport-level></p>
-        <p class="passport__xp"><span data-passport-xp></span> XP</p>
+        <p class="passport__xp"><span data-passport-xp></span> XP de missões</p>
       </div>
       <div class="passport__progress">
         <div class="passport__progress-head">
@@ -156,15 +156,15 @@ import config from '../data/aventureiro.json';
         <dd data-passport-summary></dd>
       </div>
       <div>
-        <dt>Brindes elegíveis</dt>
+        <dt>Metas de brinde</dt>
         <dd data-passport-rewards></dd>
       </div>
     </dl>
 
     <section class="rewards" aria-labelledby="aventureiro-rewards-title">
-      <h3 id="aventureiro-rewards-title">Brindes e recompensas</h3>
-      <p>A retirada acontece presencialmente com a equipe, mediante disponibilidade diária.</p>
-      <p data-rewards-empty>Nenhum brinde disponível para o seu progresso atual.</p>
+      <h3 id="aventureiro-rewards-title">Etapas de domingo</h3>
+      <p>Escolha um dos brindes disponíveis do rank conquistado com a equipe. A equipe confere as retiradas já realizadas.</p>
+      <p data-missing-date hidden>Há validações sem data. Confirme seu progresso com a equipe.</p>
       <ul class="rewards__list" role="list" data-rewards></ul>
     </section>
 
@@ -192,11 +192,12 @@ import config from '../data/aventureiro.json';
     <div class="quest-catalog__heading">
       <div>
         <h2 id="aventureiro-catalog-title">Quests da gincana</h2>
-        <p>Consulte as instruções e acompanhe quais atividades você já concluiu.</p>
+        <p>Domingo · 13/12. Complete as missões do nível atual para liberar o próximo.</p>
       </div>
       <p class="quest-catalog__count" data-results-count></p>
     </div>
 
+    <p data-quest-goal role="status"></p>
     <search class="quest-filters">
       <form action="aventureiro.html" method="get" aria-labelledby="aventureiro-filter-title" data-filter-form>
         <h3 id="aventureiro-filter-title">Encontre sua próxima quest</h3>
@@ -313,6 +314,7 @@ import config from '../data/aventureiro.json';
 </div>
 
 <script>
+  import {etapas, rodadaDomingo} from '../lib/rodada-domingo.ts';
   import config from '../data/aventureiro.json';
   import {createAdventureApi} from '../lib/aventureiro-api.ts';
   import {createAdventureController, type AdventureState} from '../lib/aventureiro-controller.ts';
@@ -323,13 +325,11 @@ import config from '../data/aventureiro.json';
     formatInventoryQuantity,
     formatQuestStatus,
     formatQuestSummary,
-    formatRewardStatus,
     formatValidation,
     normalizeParticipantPrefix,
     shouldShowQuestEmpty,
     type AdventurerQuest,
     type QuestFilters,
-    type Reward,
   } from '../lib/aventureiro-model.ts';
 
   const root = document.querySelector<HTMLElement>('[data-adventure-app]');
@@ -459,23 +459,19 @@ import config from '../data/aventureiro.json';
       return item;
     }
 
-    function renderRewards(rewards: Reward[]) {
-      setText(root, '[data-rewards-empty]', rewards.length ? '' : 'Nenhum brinde disponível para o seu progresso atual.');
-      get<HTMLElement>('[data-rewards-empty]').hidden = rewards.length > 0;
-      const items = rewards.map((reward) => {
+    function renderRewards(rodada: ReturnType<typeof rodadaDomingo>) {
+      const items = rodada.metas.map((meta, i) => {
         const fragment = rewardTemplate.content.cloneNode(true) as DocumentFragment;
         const item = fragment.querySelector<HTMLLIElement>('li')!;
-        const available = reward.active && reward.canRedeem && reward.remainingToday !== 0;
-        item.classList.toggle('is-redeemed', reward.alreadyRedeemed);
-        item.classList.toggle('is-eligible', !reward.alreadyRedeemed && available);
-        item.classList.toggle('is-unavailable', !reward.alreadyRedeemed && !available);
-        setText(item, '[data-reward-title]', reward.title);
-        setText(
-          item,
-          '[data-reward-level]',
-          `${reward.levelName} · mínimo ${reward.minXp} XP`,
-        );
-        setText(item, '[data-reward-status]', formatRewardStatus(reward));
+        item.classList.toggle('is-eligible', meta.atingida);
+        item.classList.toggle('is-unavailable', i > rodada.indice);
+        setText(item, '[data-reward-title]', meta.nome);
+        const destino = etapas[i + 1]?.nome;
+        const premio = destino ? `Libera ${destino}` : 'Conclui a jornada';
+        const beneficio = meta.premio ? ` · Brinde de ${meta.premio}` : ' · Sem brinde nesta etapa';
+        setText(item, '[data-reward-level]', `${meta.meta} missões · ${premio}${beneficio}`);
+        setText(item, '[data-reward-status]', meta.atingida ? 'Meta atingida' :
+          i === rodada.indice ? `${rodada.feitas} de ${meta.meta}` : 'Bloqueado');
         return item;
       });
       rewardList.replaceChildren(...items);
@@ -517,35 +513,38 @@ import config from '../data/aventureiro.json';
       if (!state.passport) return;
 
       const data = state.passport;
-      const completed = state.quests.filter((quest) => quest.completed).length;
-      const levelInitial = data.levelName.trim().charAt(0).toUpperCase();
+      const rodada = rodadaDomingo(state.quests);
+      const levelInitial = rodada.etapa.nome.trim().charAt(0).toUpperCase();
       const levelBadge = get<HTMLElement>('[data-passport-level-badge]');
       levelBadge.textContent = levelInitial;
       levelBadge.hidden = !levelInitial;
       setText(root, '[data-passport-name]', data.name);
-      setText(root, '[data-passport-level]', data.levelName);
-      setText(root, '[data-passport-xp]', String(data.totalXp));
+      setText(root, '[data-passport-level]', rodada.etapa.nome);
+      setText(root, '[data-passport-xp]', String(rodada.xp));
       setText(root, '[data-passport-code]', data.publicCode || 'Não informado');
-      setText(root, '[data-passport-summary]', formatQuestSummary(state.quests.length, completed));
-      setText(
-        root,
-        '[data-passport-rewards]',
-        `${data.rewards.filter((reward) => reward.eligible && !reward.alreadyRedeemed).length} de ${data.rewards.length}`,
-      );
-      progress.value = data.progressPercent;
-      setText(root, '[data-progress-label]', data.nextLevelName ? `Progresso para ${data.nextLevelName}` : 'Nível máximo alcançado');
-      setText(
-        root,
-        '[data-progress-text]',
-        data.nextLevelName && data.nextLevelMinXp !== null
-          ? `${Math.max(0, data.nextLevelMinXp - data.totalXp)} XP para ${data.nextLevelName} · ${data.progressPercent}% concluído`
-          : `Você alcançou o nível mais alto disponível · ${data.progressPercent}%`,
-      );
-      renderRewards(data.rewards);
+      setText(root, '[data-passport-summary]', formatQuestSummary(rodada.missoes.filter((q) => q.levelId >= 1 && q.levelId <= rodada.indice + 1).length, rodada.total));
+      const premios = rodada.metas.filter((meta) => meta.premio);
+      setText(root, '[data-passport-rewards]', `${premios.filter((meta) => meta.atingida).length} de ${premios.length}`);
+      progress.value = 100 * rodada.feitas / rodada.etapa.meta;
+      const proximo = etapas[rodada.indice + 1];
+      const objetivo = proximo ? `Chegar a ${proximo.nome}` : 'Conquistar o brinde final';
+      setText(root, '[data-progress-label]', rodada.terminou ? 'Jornada concluída' : objetivo);
+      setText(root, '[data-progress-text]', `${rodada.feitas} de ${rodada.etapa.meta} missões de ${rodada.etapa.nome}`);
+      get<HTMLElement>('[data-missing-date]').hidden = !rodada.semData;
+      renderRewards(rodada);
     }
 
     function renderQuests(state: AdventureState) {
-      const stands = [...new Set(state.quests.map((quest) => quest.standName).filter(Boolean))]
+      const rodada = rodadaDomingo(state.quests);
+      const limite = rodada.indice + 1;
+      const liberadas = rodada.missoes.filter((q) => q.levelId >= 1 && q.levelId <= limite);
+      for (const option of levelFilter.options) {
+        option.disabled = Number(option.value) > limite;
+      }
+      if (Number(levelFilter.value) > limite) levelFilter.value = 'all';
+      setText(root, '[data-quest-goal]', rodada.terminou ? 'Jornada concluída · consulte a equipe sobre o brinde final.' :
+        `${rodada.etapa.nome} · ${rodada.feitas} de ${rodada.etapa.meta} missões concluídas`);
+      const stands = [...new Set(liberadas.map((quest) => quest.standName).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, 'pt-BR'));
       const nextSignature = stands.join('|');
       if (nextSignature !== standsSignature) {
@@ -558,26 +557,26 @@ import config from '../data/aventureiro.json';
         standsSignature = nextSignature;
       }
 
-      const filtered = filterQuests(state.quests, currentFilters());
+      const filtered = filterQuests(liberadas, currentFilters());
       questList.replaceChildren(...filtered.map((quest) => createQuestNode(quest, state.authenticated)));
       questList.hidden = filtered.length === 0;
       emptyState.hidden = !shouldShowQuestEmpty(state.status, filtered.length);
-      setText(root, '[data-empty-title]', state.quests.length ? 'Nenhuma quest encontrada' : 'Nenhuma quest ativa no momento');
+      setText(root, '[data-empty-title]', liberadas.length ? 'Nenhuma quest encontrada' : 'Nenhuma quest ativa no momento');
       setText(
         root,
         '[data-empty-message]',
-        state.quests.length
+        liberadas.length
           ? 'Tente remover alguns filtros ou buscar outro termo.'
           : 'Volte em breve ou procure a Central do Aventureiro no evento.',
       );
       setText(
         root,
         '[data-results-count]',
-        state.quests.length
-          ? `${filtered.length} de ${state.quests.length} ${state.quests.length === 1 ? 'quest' : 'quests'}`
+        liberadas.length
+          ? `${filtered.length} de ${liberadas.length} ${liberadas.length === 1 ? 'quest' : 'quests'}`
           : '',
       );
-      catalogLoading.hidden = !(state.status === 'loading' && state.quests.length === 0);
+      catalogLoading.hidden = !(state.status === 'loading' && liberadas.length === 0);
       catalog.setAttribute('aria-busy', String(state.status === 'loading'));
     }
 
