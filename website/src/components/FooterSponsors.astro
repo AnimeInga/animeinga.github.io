@@ -1,0 +1,308 @@
+---
+import sponsors from '../data/patrocinadores.json';
+---
+
+<section class="footer-sponsors" aria-labelledby="footer-sponsors-title">
+  <header class="footer-sponsors__header">
+    <h2 id="footer-sponsors-title" class="footer-sponsors__title">{sponsors.title}</h2>
+    <p class="footer-sponsors__subtitle">{sponsors.subtitle}</p>
+  </header>
+
+  <div class="footer-sponsors__panel">
+    <div class="footer-sponsors__top">
+      <div class="footer-sponsors__group footer-sponsors__group--realizacao">
+        <h3 class="footer-sponsors__label footer-sponsors__label--primary">
+          {sponsors.realizacao.label}
+        </h3>
+        <ul class="footer-sponsors__list footer-sponsors__list--realizacao">
+          {sponsors.realizacao.items.map((item) => (
+            <li>
+              {item.url ? (
+                <a
+                  class="footer-sponsors__link"
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    decoding="async"
+                    class="footer-sponsors__logo"
+                    style={`--logo-h: ${item.displayHeight}px`}
+                  />
+                </a>
+              ) : (
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="footer-sponsors__logo"
+                  style={`--logo-h: ${item.displayHeight}px`}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <span class="footer-sponsors__divider" aria-hidden="true"></span>
+
+      <div class="footer-sponsors__group footer-sponsors__group--apoio">
+        <h3 class="footer-sponsors__label footer-sponsors__label--secondary">
+          {sponsors.apoio.label}
+        </h3>
+        <ul class="footer-sponsors__list footer-sponsors__list--apoio">
+          {sponsors.apoio.items.map((item) => (
+            <li>
+              {item.url ? (
+                <a
+                  class="footer-sponsors__link"
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    decoding="async"
+                    class="footer-sponsors__logo"
+                    style={`--logo-h: ${item.displayHeight}px`}
+                  />
+                </a>
+              ) : (
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="footer-sponsors__logo"
+                  style={`--logo-h: ${item.displayHeight}px`}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-sponsors__group footer-sponsors__group--patrocinadores">
+      <h3 class="footer-sponsors__label footer-sponsors__label--tertiary">
+        {sponsors.patrocinadores.label}
+      </h3>
+      <ul class="footer-sponsors__list footer-sponsors__list--patrocinadores">
+        {sponsors.patrocinadores.items.map((item) => (
+          <li>
+            {item.url ? (
+              <a
+                class="footer-sponsors__link"
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="footer-sponsors__logo"
+                  style={`--logo-h: ${item.displayHeight}px`}
+                />
+              </a>
+            ) : (
+              <img
+                src={item.image}
+                alt={item.name}
+                width={item.width}
+                height={item.height}
+                loading="lazy"
+                decoding="async"
+                class="footer-sponsors__logo"
+                style={`--logo-h: ${item.displayHeight}px`}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .footer-sponsors {
+    margin-bottom: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .footer-sponsors__header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-sponsors__title {
+    font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+    font-weight: 800;
+    color: var(--color-text);
+    margin: 0 0 0.45rem;
+  }
+
+  .footer-sponsors__subtitle {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .footer-sponsors__panel {
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem) clamp(1.25rem, 3.5vw, 2.5rem);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .footer-sponsors__top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+  }
+
+  .footer-sponsors__divider {
+    display: block;
+    width: 1px;
+    height: 64px;
+    background: rgba(0, 0, 0, 0.14);
+    flex-shrink: 0;
+  }
+
+  .footer-sponsors__group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .footer-sponsors__group--patrocinadores {
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  /* Sobrescreve os estilos globais de .footer h3 */
+  .footer-sponsors__label {
+    margin: 0;
+    padding: 0;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .footer-sponsors__label--primary {
+    color: #111111;
+    font-weight: 800;
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+  }
+
+  .footer-sponsors__label--secondary {
+    color: #333333;
+    font-weight: 700;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+  }
+
+  .footer-sponsors__label--tertiary {
+    color: #555555;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+  }
+
+  /* Sobrescreve os estilos globais de .footer ul (display: grid; gap: 0.55rem) */
+  .footer-sponsors__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 1.25rem clamp(1.25rem, 2.8vw, 2.4rem);
+  }
+
+  .footer-sponsors__list--apoio {
+    gap: 1.25rem clamp(1.5rem, 3.2vw, 2.75rem);
+  }
+
+  .footer-sponsors__list--patrocinadores {
+    gap: 1.25rem clamp(1.25rem, 2.8vw, 2.4rem);
+  }
+
+  .footer-sponsors__list li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .footer-sponsors__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .footer-sponsors__link:hover {
+    transform: translateY(-2px);
+    opacity: 0.88;
+  }
+
+  .footer-sponsors__logo {
+    display: block;
+    height: var(--logo-h);
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  @media (max-width: 760px) {
+    .footer-sponsors__top {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .footer-sponsors__divider {
+      width: min(240px, 70%);
+      height: 1px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .footer-sponsors__logo {
+      height: calc(var(--logo-h) * 0.85);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-sponsors__link {
+      transition: none;
+    }
+
+    .footer-sponsors__link:hover {
+      transform: none;
+    }
+  }
+</style>

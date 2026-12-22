@@ -1,6 +1,7 @@
 ---
 import site from '../data/site.json';
 import schedule from '../data/cronograma.json';
+import FooterSponsors from '../components/FooterSponsors.astro';
 import {routeSeo} from '../lib/seo';
 import '../styles/global.css';
 
@@ -193,6 +194,7 @@ const year = new Date().getFullYear();
 
     <footer class="footer">
       <div class="container">
+        <FooterSponsors />
         <div class="footer__grid">
           <div>
             <img src="/img/logo-dark.png" alt="" style="height: 44px; margin-bottom: 1rem;" />

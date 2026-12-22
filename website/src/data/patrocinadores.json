@@ -1,0 +1,110 @@
+{
+  "_leia-me": "Realizadores, apoiadores e patrocinadores da edição 2026 exibidos no rodapé global. Edite nomes, ordem ou preencha 'url' para tornar qualquer marca clicável. Imagens ficam em website/public/img/patrocinadores/.",
+  "title": "Agradecimento — Edição 2026",
+  "subtitle": "Nosso muito obrigado a quem tornou o AnimeIngá 2026 possível.",
+  "realizacao": {
+    "label": "Realização",
+    "items": [
+      {
+        "id": "srm",
+        "name": "Sociedade Rural de Maringá (SRM)",
+        "image": "/img/patrocinadores/srm.png",
+        "url": "https://srm.org.br/site/",
+        "width": 268,
+        "height": 160,
+        "displayHeight": 86
+      }
+    ]
+  },
+  "apoio": {
+    "label": "Apoio",
+    "items": [
+      {
+        "id": "prefeitura-maringa",
+        "name": "Prefeitura de Maringá",
+        "image": "/img/patrocinadores/prefeitura-maringa.png",
+        "url": "https://www.maringa.pr.gov.br",
+        "width": 372,
+        "height": 132,
+        "displayHeight": 62
+      },
+      {
+        "id": "unicive",
+        "name": "UNICIVE",
+        "image": "/img/patrocinadores/unicive.png",
+        "url": "https://unicive.com",
+        "width": 266,
+        "height": 134,
+        "displayHeight": 62
+      }
+    ]
+  },
+  "patrocinadores": {
+    "label": "Patrocinadores",
+    "items": [
+      {
+        "id": "syma-solutions",
+        "name": "Syma Solutions",
+        "image": "/img/patrocinadores/syma-solutions.png",
+        "url": "https://www.syma.com.br/",
+        "width": 316,
+        "height": 118,
+        "displayHeight": 42
+      },
+      {
+        "id": "bless-internet",
+        "name": "Bless Internet",
+        "image": "/img/patrocinadores/bless-internet.png",
+        "url": "https://blessinternet.com.br/",
+        "width": 144,
+        "height": 144,
+        "displayHeight": 52
+      },
+      {
+        "id": "rpc",
+        "name": "RPC",
+        "image": "/img/patrocinadores/rpc.png",
+        "url": "https://redeglobo.globo.com/rpc/",
+        "width": 264,
+        "height": 112,
+        "displayHeight": 40
+      },
+      {
+        "id": "cashfast",
+        "name": "Cashfast",
+        "image": "/img/patrocinadores/cashfast.png",
+        "url": "https://www.cashfast.com.br",
+        "width": 334,
+        "height": 86,
+        "displayHeight": 29
+      },
+      {
+        "id": "rafael-garcia-arquitetura",
+        "name": "Rafael Garcia Arquitetura",
+        "image": "/img/patrocinadores/rafael-garcia-arquitetura.png",
+        "url": "https://www.instagram.com/rafaelgarciaarquitetura/",
+        "width": 94,
+        "height": 146,
+        "displayHeight": 54
+      },
+      {
+        "id": "r_verde_laranja",
+        "name": "r_verde_laranja",
+        "image": "/img/patrocinadores/r_verde_laranja.png",
+        "url": "",
+        "width": 98,
+        "height": 122,
+        "displayHeight": 46
+      },
+      {
+        "id": "metanoia-eventos",
+        "name": "Metanoia Eventos",
+        "image": "/img/patrocinadores/metanoia-eventos.png",
+        "url": "https://metanoiagg.com.br",
+        "width": 134,
+        "height": 156,
+        "displayHeight": 56
+      }
+    ]
+  }
+}
