@@ -24,8 +24,8 @@
         "name": "Prefeitura de Maringá",
         "image": "/img/patrocinadores/prefeitura-maringa.png",
         "url": "https://www.maringa.pr.gov.br",
-        "width": 372,
-        "height": 132,
+        "width": 772,
+        "height": 248,
         "displayHeight": 62
       },
       {
@@ -33,8 +33,8 @@
         "name": "UNICIVE",
         "image": "/img/patrocinadores/unicive.png",
         "url": "https://unicive.com",
-        "width": 266,
-        "height": 134,
+        "width": 525,
+        "height": 248,
         "displayHeight": 62
       }
     ]
@@ -47,8 +47,8 @@
         "name": "Syma Solutions",
         "image": "/img/patrocinadores/syma-solutions.png",
         "url": "https://www.syma.com.br/",
-        "width": 316,
-        "height": 118,
+        "width": 504,
+        "height": 168,
         "displayHeight": 42
       },
       {
@@ -56,8 +56,8 @@
         "name": "Bless Internet",
         "image": "/img/patrocinadores/bless-internet.png",
         "url": "https://blessinternet.com.br/",
-        "width": 144,
-        "height": 144,
+        "width": 208,
+        "height": 208,
         "displayHeight": 52
       },
       {
@@ -65,8 +65,8 @@
         "name": "RPC",
         "image": "/img/patrocinadores/rpc.png",
         "url": "https://redeglobo.globo.com/rpc/",
-        "width": 264,
-        "height": 112,
+        "width": 401,
+        "height": 160,
         "displayHeight": 40
       },
       {
@@ -74,9 +74,9 @@
         "name": "Cashfast",
         "image": "/img/patrocinadores/cashfast.png",
         "url": "https://www.cashfast.com.br",
-        "width": 334,
-        "height": 86,
-        "displayHeight": 29
+        "width": 594,
+        "height": 128,
+        "displayHeight": 32
       },
       {
         "id": "rafael-garcia-arquitetura",
@@ -88,12 +88,12 @@
         "displayHeight": 54
       },
       {
-        "id": "r_verde_laranja",
-        "name": "r_verde_laranja",
-        "image": "/img/patrocinadores/r_verde_laranja.png",
+        "id": "ranking-growth-hacking",
+        "name": "Ranking Growth Hacking",
+        "image": "/img/patrocinadores/ranking-growth-hacking.png",
         "url": "",
-        "width": 98,
-        "height": 122,
+        "width": 145,
+        "height": 184,
         "displayHeight": 46
       },
       {

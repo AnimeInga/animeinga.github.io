@@ -18,9 +18,13 @@ test('todos os 10 logos existem em website/public e são PNG válidos', () => {
     assert.ok(item.image.startsWith('/img/patrocinadores/'), `caminho inesperado: ${item.image}`);
     const filePath = join(publicDir, item.image.replace(/^\//, ''));
     assert.ok(existsSync(filePath), `arquivo ausente: ${filePath}`);
-    const header = readFileSync(filePath).subarray(0, 4);
+    const fileData = readFileSync(filePath);
+    const header = fileData.subarray(0, 4);
     assert.deepEqual(header, pngSignature, `arquivo não é PNG válido: ${filePath}`);
-    assert.ok(item.width > 0 && item.height > 0, `dimensões inválidas para ${item.id}`);
+    const actualWidth = fileData.readUInt32BE(16);
+    const actualHeight = fileData.readUInt32BE(20);
+    assert.equal(item.width, actualWidth, `largura divergente para ${item.id}: JSON=${item.width}, PNG=${actualWidth}`);
+    assert.equal(item.height, actualHeight, `altura divergente para ${item.id}: JSON=${item.height}, PNG=${actualHeight}`);
   }
 });
 
@@ -41,7 +45,7 @@ test('grupos preservam a ordem e composição originais', () => {
       'rpc',
       'cashfast',
       'rafael-garcia-arquitetura',
-      'r_verde_laranja',
+      'ranking-growth-hacking',
       'metanoia-eventos',
     ],
   );
@@ -86,7 +90,7 @@ for (const page of ['index.html', 'sobre.html', 'cronograma.html']) {
   });
 }
 
-test('index.html: renderiza as 9 URLs como links externos seguros e mantém r_verde_laranja sem link', () => {
+test('index.html: renderiza as 9 URLs como links externos seguros e mantém Ranking Growth Hacking sem link', () => {
   const html = readFileSync(join(distDir, 'index.html'), 'utf8');
   const expectedUrls = {
     srm: 'https://srm.org.br/site/',
@@ -101,12 +105,12 @@ test('index.html: renderiza as 9 URLs como links externos seguros e mantém r_ve
   };
 
   for (const item of allItems) {
-    if (item.id === 'r_verde_laranja') {
-      assert.equal(item.url, '', 'r_verde_laranja deve permanecer sem url');
+    if (item.id === 'ranking-growth-hacking') {
+      assert.equal(item.url, '', 'ranking-growth-hacking deve permanecer sem url');
       assert.doesNotMatch(
         html,
-        /<a\b[^>]*class="footer-sponsors__link"[^>]*>\s*<img\b[^>]*alt="r_verde_laranja"/i,
-        'r_verde_laranja não deve estar envolto em link',
+        /<a\b[^>]*class="footer-sponsors__link"[^>]*>\s*<img\b[^>]*alt="Ranking Growth Hacking"/i,
+        'Ranking Growth Hacking não deve estar envolto em link',
       );
       continue;
     }
