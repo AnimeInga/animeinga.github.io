@@ -16,9 +16,21 @@ export const routeSeo: Record<string, RouteSeo> = {
     title: 'AnimeIngá Tech 2026 — Projetos de tecnologia e inovação',
     description: 'Relembre os projetos de tecnologia criados por jovens no AnimeIngá 2026. Consulte a equipe, o cronograma e o regulamento apresentados na edição.',
   },
+  'sobre.html': {
+    title: 'História do AnimeIngá (2005–2026) — Maringá',
+    description: 'Conheça a história do AnimeIngá desde 2005, sua missão, atrações e o marco de ~43 mil pessoas no Parque de Exposições em 2026.',
+  },
+  'regulamentos.html': {
+    title: 'Competições e Regulamentos — AnimeIngá 2026',
+    description: 'Consulte regras oficiais de Cosplay, K-Pop, Artists\u2019 Alley, AnimeIngá Tech e eSports (R$ 13.500 em premiações na edição 2026).',
+  },
+  'aventureiro.html': {
+    title: 'Central do Aventureiro — AnimeIngá',
+    description: 'Acesse o registro do seu passaporte, XP, nível, quests e recompensas da edição 2026 do AnimeIngá em Maringá.',
+  },
   'comercial.html': {
-    title: 'Espaço Comercial — Parcerias e stands no AnimeIngá',
-    description: 'Conheça o histórico comercial do AnimeIngá 2026 e converse sobre parcerias e stands nas próximas edições em Maringá.',
+    title: 'Patrocine e Exponha no AnimeIngá — Comercial',
+    description: 'Conecte sua marca a cerca de 43 mil fãs de cultura pop e japonesa em Maringá. Veja formatos de parceria e stands para próximas edições.',
   },
   'regulamento-esports-cs2.html': {
     title: 'Regulamento CS2 — AnimeIngá 2026',

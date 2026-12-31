@@ -1,0 +1,24 @@
+# AnimeIngá
+
+> O maior evento de cultura pop e japonesa de Maringá (PR), realizado desde 2005. A edição 2026 ocorreu em 12 e 13 de dezembro de 2026 no Parque de Exposições Francisco Feio Ribeiro (Sociedade Rural de Maringá), reunindo um público aproximado de 43 mil pessoas.
+
+## Informações principais
+- [Página inicial](https://animeinga.com.br/): Resumo da edição 2026 e atalhos para a programação e competições.
+- [Sobre o AnimeIngá](https://animeinga.com.br/sobre.html): História desde 2005, missão, atrações e linha do tempo.
+- [Cronograma 2026](https://animeinga.com.br/cronograma.html): Horários oficiais de palco e atividades de sábado e domingo.
+- [Guia do Participante](https://animeinga.com.br/guia-participante.html): Orientações de entrada, alimentação, acessibilidade, cosplay e itens proibidos.
+- [Acessibilidade](https://animeinga.com.br/acessibilidade.html): Atendimento prioritário e documentação.
+- [Espaço Comercial](https://animeinga.com.br/comercial.html): Parcerias e stands para as próximas edições (contato: contato@animeinga.com.br).
+
+## Competições e Regulamentos 2026
+- [Índice de Competições](https://animeinga.com.br/regulamentos.html)
+- [AnimeIngá Tech](https://animeinga.com.br/animeinga-tech.html)
+- [Artists' Alley](https://animeinga.com.br/regulamento-artists-alley.html)
+- [Concurso Cosplay](https://animeinga.com.br/regulamento-concurso-cosplay.html)
+- [Competições K-Pop](https://animeinga.com.br/regulamento-concurso-kpop.html)
+- [eSports — CS2](https://animeinga.com.br/regulamento-esports-cs2.html)
+- [eSports — VALORANT](https://animeinga.com.br/regulamento-esports-valorant.html)
+- [eSports — League of Legends](https://animeinga.com.br/regulamento-esports-lol.html)
+- [eSports — EA FC 25](https://animeinga.com.br/regulamento-esports-ea-fc-25.html)
+- [eSports — Street Fighter 6](https://animeinga.com.br/regulamento-esports-street-fighter-6.html)
+- [eSports — Mortal Kombat 1](https://animeinga.com.br/regulamento-esports-mortal-kombat-1.html)

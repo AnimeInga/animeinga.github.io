@@ -56,14 +56,34 @@ test('Twitter Card inclui imagem e perfil oficial', () => {
   }
 });
 
-test('Event JSON-LD usa a canonical de cada página', () => {
+test('Organization e WebSite em todas as páginas, Event só na home e BreadcrumbList nas internas', () => {
   for (const {name, html} of pages) {
-    const [event] = jsonLd(html).filter((item) => item['@type'] === 'Event');
-    assert.ok(event, `${name}: Event ausente`);
-    assert.equal(event.eventStatus, 'https://schema.org/EventCompleted', name);
-    assert.equal(event.url, `https://animeinga.com.br/${name === 'index.html' ? '' : name}`, name);
-    assert.deepEqual(event.image, ['https://animeinga.com.br/img/og-image.png'], name);
+    const items = jsonLd(html);
+    const [org] = items.filter((item) => item['@type'] === 'Organization');
+    const [siteSchema] = items.filter((item) => item['@type'] === 'WebSite');
+    const events = items.filter((item) => item['@type'] === 'Event');
+    const breadcrumbs = items.filter((item) => item['@type'] === 'BreadcrumbList');
+
+    assert.ok(org, `${name}: Organization ausente`);
+    assert.equal(org['@id'], 'https://animeinga.com.br/#organization', name);
+    assert.ok(siteSchema, `${name}: WebSite ausente`);
+    assert.equal(siteSchema['@id'], 'https://animeinga.com.br/#website', name);
+
+    if (name === 'index.html') {
+      assert.equal(events.length, 1, 'index.html: Event esperado');
+      assert.equal(events[0].eventStatus, 'https://schema.org/EventCompleted', name);
+      assert.equal(events[0].url, 'https://animeinga.com.br/', name);
+      assert.deepEqual(events[0].image, ['https://animeinga.com.br/img/og-image.png'], name);
+      assert.equal(breadcrumbs.length, 0, 'index.html não deve ter BreadcrumbList');
+    } else {
+      assert.equal(events.length, 0, `${name}: Event não deve duplicar fora da home`);
+      assert.equal(breadcrumbs.length, 1, `${name}: BreadcrumbList ausente`);
+    }
   }
+});
+
+test('llms.txt existe na raiz pública', () => {
+  assert.ok(existsSync(new URL('../public/llms.txt', import.meta.url)));
 });
 
 test('home apresenta a edição 2026 como realizada nos metadados', () => {
